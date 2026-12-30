@@ -29,3 +29,38 @@ export function mockWindow(t) {
     else globalThis.window = previous
   })
 }
+
+export const defaultProfile = {
+  level: 1,
+  faction: 'USEC',
+  edition: 'standard',
+  prestige: 0,
+  repOverrides: {},
+}
+export function taskFixture(id, overrides = {}) {
+  return {
+    id,
+    name: id,
+    english: id,
+    trader: { id: 'therapist', name: '医生', english: 'Therapist' },
+    maps: [],
+    level: 1,
+    experience: 0,
+    stage: 's0a',
+    stageOrder: 1,
+    faction: 'Any',
+    kappa: false,
+    lightkeeper: false,
+    restartable: false,
+    objectives: [],
+    keys: [],
+    rewards: [],
+    wiki: '',
+    prerequisites: [],
+    traderRequirements: [],
+    failOnTasks: [],
+    otherRequirements: [],
+    standingRewards: [],
+    ...overrides,
+  }
+}

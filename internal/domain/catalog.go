@@ -3,6 +3,7 @@
 package domain
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
@@ -15,7 +16,15 @@ type Station struct {
 	MaxLevel int `json:"maxLevel"`
 }
 
+type TraderLevel = td.TraderLevel
+
+type Trader struct {
+	Identity
+	Levels []TraderLevel `json:"levels"`
+}
+
 type Catalog struct {
+	Traders      map[string]Trader   `json:"traders"`
 	Mode         string              `json:"mode"`
 	UpdatedAt    int64               `json:"updatedAt"`
 	Expires      time.Time           `json:"-"`
@@ -32,7 +41,7 @@ type Catalog struct {
 
 func Build(mode string, d *td.Data, atlas *Atlas) *Catalog {
 	c := &Catalog{Mode: mode, UpdatedAt: d.Updated[mode+"/items"], Missing: d.Missing, Stale: d.Stale, Issues: d.Issues,
-		Items: map[string]Item{}, Tasks: map[string]Task{}, Stations: map[string]Station{}, Crafts: []Profit{}, Markers: map[string][]Marker{}}
+		Traders: map[string]Trader{}, Items: map[string]Item{}, Tasks: map[string]Task{}, Stations: map[string]Station{}, Crafts: []Profit{}, Markers: map[string][]Marker{}}
 	for _, stamp := range d.Updated {
 		expiry := time.Unix(stamp, 0).Add(td.TTL)
 		if c.Expires.IsZero() || expiry.Before(c.Expires) {
@@ -44,8 +53,11 @@ func Build(mode string, d *td.Data, atlas *Atlas) *Catalog {
 	}
 	traders := map[string]Identity{}
 	for k, t := range d.Traders {
-		n := named(k, t, d.TraderText)
+		n := named(k, t.Named, d.TraderText)
 		traders[n.ID] = n
+		levels := append([]TraderLevel{}, t.Levels...)
+		slices.SortFunc(levels, func(a, b TraderLevel) int { return cmp.Compare(a.Level, b.Level) })
+		c.Traders[n.ID] = Trader{n, levels}
 	}
 	for k, i := range d.Items.Items {
 		item := MarketItem(k, i, d.ItemText, traders)
@@ -78,6 +90,9 @@ func Build(mode string, d *td.Data, atlas *Atlas) *Catalog {
 	for k, t := range d.Tasks.Tasks {
 		task := c.makeTask(k, t, d, traders, maps)
 		c.Tasks[task.ID] = task
+	}
+	c.assignStages(d)
+	for _, task := range c.Tasks {
 		c.addTask(task)
 	}
 	slices.SortFunc(c.Requirements, func(a, b Source) int { return strings.Compare(a.Key, b.Key) })

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -168,7 +169,7 @@ func TestBackupRoundTripAndRollback(t *testing.T) {
 	check()
 	for _, change := range []func(*Backup){
 		func(v *Backup) { v.Version++ }, func(v *Backup) { delete(v.Modes, "pve") },
-		func(v *Backup) { v.Modes["pve"].Tasks["a"] = 3 }, func(v *Backup) { v.Modes["pve"].MemoItems["bad"] = -1 },
+		func(v *Backup) { v.Modes["pve"].Tasks["a"] = 4 }, func(v *Backup) { v.Modes["pve"].MemoItems["bad"] = -1 },
 		func(v *Backup) { v.Pins[0].V = 1.2 }, func(v *Backup) { v.Pins = append(v.Pins, v.Pins[0]) },
 		func(v *Backup) { v.Memo = strings.Repeat("a", 4001) },
 	} {
@@ -197,7 +198,7 @@ func TestInvalidWrites(t *testing.T) {
 		mode, field, id string
 		value           int
 	}{
-		{"other", "tasks", "t", 1}, {"regular", "tasks", "t", 3}, {"regular", "inventory", "a", -1}, {"pve", "levels", "s", 101}, {"regular", "done", "bad key", 1}, {"regular", "done", "k", 2}, {"regular", "memoItems", "k", 2}, {"pve", "bad", "x", 1},
+		{"other", "tasks", "t", 1}, {"regular", "tasks", "t", 4}, {"regular", "inventory", "a", -1}, {"pve", "levels", "s", 101}, {"regular", "done", "bad key", 1}, {"regular", "done", "k", 2}, {"regular", "memoItems", "k", 2}, {"pve", "bad", "x", 1},
 	} {
 		if err := s.Set(t.Context(), tc.mode, tc.field, map[string]int{tc.id: tc.value}); !errors.Is(err, ErrInvalid) {
 			t.Errorf("invalid update: %+v", tc)
@@ -409,5 +410,100 @@ func TestMapSelectionValidationWithoutHTTP(t *testing.T) {
 	}
 	if after, err := s.Export(ctx); err != nil || !reflect.DeepEqual(after, original) {
 		t.Fatalf("failed validation changed stored data: %+v %v", after, err)
+	}
+}
+
+func TestLegacyTaskMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.db")
+	conn, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = conn.Exec(`CREATE TABLE task_progress(mode TEXT, task_id TEXT, status INTEGER CHECK ("status" between 0 and 2), updated_at INTEGER, PRIMARY KEY(mode,task_id));
+ CREATE INDEX by_status ON task_progress(status);
+ INSERT INTO task_progress VALUES('pve','q',2,123),('regular','q',1,456)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		s, err := Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var count int
+		if err = s.conn.QueryRow(`SELECT count(*) FROM task_progress INDEXED BY by_status WHERE (status=2 AND updated_at=123) OR (status=1 AND updated_at=456)`).Scan(&count); err != nil || count != 2 {
+			t.Fatal(count, err)
+		}
+		if err = s.Set(t.Context(), "regular", "tasks", map[string]int{"failed": 3}); err != nil {
+			t.Fatal(err)
+		}
+		if err = s.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestProfileBackup(t *testing.T) {
+	s := testStore(t)
+	ctx := t.Context()
+	p := PlayerProfile{79, "BEAR", "eod", 10, map[string]float64{"tr": -.25}}
+	if err := s.SaveProfile(ctx, "pve", p); err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Export(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range Modes {
+		want := DefaultProfile()
+		if m == "pve" {
+			want = p
+		}
+		if !reflect.DeepEqual(b.Modes[m].Profile, want) {
+			t.Fatal(m, b.Modes[m].Profile)
+		}
+	}
+	target := testStore(t)
+	if err = target.Import(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want PlayerProfile) {
+		st, err := target.State(ctx, "pve")
+		if err != nil || !reflect.DeepEqual(st.Profile, want) {
+			t.Fatal(st.Profile, err)
+		}
+	}
+	check(p)
+	v := b.Modes["pve"]
+	v.Profile.Level = 80
+	b.Modes["pve"] = v
+	if !errors.Is(target.Import(ctx, b), ErrInvalid) {
+		t.Fatal("invalid profile accepted")
+	}
+	check(p)
+	v.Profile = PlayerProfile{}
+	b.Modes["pve"] = v
+	if err = target.Import(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	check(DefaultProfile())
+	for _, change := range []func(*PlayerProfile){
+		func(p *PlayerProfile) { p.Level = 0 }, func(p *PlayerProfile) { p.Faction = "any" }, func(p *PlayerProfile) { p.Edition = "bad" }, func(p *PlayerProfile) { p.Prestige = 11 },
+		func(p *PlayerProfile) { p.RepOverrides["bad key"] = 0 }, func(p *PlayerProfile) { p.RepOverrides["id"] = 50.1 },
+		func(p *PlayerProfile) { p.RepOverrides["id"] = math.NaN() },
+		func(p *PlayerProfile) {
+			for i := range 33 {
+				p.RepOverrides[fmt.Sprint(i)] = 0
+			}
+		},
+	} {
+		invalid := DefaultProfile()
+		change(&invalid)
+		if !errors.Is(s.SaveProfile(ctx, "regular", invalid), ErrInvalid) {
+			t.Fatal(invalid)
+		}
 	}
 }

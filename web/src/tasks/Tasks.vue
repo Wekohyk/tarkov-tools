@@ -1,9 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ArrowUpRight, GitFork, List } from '@lucide/vue'
+import { ArrowUpRight, GitFork, ChevronDown } from '@lucide/vue'
 import { match } from '../format'
 import { useSession } from '../session'
-import type { Task } from '../types'
+import PlayerProfileBar from './PlayerProfileBar.vue'
+import Segments from '../ui/Segments.vue'
+import {
+  STAGES,
+  actionable,
+  byOrder,
+  computeTraders,
+  currentMainStage,
+  evaluateTasks,
+  llRewards,
+  recommendNext,
+  availabilityLabels,
+} from './engine'
+import { playerProfile, type Task } from '../types'
 import Heading from '../ui/Heading.vue'
 import SearchBox from '../ui/SearchBox.vue'
 import SelectBox from '../ui/SelectBox.vue'
@@ -22,21 +35,53 @@ const map = ref('')
 const status = ref('')
 const auto = ref(localStorage.getItem('complete-prerequisites') === 'true')
 watch(auto, (value) => localStorage.setItem('complete-prerequisites', String(value)), { flush: 'sync' })
-const tree = ref(false)
+const views = { route: '推进路线', list: '列表', tree: '任务树' }
+const view = ref<keyof typeof views>('route')
+const presets = {
+  normal: '全部可做',
+  now: '现在可接',
+  ll: '冲商人 LL',
+  kappa: 'Kappa 主干',
+  tracks: '专题线',
+  all: '全量含对立阵营',
+}
+const preset = ref<keyof typeof presets>('normal')
+const profile = computed(() => playerProfile(progress.value))
+const states = computed(() => computeTraders(catalog.value!, progress.value))
+const evals = computed(() => evaluateTasks(catalog.value!, progress.value, states.value))
+const hideDone = ref(false)
+const showPicks = ref(true)
+const toggled = ref<Record<string, boolean>>({})
+function matchesPreset(t: Task) {
+  if (preset.value === 'all') return true
+  if (t.faction && t.faction !== 'Any' && t.faction !== profile.value.faction) return false
+  if (t.stage === 'track-fence-repair') return preset.value === 'tracks'
+  switch (preset.value) {
+    case 'now':
+      return actionable(evals.value[t.id])
+    case 'll':
+      return llRewards(t, states.value).length > 0
+    case 'kappa':
+      return t.kappa
+    case 'tracks':
+      return t.stage?.startsWith('track-')
+    default:
+      return true
+  }
+}
 const focus = ref('')
 const detail = ref(new URLSearchParams(location.hash.split('?')[1]).get('task') ?? '')
 const tasks = computed(() => catalog.value!.tasks)
 const selected = computed(() =>
   Object.hasOwn(tasks.value, detail.value) ? tasks.value[detail.value] : undefined,
 )
-const all = computed(() =>
-  Object.values(tasks.value).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'zh-CN')),
-)
-const traders = computed(() => names(all.value.map((t) => t.trader)))
+const all = computed(() => Object.values(tasks.value).sort(byOrder))
+const traders = computed(() => names(Object.values(states.value).map((s) => s.trader)))
 const maps = computed(() => names(all.value.flatMap((t) => t.maps)))
 const filtered = computed(() =>
   all.value.filter(
     (t) =>
+      matchesPreset(t) &&
       (!trader.value || trader.value === t.trader.id) &&
       (!map.value || t.maps.some((m) => m.id === map.value)) &&
       (!status.value || +status.value === (progress.value.tasks[t.id] || 0)) &&
@@ -46,7 +91,35 @@ const filtered = computed(() =>
   ),
 )
 const count = computed(() => all.value.filter((t) => progress.value.tasks[t.id] === 2).length)
-const { page, size, visible } = usePaging(filtered, 40, [query, trader, map, status])
+const { page, size, visible } = usePaging(filtered, 40, [query, trader, map, status, preset])
+const recommendations = computed(() =>
+  recommendNext(filtered.value, evals.value, states.value, profile.value),
+)
+const activeStage = computed(() => currentMainStage(profile.value.level))
+watch([activeStage, query, trader, map, status, preset], () => {
+  toggled.value = {}
+})
+const groups = computed(() => {
+  const active = STAGES.findIndex((s) => s.id === activeStage.value)
+  const searching = !!(query.value || trader.value || map.value || status.value || preset.value !== 'normal')
+  return STAGES.flatMap((stage, i) => {
+    const tasks = filtered.value.filter((t) => (t.stage || 's0b') === stage.id)
+    const done = tasks.filter((t) => progress.value.tasks[t.id] === 2).length
+    const rows = hideDone.value ? tasks.filter((t) => progress.value.tasks[t.id] !== 2) : tasks
+    const open = toggled.value[stage.id] ?? (searching || i === active || (i < active && done < tasks.length))
+    return rows.length ? [{ stage, rows, done, total: tasks.length, open }] : []
+  })
+})
+function filterTrader(id: string) {
+  query.value = map.value = status.value = ''
+  preset.value = 'normal'
+  trader.value = id
+  hideDone.value = false
+}
+function bundle(id: string) {
+  map.value = id
+  preset.value = 'now'
+}
 const current = computed(
   () =>
     filtered.value.find((t) => t.id === focus.value) ??
@@ -61,7 +134,8 @@ function close() {
 function viewTree(task: Task) {
   query.value = trader.value = map.value = status.value = ''
   focus.value = task.id
-  tree.value = true
+  if (!matchesPreset(task)) preset.value = 'all'
+  view.value = 'tree'
   close()
   document.querySelector('.page')?.scrollTo({ top: 0 })
 }
@@ -69,17 +143,21 @@ function viewTree(task: Task) {
 
 <template>
   <Heading title="任务" :detail="count + ' / ' + all.length + ' 已完成'">
-    <div class="segments" role="group" aria-label="任务视图">
-      <button class="segment" :class="{ 'segment-on': !tree }" :aria-pressed="!tree" @click="tree = false">
-        <List :size="15" />
-        列表
-      </button>
-      <button class="segment" :class="{ 'segment-on': tree }" :aria-pressed="tree" @click="tree = true">
-        <GitFork :size="15" />
-        任务树
-      </button>
-    </div>
+    <Segments v-model="view" :options="views" label="任务视图" />
   </Heading>
+  <PlayerProfileBar :states="states" @filter="filterTrader" />
+  <div class="align-row flex-wrap mb-12px" role="group" aria-label="快捷筛选">
+    <button
+      v-for="(title, id) in presets"
+      :key="id"
+      class="segment !flex-none rounded-full border !text-12px"
+      :class="preset === id ? 'segment-on border-amber' : 'border-line bg-panel'"
+      :aria-pressed="preset === id"
+      @click="preset = id"
+    >
+      {{ title }}
+    </button>
+  </div>
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索任务、目标或商人" />
     <SelectBox v-model="trader" class="filter-select" label="筛选商人">
@@ -97,13 +175,126 @@ function viewTree(task: Task) {
   </div>
   <div class="subtools">
     <span>匹配 {{ filtered.length }} 项</span>
+    <label v-if="view === 'route'" class="check"
+      ><input v-model="hideDone" type="checkbox" />隐藏已完成</label
+    >
     <label class="check">
       <input v-model="auto" type="checkbox" />
       自动补全前置任务
     </label>
   </div>
   <EmptyState v-if="!filtered.length" />
-  <section v-else-if="tree" class="surface p-14px md:p-24px">
+  <template v-else-if="view === 'route'">
+    <section v-if="recommendations.picks.length" class="surface mb-14px">
+      <button class="between w-full p-14px" :aria-expanded="showPicks" @click="showPicks = !showPicks">
+        <strong class="text-amber">下一步优先推荐</strong
+        ><ChevronDown :size="16" :class="{ 'rotate-180': showPicks }" />
+      </button>
+      <template v-if="showPicks">
+        <div
+          v-for="({ task, reasons }, i) in recommendations.picks"
+          :key="task.id"
+          class="align-row border-t border-edge px-12px py-8px"
+        >
+          <span class="digits text-amber text-12px">0{{ i + 1 }}</span>
+          <button
+            class="align-row flex-wrap flex-1 text-left hover:text-amber [overflow-wrap:anywhere]"
+            @click="detail = task.id"
+          >
+            <strong>{{ task.name }}</strong
+            ><span class="muted">{{ task.trader.name }}</span
+            ><span v-for="r in reasons" :key="r" class="badge">{{ r }}</span>
+          </button>
+          <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
+        </div>
+        <div v-if="recommendations.maps.length" class="caption flex-wrap p-12px border-t border-line">
+          同图打包
+          <button
+            v-for="m in recommendations.maps"
+            :key="m.map.id"
+            class="badge py-5px hover:text-amber"
+            @click="bundle(m.map.id)"
+          >
+            {{ m.map.name }} · {{ m.count }}
+          </button>
+        </div>
+      </template>
+    </section>
+    <EmptyState v-if="!groups.length" text="当前筛选下的任务均已完成" />
+    <section v-for="g in groups" :key="g.stage.id" class="surface mb-10px">
+      <button
+        class="w-full text-left p-14px hover:bg-raised"
+        :aria-expanded="g.open"
+        @click="toggled[g.stage.id] = !g.open"
+      >
+        <span class="between"
+          ><span class="align-row flex-wrap"
+            ><strong :class="{ 'text-amber': activeStage === g.stage.id }">{{ g.stage.title }}</strong
+            ><small class="muted">{{ g.stage.subtitle }}</small></span
+          >
+          <span class="caption digits whitespace-nowrap"
+            >{{ g.done }} / {{ g.total }} <ChevronDown :size="16" :class="{ 'rotate-180': g.open }" /></span
+        ></span>
+        <span class="block h-3px bg-line mt-10px"
+          ><span class="block h-full bg-positive" :style="{ width: (g.done / g.total) * 100 + '%' }"
+        /></span>
+      </button>
+      <template v-if="g.open">
+        <article
+          v-for="task in g.rows"
+          :key="task.id"
+          class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-8px items-center border-t border-line p-12px hover:bg-raised"
+        >
+          <button class="text-left [overflow-wrap:anywhere] lt-sm:col-span-full" @click="detail = task.id">
+            <span class="align-row flex-wrap"
+              ><small class="digits text-amber">#{{ task.stageOrder || '—' }}</small
+              ><strong class="hover:text-amber">{{ task.name }}</strong
+              ><small class="muted">{{ task.english }}</small></span
+            >
+            <span class="caption flex-wrap mt-6px"
+              >{{ task.trader.name }} · {{ task.maps.map((m) => m.name).join('、') || '不限地图' }}
+              <span
+                class="badge"
+                :class="
+                  actionable(evals[task.id])
+                    ? '!text-positive'
+                    : evals[task.id].blockers.length
+                      ? '!text-negative'
+                      : ''
+                "
+                >{{ availabilityLabels[evals[task.id].availability] }}</span
+              >
+              <span
+                v-if="
+                  !progress.tasks[task.id] &&
+                  (evals[task.id].blockers.length || evals[task.id].triggers.length)
+                "
+                class="badge max-w-full"
+                >{{ evals[task.id].blockers[0] || evals[task.id].triggers[0] }}</span
+              >
+              <span v-if="task.kappa" class="badge !text-amber">Kappa</span>
+              <span
+                v-for="(r, i) in task.standingRewards"
+                :key="i"
+                class="badge"
+                :class="r.standing > 0 ? '!text-positive' : '!text-negative'"
+                >{{ r.trader.name }} {{ r.standing > 0 ? '+' : '' }}{{ r.standing.toFixed(2) }}</span
+              >
+            </span>
+          </button>
+          <button
+            class="icon-btn col-start-2"
+            :aria-label="'查看' + task.name + '任务树'"
+            @click="viewTree(task)"
+          >
+            <GitFork :size="16" />
+          </button>
+          <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
+        </article>
+      </template>
+    </section>
+  </template>
+  <section v-else-if="view === 'tree'" class="surface p-14px md:p-24px">
     <div class="between">
       <h2 class="section-name">前置任务树</h2>
       <SelectBox
@@ -116,7 +307,13 @@ function viewTree(task: Task) {
       </SelectBox>
     </div>
     <ul class="max-w-full overflow-x-auto pt-12px pb-18px list-none">
-      <TaskTreeNode :key="current.id" :task="current" @detail="detail = $event" @choose="viewTree" />
+      <TaskTreeNode
+        :evals="evals"
+        :key="current.id"
+        :task="current"
+        @detail="detail = $event"
+        @choose="viewTree"
+      />
     </ul>
     <p v-if="!current.prerequisites.length" class="muted">此任务没有前置任务。</p>
     <h2 class="text-14px mt-24px mb-12px">后续任务</h2>
@@ -170,7 +367,7 @@ function viewTree(task: Task) {
           <GitFork :size="14" />
           {{ task.prerequisites.length }}
         </button>
-        <TaskStatus :task="task" />
+        <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
       </article>
     </div>
     <Pager v-model="page" :total="filtered.length" :size="size" />
@@ -180,6 +377,7 @@ function viewTree(task: Task) {
     :key="selected.id"
     :task="selected"
     :all="all"
+    :evaluation="evals[selected.id]"
     @close="close"
     @choose="detail = $event"
     @tree="viewTree(selected)"

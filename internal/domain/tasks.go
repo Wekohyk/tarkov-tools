@@ -24,25 +24,96 @@ type Objective struct {
 	Items       []string `json:"items"`
 }
 
+type TraderRequirement struct {
+	Trader  Identity `json:"trader"`
+	Type    string   `json:"type"`
+	Compare string   `json:"compare"`
+	Value   float64  `json:"value"`
+}
+
+type OtherRequirement struct {
+	Type       string     `json:"type"`
+	VariableID string     `json:"variableId"`
+	Compare    string     `json:"compare"`
+	Value      int        `json:"value"`
+	Traders    []Identity `json:"traders"`
+}
+
+type StandingReward struct {
+	Trader   Identity `json:"trader"`
+	Standing float64  `json:"standing"`
+}
+
 type Task struct {
 	Identity
-	Trader        Identity     `json:"trader"`
-	Maps          []Identity   `json:"maps"`
-	Level         int          `json:"level"`
-	Wiki          string       `json:"wiki"`
-	Objectives    []Objective  `json:"objectives"`
-	Prerequisites []Dependency `json:"prerequisites"`
-	Keys          []string     `json:"keys"`
-	Rewards       []string     `json:"rewards"`
+	Experience         int                 `json:"experience"`
+	Faction            string              `json:"faction"`
+	Kappa              bool                `json:"kappa"`
+	Lightkeeper        bool                `json:"lightkeeper"`
+	Restartable        bool                `json:"restartable"`
+	DelayMin           int                 `json:"delayMin,omitempty"`
+	DelayMax           int                 `json:"delayMax,omitempty"`
+	RequiredPrestige   int                 `json:"requiredPrestige,omitempty"`
+	TraderRequirements []TraderRequirement `json:"traderRequirements"`
+	FailOnTasks        []Dependency        `json:"failOnTasks"`
+	OtherRequirements  []OtherRequirement  `json:"otherRequirements"`
+	StandingRewards    []StandingReward    `json:"standingRewards"`
+	UnlocksTraders     []Identity          `json:"unlocksTraders,omitempty"`
+	Stage              string              `json:"stage"`
+	StageOrder         int                 `json:"stageOrder"`
+	Trader             Identity            `json:"trader"`
+	Maps               []Identity          `json:"maps"`
+	Level              int                 `json:"level"`
+	Wiki               string              `json:"wiki"`
+	Objectives         []Objective         `json:"objectives"`
+	Prerequisites      []Dependency        `json:"prerequisites"`
+	Keys               []string            `json:"keys"`
+	Rewards            []string            `json:"rewards"`
 }
 
 func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps map[string]Identity) Task {
-	t := Task{Identity: named(key, raw.Named, d.TaskText), Trader: traders[string(raw.Trader)], Level: raw.MinPlayerLevel,
+	t := Task{Identity: named(key, raw.Named, d.TaskText), Level: raw.MinPlayerLevel,
 		Maps: []Identity{}, Objectives: []Objective{}, Prerequisites: []Dependency{}, Keys: []string{}, Rewards: []string{}}
-	if t.Trader.ID == "" {
-		id := string(raw.Trader)
-		t.Trader = Identity{id, id, id}
+	trader := func(ref td.Ref) Identity {
+		id := string(ref)
+		if n, ok := traders[id]; ok {
+			return n
+		}
+		return Identity{id, id, id}
 	}
+	t.Trader = trader(raw.Trader)
+	t.Experience = raw.Experience
+	t.Faction = strings.ToUpper(raw.FactionName)
+	if t.Faction != "USEC" && t.Faction != "BEAR" {
+		t.Faction = "Any"
+	}
+	t.Kappa, t.Lightkeeper, t.Restartable = raw.KappaRequired, raw.LightkeeperRequired, raw.Restartable
+	t.DelayMin, t.DelayMax = raw.AvailableDelaySecondsMin, raw.AvailableDelaySecondsMax
+	for _, p := range d.Prestige {
+		if raw.RequiredPrestige != "" && p.ID == string(raw.RequiredPrestige) {
+			t.RequiredPrestige = p.PrestigeLevel
+			break
+		}
+	}
+	t.TraderRequirements = []TraderRequirement{}
+	for _, r := range raw.TraderRequirements {
+		t.TraderRequirements = append(t.TraderRequirements, TraderRequirement{trader(r.Trader), r.RequirementType, r.CompareMethod, r.Value})
+	}
+	t.FailOnTasks = []Dependency{}
+	for _, r := range raw.FailConditions {
+		if r.Type == "taskStatus" && r.Task != "" {
+			t.FailOnTasks = append(t.FailOnTasks, Dependency{string(r.Task), r.Status})
+		}
+	}
+	t.OtherRequirements = []OtherRequirement{}
+	for _, r := range raw.OtherRequirements {
+		req := OtherRequirement{r.Type, r.VariableID, r.CompareMethod, r.Value, []Identity{}}
+		for _, ref := range r.Traders {
+			req.Traders = append(req.Traders, trader(ref))
+		}
+		t.OtherRequirements = append(t.OtherRequirements, req)
+	}
+	t.StandingRewards = []StandingReward{}
 	if u, err := url.Parse(raw.WikiLink); err == nil && u.Scheme == "https" && u.User == nil &&
 		(strings.HasSuffix(u.Hostname(), ".fandom.com") || strings.HasSuffix(u.Hostname(), ".wiki.gg")) {
 		t.Wiki = u.String()
@@ -111,6 +182,7 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 		reward("%s × %d", itemName(v.Item), v.Count)
 	}
 	for _, v := range r.TraderStanding {
+		t.StandingRewards = append(t.StandingRewards, StandingReward{trader(v.Trader), v.Standing})
 		reward("%s 声望 %+.2f", traders[string(v.Trader)].Name, v.Standing)
 	}
 	for _, v := range r.OfferUnlock {
@@ -123,6 +195,7 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 		reward("%s +%d 级", v.Skill, v.Level)
 	}
 	for _, v := range r.TraderUnlock {
+		t.UnlocksTraders = append(t.UnlocksTraders, trader(v))
 		reward("解锁商人 %s", traders[string(v)].Name)
 	}
 	for _, v := range r.Customization {
@@ -141,20 +214,33 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 
 // StatusChanges only completes prerequisites that accept completion.
 // Alternative branches requiring an active or failed task stay untouched.
-func (c *Catalog) StatusChanges(id string, status int, auto bool) map[string]int {
+func (c *Catalog) StatusChanges(id string, status int, auto, failMutex bool, current map[string]int) map[string]int {
 	changes := map[string]int{id: status}
-	if !auto || status == 0 {
+	if failMutex && status == 2 {
+		for other, t := range c.Tasks {
+			if other == id || current[other] == 2 {
+				continue
+			}
+			for _, edge := range t.FailOnTasks {
+				if edge.ID == id && edge.acceptsComplete() {
+					changes[other] = 3
+					break
+				}
+			}
+		}
+	}
+	if !auto || (status != 1 && status != 2) {
 		return changes
 	}
 	visited := map[string]bool{}
 	var visit func(string)
-	visit = func(current string) {
-		if visited[current] {
+	visit = func(node string) {
+		if visited[node] {
 			return
 		}
-		visited[current] = true
-		for _, edge := range c.Tasks[current].Prerequisites {
-			if visited[edge.ID] || len(edge.Conditions) > 0 && !slices.Contains(edge.Conditions, "complete") {
+		visited[node] = true
+		for _, edge := range c.Tasks[node].Prerequisites {
+			if visited[edge.ID] || current[edge.ID] == 3 || changes[edge.ID] == 3 || !edge.acceptsComplete() || slices.Contains(edge.Conditions, "failed") {
 				continue
 			}
 			if _, ok := c.Tasks[edge.ID]; !ok {
@@ -166,4 +252,8 @@ func (c *Catalog) StatusChanges(id string, status int, auto bool) map[string]int
 	}
 	visit(id)
 	return changes
+}
+
+func (d Dependency) acceptsComplete() bool {
+	return len(d.Conditions) == 0 || slices.Contains(d.Conditions, "complete")
 }

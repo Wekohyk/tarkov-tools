@@ -14,13 +14,13 @@ func TestPrerequisites(t *testing.T) {
 		"parent": {Prerequisites: []Dependency{{"start", nil}, {"end", []string{"complete"}}}},
 		"other":  {}, "no": {}, "end": {},
 	}}
-	if changes := c.StatusChanges("start", 1, true); !maps.Equal(changes, map[string]int{"start": 1, "parent": 2, "end": 2}) {
+	if changes := c.StatusChanges("start", 1, true, false, nil); !maps.Equal(changes, map[string]int{"start": 1, "parent": 2, "end": 2}) {
 		t.Fatal(changes)
 	}
-	if changes := c.StatusChanges("start", 2, false); !maps.Equal(changes, map[string]int{"start": 2}) {
+	if changes := c.StatusChanges("start", 2, false, false, nil); !maps.Equal(changes, map[string]int{"start": 2}) {
 		t.Fatal(changes)
 	}
-	if changes := c.StatusChanges("start", 0, true); !maps.Equal(changes, map[string]int{"start": 0}) {
+	if changes := c.StatusChanges("start", 0, true, false, nil); !maps.Equal(changes, map[string]int{"start": 0}) {
 		t.Fatal(changes)
 	}
 }
@@ -91,5 +91,38 @@ func TestChecklist(t *testing.T) {
 	p.Levels["s"] = 2
 	if r := c.Checklist(p, "hideout"); len(r) != 0 {
 		t.Fatal(r)
+	}
+}
+
+func TestSafeCompletion(t *testing.T) {
+	c := Catalog{Tasks: map[string]Task{
+		"q":      {Prerequisites: []Dependency{{"failed", nil}, {"branch", []string{"complete", "failed"}}, {"ok", []string{"complete"}}}},
+		"failed": {}, "branch": {}, "ok": {},
+		"other":  {FailOnTasks: []Dependency{{"q", nil}}},
+		"done":   {FailOnTasks: []Dependency{{"q", []string{"complete"}}}},
+		"active": {FailOnTasks: []Dependency{{"q", []string{"active"}}}},
+	}}
+	current := map[string]int{"failed": 3, "done": 2}
+	if got := c.StatusChanges("q", 2, true, true, current); !maps.Equal(got, map[string]int{"q": 2, "ok": 2, "other": 3}) {
+		t.Fatal(got)
+	}
+	if got := c.StatusChanges("q", 3, true, true, current); !maps.Equal(got, map[string]int{"q": 3}) {
+		t.Fatal(got)
+	}
+}
+
+func TestTaskSources(t *testing.T) {
+	c := Catalog{Tasks: map[string]Task{}}
+	for _, id := range []string{"done", "failed", "opposite", "open"} {
+		v := Task{Identity: Identity{ID: id}, Stage: "s2", Faction: "Any", Objectives: []Objective{{Items: []string{"a"}, Count: 1}}}
+		if id == "opposite" {
+			v.Faction = "BEAR"
+		}
+		c.Tasks[id] = v
+		c.addTask(v)
+	}
+	got := c.Checklist(db.Progress{Profile: db.DefaultProfile(), Tasks: map[string]int{"done": 2, "failed": 3}}, "task")
+	if len(got) != 1 || len(got[0].Sources) != 1 || got[0].Sources[0].ID != "open" || got[0].Sources[0].Stage != "s2" {
+		t.Fatal(got)
 	}
 }

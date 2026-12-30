@@ -10,26 +10,15 @@ import (
 func readProgress(tx *sql.Tx, mode string) (Progress, error) {
 	var p Progress
 	for _, f := range fields {
-		rows, err := tx.Query("SELECT "+f.key+","+f.column+" FROM "+f.table+" WHERE mode=?", mode)
+		values, err := f.read(tx, mode)
 		if err != nil {
-			return p, err
-		}
-		values := map[string]int{}
-		for rows.Next() {
-			var k string
-			var v int
-			if err = rows.Scan(&k, &v); err != nil {
-				rows.Close()
-				return p, err
-			}
-			values[k] = v
-		}
-		if err = rows.Err(); err != nil {
 			return p, err
 		}
 		*f.values(&p) = values
 	}
-	return p, nil
+	var err error
+	p.Profile, err = readProfile(tx, mode)
+	return p, err
 }
 
 func readShared(tx *sql.Tx) (Shared, error) {
@@ -104,7 +93,7 @@ func (b Backup) validate() error {
 		return ErrInvalid
 	}
 	for mode, p := range b.Modes {
-		if !ValidMode(mode) || len(p.MemoItems) > 100 {
+		if !ValidMode(mode) || len(p.MemoItems) > 100 || !p.Profile.fromBackup().valid() {
 			return ErrInvalid
 		}
 		for _, f := range fields {
@@ -152,6 +141,11 @@ func (s *Store) Import(ctx context.Context, b Backup) error {
 				}
 			}
 		}
+		for mode, p := range b.Modes {
+			if err := writeProfile(tx, mode, p.Profile.fromBackup()); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.Exec(memoSQL, b.Memo, time.Now().Unix()); err != nil {
 			return err
 		}
@@ -165,4 +159,22 @@ func (s *Store) Import(ctx context.Context, b Backup) error {
 		}
 		return nil
 	})
+}
+
+func (f field) read(tx *sql.Tx, mode string) (map[string]int, error) {
+	rows, err := tx.Query("SELECT "+f.key+","+f.column+" FROM "+f.table+" WHERE mode=?", mode)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	values := map[string]int{}
+	for rows.Next() {
+		var k string
+		var v int
+		if err = rows.Scan(&k, &v); err != nil {
+			return nil, err
+		}
+		values[k] = v
+	}
+	return values, rows.Err()
 }

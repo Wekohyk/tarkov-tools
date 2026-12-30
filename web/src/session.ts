@@ -1,7 +1,7 @@
 import { computed, inject, onScopeDispose, provide, ref, shallowRef, type InjectionKey } from 'vue'
 import { message, request } from './api'
 import { useMapSettings } from './maps/useMapSettings'
-import type { Catalog, Config, Field, Mode, Progress } from './types'
+import type { Catalog, Config, Field, Mode, PlayerProfile, Progress } from './types'
 import { useNote } from './useNote'
 import { useResource } from './useResource'
 
@@ -90,6 +90,16 @@ export function createSession({ mode, config, initial, lock, reload }: Workspace
   function setValue(kind: Field, id: string, value: number, auto = false) {
     return mutate(kind + '/' + encodeURIComponent(id), 'PUT', { value, auto })
   }
+  function saveProfile(profile: PlayerProfile) {
+    return mutate('profile', 'PUT', profile)
+  }
+  function setTaskStatus(id: string, value: number, opts?: { auto?: boolean; failMutex?: boolean }) {
+    return mutate('tasks/' + encodeURIComponent(id), 'PUT', {
+      value,
+      auto: Boolean(opts?.auto),
+      failMutex: Boolean(opts?.failMutex),
+    })
+  }
   async function saveMemoItem(id: string, count: number, add = false) {
     const items = progress.value.memoItems
     const current = items[id] ?? 0
@@ -133,6 +143,8 @@ export function createSession({ mode, config, initial, lock, reload }: Workspace
     busy,
     mutate,
     setValue,
+    saveProfile,
+    setTaskStatus,
     saveMemoItem,
     exclusive,
     catalog,

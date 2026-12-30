@@ -129,7 +129,57 @@ export type Objective = {
   items: string[]
 }
 export type Dependency = { id: string; conditions: string[] | null }
+export type TraderLevel = {
+  level: number
+  requiredPlayerLevel: number
+  requiredReputation: number
+  requiredCommerce: number
+}
+export type Trader = Identity & { normalizedName?: string; levels: TraderLevel[] }
+export type TraderRequirement = { trader: Identity; type: string; compare: string; value: number }
+export type OtherRequirement = {
+  type: string
+  variableId: string
+  compare: string
+  value: number
+  traders: Identity[]
+}
+export type StandingReward = { trader: Identity; standing: number }
+export type Faction = 'USEC' | 'BEAR'
+export type Edition = 'standard' | 'left-behind' | 'prepare-for-escape' | 'eod' | 'unheard'
+export type PlayerProfile = {
+  level: number
+  faction: Faction
+  edition: Edition
+  prestige: number
+  repOverrides: Record<string, number>
+}
+export function playerProfile(progress: Pick<Progress, 'profile'>): PlayerProfile {
+  return {
+    level: 1,
+    faction: 'USEC',
+    edition: 'standard',
+    prestige: 0,
+    ...progress.profile,
+    repOverrides: progress.profile?.repOverrides ?? {},
+  }
+}
 export type Task = Identity & {
+  experience: number
+  faction: Faction | 'Any'
+  kappa: boolean
+  lightkeeper: boolean
+  restartable: boolean
+  delayMin?: number
+  delayMax?: number
+  requiredPrestige?: number
+  traderRequirements: TraderRequirement[]
+  failOnTasks: Dependency[]
+  otherRequirements: OtherRequirement[]
+  standingRewards: StandingReward[]
+  unlocksTraders?: Identity[]
+  stage: string
+  stageOrder: number
   trader: Identity
   maps: Identity[]
   level: number
@@ -140,6 +190,10 @@ export type Task = Identity & {
   rewards: string[]
 }
 export type Source = {
+  stage?: string
+  item: string
+  choices?: string[]
+  level?: number
   id: string
   key: string
   kind: 'task' | 'hideout'
@@ -184,6 +238,7 @@ export type Recipe = {
   rewardGroups: { random: boolean; items: RecipeItem[] }[]
 }
 export type Catalog = {
+  traders?: Record<string, Trader>
   mode: Mode
   updatedAt: number
   stale: string[]
@@ -196,6 +251,7 @@ export type Catalog = {
   markers: Record<string, Marker[]>
 }
 export type Progress = {
+  profile?: PlayerProfile
   tasks: Record<string, number>
   levels: Record<string, number>
   inventory: Record<string, number>

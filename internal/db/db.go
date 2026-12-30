@@ -99,6 +99,9 @@ func initialize(db *sql.DB) error {
 	if err = migratePinStyles(tx); err != nil {
 		return err
 	}
+	if err = migrateTaskProgressStatus(tx); err != nil {
+		return err
+	}
 	if err = tx.Commit(); err != nil {
 		return err
 	}
@@ -110,18 +113,28 @@ var legacyPinCheck = regexp.MustCompile(`(?i)\bCHECK\s*\(\s*["\x60\[]?map_style[
 	`(?:'2d'\s*,\s*'satellite'|'satellite'\s*,\s*'2d')\s*\)\s*\)`)
 
 func migratePinStyles(tx *sql.Tx) error {
+	return rebuildCheck(tx, "custom_map_pins", "map pins", legacyPinCheck, "CHECK(map_style IN ('2d','satellite','3d'))")
+}
+
+var legacyTaskCheck = regexp.MustCompile(`(?i)\bCHECK\s*\(\s*["\x60\[]?status["\x60\]]?\s+BETWEEN\s+0\s+AND\s+2\s*\)`)
+
+func migrateTaskProgressStatus(tx *sql.Tx) error {
+	return rebuildCheck(tx, "task_progress", "task progress", legacyTaskCheck, "CHECK(status BETWEEN 0 AND 3)")
+}
+
+func rebuildCheck(tx *sql.Tx, name, label string, legacy *regexp.Regexp, replacement string) error {
 	var ddl string
-	if err := tx.QueryRow("SELECT sql FROM sqlite_schema WHERE type='table' AND name='custom_map_pins'").Scan(&ddl); err != nil {
+	if err := tx.QueryRow("SELECT sql FROM sqlite_schema WHERE type='table' AND name=?", name).Scan(&ddl); err != nil {
 		return err
 	}
-	if !legacyPinCheck.MatchString(ddl) {
+	if !legacy.MatchString(ddl) {
 		return nil
 	}
 	// Rebuild from the original column definitions so additional columns and
 	// implicit constraints survive. Explicit indexes and triggers are separate
 	// schema entries and must be recreated after the old table is dropped.
-	rows, err := tx.Query(`SELECT sql FROM sqlite_schema WHERE tbl_name='custom_map_pins'
-		AND type IN ('index','trigger') AND sql IS NOT NULL ORDER BY rowid`)
+	rows, err := tx.Query(`SELECT sql FROM sqlite_schema WHERE tbl_name=?
+		AND type IN ('index','trigger') AND sql IS NOT NULL ORDER BY rowid`, name)
 	if err != nil {
 		return err
 	}
@@ -138,16 +151,16 @@ func migratePinStyles(tx *sql.Tx) error {
 		return err
 	}
 	columns := ddl[strings.IndexByte(ddl, '('):]
-	create := "CREATE TABLE custom_map_pins_next " + legacyPinCheck.ReplaceAllString(columns, "CHECK(map_style IN ('2d','satellite','3d'))")
+	create := "CREATE TABLE " + name + "_next " + legacy.ReplaceAllString(columns, replacement)
 	steps := []string{
 		create,
-		"INSERT INTO custom_map_pins_next SELECT * FROM custom_map_pins",
-		"DROP TABLE custom_map_pins",
-		"ALTER TABLE custom_map_pins_next RENAME TO custom_map_pins",
+		"INSERT INTO " + name + "_next SELECT * FROM " + name,
+		"DROP TABLE " + name,
+		"ALTER TABLE " + name + "_next RENAME TO " + name,
 	}
 	for _, stmt := range append(steps, objects...) {
 		if _, err := tx.Exec(stmt); err != nil {
-			return fmt.Errorf("migrate map pins: %w", err)
+			return fmt.Errorf("migrate %s: %w", label, err)
 		}
 	}
 	var table string
@@ -158,7 +171,7 @@ func migratePinStyles(tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
-	return fmt.Errorf("foreign key violation in %s after migrating map pins", table)
+	return fmt.Errorf("foreign key violation in %s after migrating %s", table, label)
 }
 
 func (s *Store) Close() error { return s.conn.Close() }
@@ -189,6 +202,7 @@ var Modes = []string{"regular", "pve", "pvp-season"}
 func ValidMode(m string) bool { return m == "regular" || m == "pve" || m == "pvp-season" }
 
 type Progress struct {
+	Profile   PlayerProfile  `json:"profile"`
 	Tasks     map[string]int `json:"tasks"`
 	Levels    map[string]int `json:"levels"`
 	Inventory map[string]int `json:"inventory"`
@@ -234,7 +248,7 @@ type field struct {
 
 // Only these fixed identifiers are used in SQL. All user values are bound.
 var fields = map[string]field{
-	"tasks":     {"task_progress", "task_id", "status", 0, 2, func(p *Progress) *map[string]int { return &p.Tasks }},
+	"tasks":     {"task_progress", "task_id", "status", 0, 3, func(p *Progress) *map[string]int { return &p.Tasks }},
 	"levels":    {"hideout_levels", "station_id", "level", 0, 100, func(p *Progress) *map[string]int { return &p.Levels }},
 	"inventory": {"item_inventory", "item_id", "owned_count", 0, 2147483647, func(p *Progress) *map[string]int { return &p.Inventory }},
 	"done":      {"checklist_done", "source_key", "completed", 0, 1, func(p *Progress) *map[string]int { return &p.Done }},
@@ -291,13 +305,32 @@ func (s *Store) Set(ctx context.Context, mode, kind string, changes map[string]i
 		return ErrInvalid
 	}
 	return s.transaction(ctx, func(tx *sql.Tx) error {
-		for k, v := range changes {
-			if err := f.upsert(tx, mode, k, v); err != nil {
-				return err
-			}
-		}
-		return nil
+		return f.apply(tx, mode, changes)
 	})
+}
+
+// UpdateTasks keeps the status snapshot and all derived changes in one transaction.
+func (s *Store) UpdateTasks(ctx context.Context, mode string, derive func(map[string]int) map[string]int) error {
+	if !ValidMode(mode) {
+		return ErrInvalid
+	}
+	f := fields["tasks"]
+	return s.transaction(ctx, func(tx *sql.Tx) error {
+		current, err := f.read(tx, mode)
+		if err != nil {
+			return err
+		}
+		return f.apply(tx, mode, derive(current))
+	})
+}
+
+func (f field) apply(tx *sql.Tx, mode string, changes map[string]int) error {
+	for k, v := range changes {
+		if err := f.upsert(tx, mode, k, v); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Store) MemoItem(ctx context.Context, mode, id string, count int, add bool) error {

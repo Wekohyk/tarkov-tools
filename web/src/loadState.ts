@@ -1,5 +1,5 @@
 import { request } from './api'
-import { modes, type MapSpec, type Mode, type Progress } from './types'
+import { playerProfile, modes, type MapSpec, type Mode, type Progress } from './types'
 
 function legacyPreferences(maps: MapSpec[]) {
   try {
@@ -14,8 +14,14 @@ function legacyPreferences(maps: MapSpec[]) {
   }
 }
 
-export async function loadState(maps: MapSpec[], signal: AbortSignal) {
+async function readState(signal: AbortSignal) {
   const state = await request<Progress>('state', { signal })
+  if (state) state.profile = playerProfile(state)
+  return state
+}
+
+export async function loadState(maps: MapSpec[], signal: AbortSignal) {
+  const state = await readState(signal)
   if (!state?.settings)
     throw new Error('当前 Go 服务未提供地图设置，请在项目根目录用 make dev 更新服务后重试')
   if (Object.keys(state.settings).length) return state
@@ -25,5 +31,5 @@ export async function loadState(maps: MapSpec[], signal: AbortSignal) {
   const legacy = legacyPreferences(maps)
   if (!legacy.mode && !legacy.mapId) return state
   await request('settings?initial=1', { method: 'PUT', body: legacy, signal })
-  return request<Progress>('state', { signal })
+  return readState(signal)
 }

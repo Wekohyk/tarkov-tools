@@ -81,6 +81,7 @@ func New(store *db.Store, client *td.Client, cfg Config) (http.Handler, error) {
 		http.ServeFileFS(w, r, assets.FS, "data/cultist-circle-recipes.json")
 	})
 	api.HandleFunc("GET /api/state", s.state)
+	api.HandleFunc("PUT /api/profile", s.profile)
 	api.HandleFunc("PUT /api/settings", s.updateSettings)
 	api.HandleFunc("GET /api/catalog", s.catalog)
 	api.HandleFunc("GET /api/tasks/{taskId}/guide", s.guide)

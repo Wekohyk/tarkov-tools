@@ -44,7 +44,7 @@ var fixtures = map[string]string{
     "zones":[{"map":"m","position":{"x":163,"z":-35}}]},
     {"id":"deliver","description":"hand","items":["a"],"count":3}],
    "experience":500,"finishRewards":{"items":[{"item":"c","count":3}]}},
-  "before":{"name":"first","trader":"tr","objectives":[]}
+  "before":{"failConditions":[{"type":"taskStatus","task":"start","status":["complete"]}],"name":"first","trader":"tr","objectives":[]}
  }}`,
 	"tasks_zh": `{"task":"练习","find":"寻找物品","hand":"上交物品"}`,
 	"tasks_en": `{"task":"Practice","first":"Introduction","find":"Find","hand":"Hand over"}`,
@@ -621,5 +621,34 @@ func TestMapPathAndLegacyPNG(t *testing.T) {
 	serveMap(w, httptest.NewRequest("GET", "/maps/2d/old.png", nil), files, "2d/old.png")
 	if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" || !bytes.Equal(data, w.Body.Bytes()) {
 		t.Fatalf("legacy PNG: %d %v", w.Code, w.Header())
+	}
+}
+
+func TestProfileAndMutex(t *testing.T) {
+	h := start(t, "")
+	const profile = `{"level":31,"faction":"BEAR","edition":"unheard","prestige":2,"repOverrides":{"tr":0.5}}`
+	h.do("PUT", "/api/profile?mode=pve", profile, 403, "Origin", "https://elsewhere.example")
+	h.do("PUT", "/api/profile?mode=pve", `{"level":31}`, 400)
+	h.do("PUT", "/api/profile?mode=pve", strings.Replace(profile, "0.5", "null", 1), 400)
+	h.do("PUT", "/api/profile?mode=pve", profile, 204)
+	h.do("PUT", "/api/tasks/before?mode=pve", `{"value":3}`, 204)
+	h.do("PUT", "/api/tasks/start?mode=pve", `{"value":1,"auto":true}`, 204)
+	if st := read[db.State](h, "/api/state?mode=pve"); st.Tasks["before"] != 3 || st.Profile.RepOverrides["tr"] != .5 {
+		t.Fatal(st)
+	}
+	h.do("PUT", "/api/tasks/before?mode=pve", `{"value":0}`, 204)
+	h.do("PUT", "/api/tasks/start?mode=pve", `{"value":2,"failMutex":true}`, 204)
+	if st := read[db.State](h, "/api/state?mode=pve"); st.Tasks["before"] != 3 || st.Tasks["start"] != 2 {
+		t.Fatal(st)
+	}
+	backup := h.do("GET", "/api/backup/export", "", 200).Body.String()
+	legacy := strings.Replace(backup, `"profile":`+profile+",", "", 1)
+	h.do("POST", "/api/backup/import", legacy, 204)
+	if st := read[db.State](h, "/api/state?mode=pve"); st.Profile.Level != 1 {
+		t.Fatal(st)
+	}
+	h.do("POST", "/api/backup/import", backup, 204)
+	if st := read[db.State](h, "/api/state?mode=pve"); st.Profile.Level != 31 || st.Tasks["before"] != 3 {
+		t.Fatal(st)
 	}
 }

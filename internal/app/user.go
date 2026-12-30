@@ -9,14 +9,23 @@ import (
 	"tarkov-toolbox/internal/db"
 )
 
+func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
+	mode := modeOf(w, r)
+	var p db.PlayerProfile
+	if mode != "" && decode(w, r, &p, 32<<10) {
+		saved(w, s.store.SaveProfile(r.Context(), mode, p))
+	}
+}
+
 func (s *Server) set(w http.ResponseWriter, r *http.Request) {
 	mode := modeOf(w, r)
 	if mode == "" {
 		return
 	}
 	var input struct {
-		Value *int `json:"value"`
-		Auto  bool `json:"auto"`
+		Value     *int `json:"value"`
+		Auto      bool `json:"auto"`
+		FailMutex bool `json:"failMutex"`
 	}
 	if !decode(w, r, &input, 4096) {
 		return
@@ -29,7 +38,7 @@ func (s *Server) set(w http.ResponseWriter, r *http.Request) {
 	changes := map[string]int{id: *input.Value}
 	switch kind {
 	case "tasks":
-		if input.Auto && *input.Value > 0 {
+		if input.Auto || input.FailMutex {
 			c := s.get(w, r, mode, false)
 			if c == nil || !hasSource(w, c, "tasks") {
 				return
@@ -38,7 +47,10 @@ func (s *Server) set(w http.ResponseWriter, r *http.Request) {
 				problem(w, 400, "未找到任务")
 				return
 			}
-			changes = c.StatusChanges(id, *input.Value, true)
+			saved(w, s.store.UpdateTasks(r.Context(), mode, func(current map[string]int) map[string]int {
+				return c.StatusChanges(id, *input.Value, input.Auto, input.FailMutex, current)
+			}))
+			return
 		}
 	case "inventory", "levels", "done":
 	default:

@@ -1,7 +1,7 @@
 import type { Catalog, Dependency, Identity, MapSpec, Task } from '../types'
 import { viewOptions } from '../maps/atlas.ts'
 
-export const labels = ['未接取', '进行中', '已完成']
+export const labels = ['未接取', '进行中', '已完成', '已失败']
 export function condition(edge: Dependency) {
   const names: Record<string, string> = { complete: '完成', active: '进行中', failed: '失败' }
   return edge.conditions?.map((k) => names[k] ?? k).join(' / ') || '完成'

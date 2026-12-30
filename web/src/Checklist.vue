@@ -5,6 +5,8 @@ import { request } from './api'
 import { match, matchesItem, money, number } from './format'
 import { useSession } from './session'
 import type { Requirement } from './types'
+import SelectBox from './ui/SelectBox.vue'
+import { filterChecklist } from './tasks/engine'
 import { useResource } from './useResource'
 import { usePaging } from './ui/usePaging'
 import EmptyState from './ui/EmptyState.vue'
@@ -19,6 +21,17 @@ const filters = { '': '全部来源', task: '任务', hideout: '藏身处' }
 const { catalog, mode, progress, setValue, busy } = useSession()
 const query = ref('')
 const filter = ref<keyof typeof filters>('')
+const stage = ref('')
+const stages = {
+  '': '全部阶段',
+  near: '当前及下一阶段',
+  s0: '阶段 0（Lv1–4）',
+  s1: '阶段 1（Lv5–16）',
+  s2: '阶段 2（Lv17–32）',
+  s3: '阶段 3（Lv33–42）',
+  s4: '阶段 4（Lv45–55）',
+  track: '专题线',
+}
 const shortOnly = ref(true)
 const expanded = ref('')
 const levels = ref(false)
@@ -35,11 +48,16 @@ watch([progress, catalog, filter], ([, , next], [, , previous]) => {
   if (next !== previous) list.value = undefined
   void reload()
 })
-watch([filter, shortOnly], () => {
+watch([filter, stage, shortOnly], () => {
   expanded.value = ''
 })
 const rows = computed(() =>
-  (list.value ?? [])
+  filterChecklist(
+    list.value ?? [],
+    filter.value === 'hideout' ? '' : stage.value,
+    progress.value.profile?.level ?? 1,
+    items.value,
+  )
     .filter(
       (r) =>
         (!shortOnly.value || r.shortage > 0 || expanded.value === r.id) &&
@@ -57,7 +75,7 @@ const estimate = computed(() =>
     ? null
     : rows.value.reduce((total, r) => total + (r.estimate ?? 0), 0),
 )
-const { page, size, visible } = usePaging(rows, 40, [query, filter, shortOnly])
+const { page, size, visible } = usePaging(rows, 40, [query, filter, stage, shortOnly])
 function toggle(id: string) {
   expanded.value = expanded.value === id ? '' : id
 }
@@ -73,6 +91,9 @@ function toggle(id: string) {
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索物品、任务或设施" />
     <Segments v-model="filter" :options="filters" label="清单来源" />
+    <SelectBox v-if="filter !== 'hideout'" v-model="stage" label="清单阶段" class="max-w-full">
+      <option v-for="(name, key) in stages" :key="key" :value="key">{{ name }}</option>
+    </SelectBox>
     <label class="check lg:ml-auto lt-sm:ml-auto">
       <input v-model="shortOnly" type="checkbox" />
       仅看缺口

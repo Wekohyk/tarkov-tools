@@ -1,28 +1,38 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Circle, CircleCheck, CircleDot } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Circle, CircleCheck, CircleDot, CircleX } from '@lucide/vue'
 import { useSession } from '../session'
 import type { Task } from '../types'
 import { labels } from './tasks'
 
-const props = defineProps<{ task: Task; full?: boolean }>()
-const icons = [Circle, CircleDot, CircleCheck]
+import Drawer from '../ui/Drawer.vue'
+const confirming = ref(false)
+const props = defineProps<{ task: Task; targets: Task[]; full?: boolean }>()
+const icons = [Circle, CircleDot, CircleCheck, CircleX]
 const tones = [
   'text-[#a7b5b5] bg-raised border-[#364043]',
   'text-amber bg-[#342e24] border-[#514533]',
   'text-positive bg-[#223229] border-[#355240]',
+  'text-negative bg-[#342824] border-[#623d36]',
 ]
-const { progress, busy, setValue, notify } = useSession()
+const { progress, busy, setTaskStatus, notify } = useSession()
 const state = computed(() => progress.value.tasks[props.task.id] || 0)
-const next = computed(() => (state.value + 1) % labels.length)
-async function set(value: number) {
+const next = computed(() => (state.value >= 2 ? 0 : state.value + 1))
+async function set(value: number, failMutex?: boolean) {
+  if (value === state.value) return
+  if (value === 2 && props.targets.length && failMutex === undefined) {
+    confirming.value = true
+    return
+  }
+  confirming.value = false
   const auto = localStorage.getItem('complete-prerequisites') === 'true'
-  if (await setValue('tasks', props.task.id, value, auto)) notify(props.task.name + ' · ' + labels[value])
+  if (await setTaskStatus(props.task.id, value, { auto, failMutex }))
+    notify(props.task.name + ' · ' + labels[value])
 }
 </script>
 
 <template>
-  <div v-if="full" class="segments mt-20px" role="group" aria-label="任务状态">
+  <div v-if="full" class="segments flex-wrap mt-20px" role="group" aria-label="任务状态">
     <button
       v-for="(label, i) in labels"
       :key="label"
@@ -46,4 +56,17 @@ async function set(value: number) {
     <component :is="icons[state]" :size="14" />
     {{ labels[state] }}
   </button>
+  <Drawer v-if="confirming" title="确认互斥任务" @close="confirming = false">
+    <p class="my-16px">完成「{{ task.name }}」会影响以下任务</p>
+    <ul class="pl-18px text-negative">
+      <li v-for="t in targets" :key="t.id">{{ t.name }}</li>
+    </ul>
+    <div class="grid gap-10px mt-20px">
+      <button class="btn-danger whitespace-normal" :disabled="busy" @click="set(2, true)">
+        完成并标互斥为失败
+      </button>
+      <button class="btn" :disabled="busy" @click="set(2, false)">仅标当前完成</button>
+      <button class="btn" @click="confirming = false">取消</button>
+    </div>
+  </Drawer>
 </template>

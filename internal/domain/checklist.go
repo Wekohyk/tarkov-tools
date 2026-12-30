@@ -11,6 +11,7 @@ import (
 )
 
 type Source struct {
+	Stage   string   `json:"stage,omitempty"`
 	Key     string   `json:"key"`
 	ID      string   `json:"id"`
 	Kind    string   `json:"kind"`
@@ -52,7 +53,7 @@ func (c *Catalog) addTask(t Task) {
 			key := sha256.Sum256([]byte(strings.Join(choices, "\x00")))
 			item = fmt.Sprintf("choice:%s:%x", t.ID, key[:12])
 		}
-		src := Source{Key: "task|" + t.ID + "|" + item, ID: t.ID, Kind: "task", Title: t.Name, Detail: o.Description, Item: item, Choices: choices, Count: o.Count, FIR: o.FIR}
+		src := Source{Key: "task|" + t.ID + "|" + item, ID: t.ID, Kind: "task", Stage: t.Stage, Title: t.Name, Detail: o.Description, Item: item, Choices: choices, Count: o.Count, FIR: o.FIR}
 		if prev, ok := perTask[item]; ok {
 			if prev.Count >= src.Count {
 				src.Count = prev.Count
@@ -89,7 +90,13 @@ func (c *Catalog) Checklist(p db.Progress, filter string) []ChecklistItem {
 		if filter != "" && filter != s.Kind {
 			continue
 		}
-		if s.Kind == "task" && p.Tasks[s.ID] == 2 || s.Kind == "hideout" && s.Level <= p.Levels[s.ID] {
+		if s.Kind == "task" {
+			faction := c.Tasks[s.ID].Faction
+			if p.Tasks[s.ID] == 2 || p.Tasks[s.ID] == 3 || faction != "" && faction != "Any" && p.Profile.Faction != "" && faction != p.Profile.Faction {
+				continue
+			}
+		}
+		if s.Kind == "hideout" && s.Level <= p.Levels[s.ID] {
 			continue
 		}
 		item := byItem[s.Item]

@@ -19,9 +19,10 @@ import (
 )
 
 const (
-	BaseURL = "https://json.tarkov.dev"
-	TTL     = 12 * time.Hour
-	maxSize = 48 << 20
+	cacheSchemaVersion = 2
+	BaseURL            = "https://json.tarkov.dev"
+	TTL                = 12 * time.Hour
+	maxSize            = 48 << 20
 )
 
 type Client struct {
@@ -53,15 +54,16 @@ func New(store *db.Store, base string, transport *http.Client) *Client {
 
 type resource struct {
 	key    string
-	decode func([]byte) ([]byte, error)
+	decode func([]byte, *int) ([]byte, error)
 }
 
 // Decode into a temporary value. A broken upstream response cannot partially
 // overwrite a working snapshot, even if only its last field is malformed.
 func bind[T any](key string, target *T, valid func(T) bool) resource {
-	return resource{key, func(body []byte) ([]byte, error) {
+	return resource{key, func(body []byte, cachedSchema *int) ([]byte, error) {
 		var wire struct {
-			Data T `json:"data"`
+			Schema int `json:"schema"`
+			Data   T   `json:"data"`
 		}
 		if err := json.Unmarshal(body, &wire); err != nil {
 			return nil, err
@@ -70,6 +72,11 @@ func bind[T any](key string, target *T, valid func(T) bool) resource {
 			return nil, errors.New("missing resource data")
 		}
 		*target = wire.Data
+		if cachedSchema != nil {
+			*cachedSchema = wire.Schema
+			return nil, nil
+		}
+		wire.Schema = cacheSchemaVersion
 		return json.Marshal(wire)
 	}}
 }
@@ -82,7 +89,7 @@ func resources(mode string, d *Data) []resource {
 		bind(p+"maps", &d.Maps, func(x Maps) bool { return len(x.Maps) > 0 }),
 		bind(p+"hideout", &d.Hideout, func(x map[string]Station) bool { return len(x) > 0 }),
 		bind(p+"crafts", &d.Crafts, func(x []Craft) bool { return len(x) > 0 }),
-		bind("regular/traders", &d.Traders, func(x map[string]Named) bool { return len(x) > 0 }),
+		bind("regular/traders", &d.Traders, func(x map[string]Trader) bool { return len(x) > 0 }),
 	}
 	translated := func(x map[string]string) bool { return x != nil }
 	for _, pair := range []struct {
@@ -185,8 +192,11 @@ func (c *Client) loadOne(ctx context.Context, r resource, refresh bool) (int64, 
 		return 0, false, resourceProblem("无法读取本机缓存，请检查数据库权限")
 	}
 	if len(cached.Payload) > 0 {
-		if _, err = r.decode(cached.Payload); err != nil {
+		var version int
+		if _, err = r.decode(cached.Payload, &version); err != nil {
 			cached = db.CacheEntry{}
+		} else if version < cacheSchemaVersion {
+			cached.ETag = ""
 		} else if !refresh && c.now().Sub(time.Unix(cached.UpdatedAt, 0)) < TTL {
 			return cached.UpdatedAt, false, nil
 		}
@@ -247,7 +257,7 @@ func (c *Client) fetch(ctx context.Context, r resource, cached db.CacheEntry) (d
 		return empty, true, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotModified && len(cached.Payload) > 0 {
+	if resp.StatusCode == http.StatusNotModified && cached.ETag != "" && len(cached.Payload) > 0 {
 		cached.UpdatedAt = c.now().Unix()
 		return cached, false, nil
 	}
@@ -268,7 +278,7 @@ func (c *Client) fetch(ctx context.Context, r resource, cached db.CacheEntry) (d
 	if len(body) > maxSize {
 		return empty, false, resourceProblem("公开数据超出大小限制，请检查工具箱版本")
 	}
-	payload, err := r.decode(body)
+	payload, err := r.decode(body, nil)
 	if err != nil {
 		var syntax *json.SyntaxError
 		if errors.As(err, &syntax) {

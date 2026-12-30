@@ -45,7 +45,7 @@ func sampleResources() map[string]string {
 		"hideout_en": `{"hideout_area_6_name":"Water Collector"}`,
 		"crafts": `[{"id":"c","station":"s","level":3,"duration":19500,"requiredItems":[{"item":"i","count":0.66,"attributes":{}}],
 			"productItem":{"item":"i","count":1,"attributes":{}}}]`,
-		"traders":    `{"tr":{"id":"tr","name":"tr Nickname","currency":"RUB","levels":[]}}`,
+		"traders":    `{"tr":{"id":"tr","name":"tr Nickname","currency":"RUB","levels":[{"level":2,"requiredPlayerLevel":15,"requiredReputation":0.2,"requiredCommerce":10000}]}}`,
 		"traders_zh": `{"tr Nickname":"商人"}`,
 		"traders_en": `{"tr Nickname":"Trader"}`,
 	}
@@ -87,7 +87,8 @@ func TestPublicJSONAndCachedRoundTrip(t *testing.T) {
 			m := d.Maps.Maps["m"]
 			if d.MapText.ZH[m.Extracts[0].Name] != "医疗帐篷大门" || m.Locks[0].Key != "i" ||
 				d.Hideout["s"].Levels[0].ItemRequirements[0].Count != 4 || d.Crafts[0].RequiredItems[0].Count != 1 ||
-				d.TraderText.ZH[d.Traders["tr"].Name] != "商人" {
+				d.TraderText.ZH[d.Traders["tr"].Name] != "商人" || d.Traders["tr"].Currency != "RUB" ||
+				len(d.Traders["tr"].Levels) != 1 || d.Traders["tr"].Levels[0] != (TraderLevel{2, 15, .2, 10000}) {
 				t.Fatal("missing map, hideout, craft or trader data")
 			}
 		}

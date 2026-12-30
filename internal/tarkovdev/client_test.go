@@ -195,3 +195,47 @@ func TestLoadModeConcurrencyAndTranslations(t *testing.T) {
 		t.Fatal("cancelled load succeeded")
 	}
 }
+
+func TestUpgradeLegacyTaskCache(t *testing.T) {
+	var calls atomic.Int32
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("If-None-Match") != "" {
+			t.Error("legacy etag sent")
+		}
+		if calls.Add(1) == 1 {
+			w.WriteHeader(403)
+			return
+		}
+		io.WriteString(w, `{"data":{"prestige":[{"id":"p","prestigeLevel":2}],"tasks":{"q":{
+ "requiredPrestige":"p","factionName":"BEAR","kappaRequired":true,"restartable":true,"lightkeeperRequired":true,
+ "availableDelaySecondsMin":10,"availableDelaySecondsMax":20,
+ "traderRequirements":[{"requirementType":"reputation","compareMethod":">=","value":0.25,"trader":"f"}],
+ "failConditions":[{"type":"taskStatus","task":"b","status":["complete"]}],
+ "otherRequirements":[{"type":"globalVariable","variableId":"v","value":4,"traders":["f"]}],
+ "startRewards":{"traderUnlock":["f"]}}}}}`)
+	})
+	ctx := t.Context()
+	old := db.CacheEntry{ETag: "legacy", UpdatedAt: time.Now().Unix(), Payload: []byte(`{"data":{"tasks":{"q":{"name":"old"}}}}`)}
+	if err := c.store.SaveCache(ctx, "regular/tasks", old); err != nil {
+		t.Fatal(err)
+	}
+	var d Data
+	r := resources("regular", &d)[1]
+	if _, stale, err := c.loadOne(ctx, r, false); !stale || err == nil || d.Tasks.Tasks["q"].Name != "old" {
+		t.Fatal(stale, err)
+	}
+	for range 2 {
+		d.Tasks = Tasks{}
+		if _, stale, err := c.loadOne(ctx, r, false); stale || err != nil {
+			t.Fatal(stale, err)
+		}
+		q := d.Tasks.Tasks["q"]
+		if !q.Restartable || !q.KappaRequired || !q.LightkeeperRequired || q.FactionName != "BEAR" || q.AvailableDelaySecondsMin != 10 || q.AvailableDelaySecondsMax != 20 || q.RequiredPrestige != "p" || d.Prestige[0].PrestigeLevel != 2 || q.TraderRequirements[0].Value != .25 || q.FailConditions[0].Task != "b" || q.OtherRequirements[0].VariableID != "v" || q.StartRewards.TraderUnlock[0] != "f" {
+			t.Fatal(q)
+		}
+	}
+	entry, err := c.store.Cache(ctx, r.key)
+	if err != nil || calls.Load() != 2 || !bytes.Contains(entry.Payload, []byte(`"schema":2`)) {
+		t.Fatal(calls.Load(), err)
+	}
+}

@@ -99,7 +99,52 @@ type Rewards struct {
 	Achievement []Ref
 }
 
+type TraderLevel struct {
+	Level               int     `json:"level"`
+	RequiredPlayerLevel int     `json:"requiredPlayerLevel"`
+	RequiredReputation  float64 `json:"requiredReputation"`
+	RequiredCommerce    int     `json:"requiredCommerce"`
+}
+
+type Trader struct {
+	Named
+	Currency Ref           `json:"currency,omitempty"`
+	Levels   []TraderLevel `json:"levels,omitempty"`
+}
+
+type TraderRequirement struct {
+	RequirementType, CompareMethod string
+	Value                          float64
+	Trader                         Ref
+}
+
+type FailCondition struct {
+	Type   string
+	Task   Ref
+	Status []string
+}
+
+type OtherRequirement struct {
+	Type, CompareMethod string
+	VariableID          string `json:"variableId"`
+	Value               int
+	Traders             []Ref
+}
+
+type Prestige struct {
+	ID            string
+	PrestigeLevel int
+}
+
 type Task struct {
+	FactionName                                        string
+	KappaRequired, LightkeeperRequired, Restartable    bool
+	AvailableDelaySecondsMin, AvailableDelaySecondsMax int
+	RequiredPrestige                                   Ref
+	TraderRequirements                                 []TraderRequirement
+	FailConditions                                     []FailCondition
+	OtherRequirements                                  []OtherRequirement
+	StartRewards                                       Rewards
 	Named
 	Trader, Map                Ref
 	WikiLink                   string
@@ -194,6 +239,7 @@ func (t Translations) Text(key, fallback string) string { zh, _ := t.Names(key, 
 type Items struct{ Items map[string]Item }
 
 type Tasks struct {
+	Prestige                 []Prestige
 	Tasks                    map[string]Task
 	QuestItems, Achievements map[string]Named
 }
@@ -204,7 +250,7 @@ type Data struct {
 	Items
 	Tasks
 	Maps
-	Traders                                              map[string]Named
+	Traders                                              map[string]Trader
 	Hideout                                              map[string]Station
 	Crafts                                               []Craft
 	ItemText, TaskText, MapText, TraderText, StationText Translations

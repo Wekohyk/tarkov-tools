@@ -10,8 +10,17 @@ CREATE TABLE IF NOT EXISTS wiki_image_cache (
 );
 CREATE INDEX IF NOT EXISTS wiki_image_updated ON wiki_image_cache(updated_at);
 CREATE TABLE IF NOT EXISTS task_progress (
-    mode TEXT NOT NULL, task_id TEXT NOT NULL, status INTEGER NOT NULL CHECK(status BETWEEN 0 AND 2),
+    mode TEXT NOT NULL, task_id TEXT NOT NULL, status INTEGER NOT NULL CHECK(status BETWEEN 0 AND 3),
     updated_at INTEGER NOT NULL, PRIMARY KEY(mode, task_id)
+);
+CREATE TABLE IF NOT EXISTS player_profile (
+    mode TEXT PRIMARY KEY,
+    level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 79),
+    faction TEXT NOT NULL DEFAULT 'USEC' CHECK(faction IN ('USEC','BEAR')),
+    edition TEXT NOT NULL DEFAULT 'standard' CHECK(edition IN ('standard','left-behind','prepare-for-escape','eod','unheard')),
+    prestige INTEGER NOT NULL DEFAULT 0 CHECK(prestige BETWEEN 0 AND 10),
+    rep_overrides TEXT NOT NULL DEFAULT '{}',
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS hideout_levels (
     mode TEXT NOT NULL, station_id TEXT NOT NULL, level INTEGER NOT NULL CHECK(level BETWEEN 0 AND 100),

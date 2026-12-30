@@ -8,11 +8,17 @@ import Drawer from '../ui/Drawer.vue'
 import DetailSection from '../ui/DetailSection.vue'
 import TaskGuide from './TaskGuide.vue'
 import TaskStatus from './TaskStatus.vue'
+import { availabilityLabels, STAGES, type TaskEval } from './engine'
 import { condition, followUps, labels, mapLink } from './tasks'
 
-const props = defineProps<{ task: Task; all: Task[] }>()
+const props = defineProps<{ task: Task; evaluation: TaskEval; all: Task[] }>()
 const emit = defineEmits<{ choose: [id: string]; close: []; tree: [] }>()
 const { catalog, config, progress } = useSession()
+const rewards = computed(() =>
+  props.task.rewards.filter(
+    (r) => !props.task.standingRewards?.some((s) => r.startsWith(s.trader.name + ' 声望 ')),
+  ),
+)
 const items = computed(() => catalog.value!.items)
 const tasks = computed(() => catalog.value!.tasks)
 const next = computed(() => followUps(props.all, props.task.id))
@@ -50,8 +56,65 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
           <span v-else>{{ map.name }}</span>
         </template>
       </p>
-      <TaskStatus :task="task" full />
+      <div class="align-row flex-wrap mt-14px">
+        <span class="badge !text-amber">{{ availabilityLabels[evaluation.availability] }}</span>
+        <span class="badge">{{ STAGES.find((s) => s.id === task.stage)?.title || '未分阶段' }}</span>
+        <span v-if="task.kappa" class="badge">Kappa</span>
+        <span v-if="task.lightkeeper" class="badge">灯塔商人</span>
+        <span v-if="task.restartable" class="badge">可重试</span>
+        <span v-if="task.faction && task.faction !== 'Any'" class="badge">{{ task.faction }}</span>
+        <span v-if="task.requiredPrestige" class="badge">转生 {{ task.requiredPrestige }}</span>
+        <span
+          v-for="hint in evaluation.triggers.filter((h) => h.startsWith('冷却'))"
+          :key="hint"
+          class="badge !text-amber"
+          >{{ hint }}</span
+        >
+      </div>
+      <TaskStatus :task="task" :targets="evaluation.mutexTargets" full />
     </div>
+    <DetailSection title="解锁门槛">
+      <p
+        v-for="(c, i) in evaluation.checks"
+        :key="i"
+        class="my-6px text-13px"
+        :class="c.ok ? 'text-positive' : 'text-negative'"
+      >
+        {{ c.ok ? '✓' : '✕' }} {{ c.text }}
+      </p>
+      <p v-for="hint in evaluation.triggers" :key="hint" class="text-amber">{{ hint }}</p>
+    </DetailSection>
+    <DetailSection
+      v-if="evaluation.mutexTargets.length || evaluation.conflictsWith.length"
+      title="互斥与失败关联"
+    >
+      <button
+        v-for="t in evaluation.mutexTargets"
+        :key="'to' + t.id"
+        class="task-jump"
+        @click="emit('choose', t.id)"
+      >
+        <span>完成本任务将使其失败 · {{ t.name }}</span
+        ><ChevronRight :size="14" />
+      </button>
+      <button
+        v-for="t in evaluation.conflictsWith"
+        :key="'from' + t.id"
+        class="task-jump"
+        @click="emit('choose', t.id)"
+      >
+        <span
+          >{{ t.name }} ·
+          {{
+            task.failOnTasks
+              .filter((e) => e.id === t.id)
+              .map(condition)
+              .join(' / ')
+          }}
+          时本任务失败</span
+        ><ChevronRight :size="14" />
+      </button>
+    </DetailSection>
     <DetailSection title="任务目标">
       <div
         v-for="(o, i) in task.objectives"
@@ -118,10 +181,17 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
       <p v-if="!task.keys.length" class="muted">未列出钥匙要求</p>
     </DetailSection>
     <DetailSection title="完成奖励">
-      <ul v-if="task.rewards.length" class="text-[#ccd6d3] text-13px pl-17px leading-[1.9]">
-        <li v-for="(reward, i) in task.rewards" :key="i">{{ reward }}</li>
+      <p
+        v-for="(r, i) in task.standingRewards"
+        :key="i"
+        :class="r.standing < 0 ? 'text-negative' : 'text-positive'"
+      >
+        {{ r.trader.name }} 声望 {{ r.standing > 0 ? '+' : '' }}{{ r.standing.toFixed(2) }}
+      </p>
+      <ul v-if="rewards.length" class="text-[#ccd6d3] text-13px pl-17px leading-[1.9]">
+        <li v-for="(reward, i) in rewards" :key="i">{{ reward }}</li>
       </ul>
-      <p v-else class="muted">暂无奖励资料</p>
+      <p v-else-if="!task.standingRewards?.length" class="muted">暂无奖励资料</p>
     </DetailSection>
     <TaskGuide ref="guide" :task="task" />
   </Drawer>

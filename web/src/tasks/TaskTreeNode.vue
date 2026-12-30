@@ -4,11 +4,15 @@ import { ArrowUpRight, ChevronDown, ChevronRight, Dot } from '@lucide/vue'
 import { useSession } from '../session'
 import type { Dependency, Task } from '../types'
 import TaskStatus from './TaskStatus.vue'
+import { availabilityLabels, type TaskEval } from './engine'
 import { condition } from './tasks'
 
-const props = withDefaults(defineProps<{ task: Task; trail?: string[]; edge?: Dependency }>(), {
-  trail: () => [],
-})
+const props = withDefaults(
+  defineProps<{ task: Task; evals: Record<string, TaskEval>; trail?: string[]; edge?: Dependency }>(),
+  {
+    trail: () => [],
+  },
+)
 const emit = defineEmits<{ choose: [task: Task]; detail: [id: string] }>()
 const { catalog } = useSession()
 const open = ref(props.trail.length < 3)
@@ -43,8 +47,13 @@ const expandable = computed(() => !cycle.value && props.task.prerequisites.lengt
           {{ task.trader.name }} · {{ edge ? '条件为' + condition(edge) : '当前任务'
           }}{{ cycle ? ' · 已列出' : '' }}
         </small>
+        <small
+          v-if="evals[task.id].blockers.length"
+          class="block text-negative text-11px whitespace-normal [overflow-wrap:anywhere]"
+          >{{ availabilityLabels[evals[task.id].availability] }} · {{ evals[task.id].blockers[0] }}</small
+        >
       </button>
-      <TaskStatus :task="task" />
+      <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
       <button
         v-if="trail.length"
         class="icon-btn lt-md:w-25px"
@@ -63,6 +72,7 @@ const expandable = computed(() => !cycle.value && props.task.prerequisites.lengt
         <TaskTreeNode
           v-if="catalog?.tasks[dep.id]"
           :task="catalog.tasks[dep.id]"
+          :evals="evals"
           :trail="[...trail, task.id]"
           :edge="dep"
           @choose="emit('choose', $event)"

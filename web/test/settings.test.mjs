@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { effectScope, nextTick } from 'vue'
-import { mockWindow, testVite } from './fixtures.mjs'
+import { defaultProfile, mockWindow, testVite } from './fixtures.mjs'
 import { cameraFrom, home, safeViewport, viewportFrom } from '../src/maps/geometry.ts'
 
 const maps = [
@@ -297,7 +297,7 @@ test('only a fresh database can migrate legacy local choices, then re-read the w
   const vite = await testVite(t, false)
   const { loadState } = await vite.ssrLoadModule('/src/loadState.ts')
   const first = { settings: {}, tasks: {} }
-  const persisted = { settings: { mode: 'pvp-season', mapId: 'customs' }, tasks: { correct: 1 } }
+  const persisted = { profile: defaultProfile, settings: { mode: 'pvp-season', mapId: 'customs' }, tasks: { correct: 1 } }
   const { signal } = new AbortController()
   const calls = []
   t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -340,7 +340,7 @@ test('unavailable browser storage never prevents startup or causes default write
   })
   const { mock } = t.mock.method(globalThis, 'fetch', async () => Response.json({ settings: {} }))
   const { signal } = new AbortController()
-  assert.deepEqual(await loadState(maps, signal), { settings: {} })
+  assert.deepEqual(await loadState(maps, signal), { settings: {}, profile: defaultProfile })
   assert.equal(mock.callCount(), 1)
   mock.mockImplementationOnce(async () => Response.json({ tasks: {}, pins: [] }))
   await assert.rejects(loadState(maps, signal), /Go 服务未提供地图设置.*make dev/)
