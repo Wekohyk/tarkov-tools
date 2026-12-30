@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "alphaThreshold": 10,
+  "description": "按图像相对路径索引。以左上角为原点，U 向右、V 向下。focusBounds 为 alpha > 10 的像素外缘，右、下边界取末像素后一格。coverage 为有效像素数除以整图像素数。",
+  "layers": {
+    "2d-layers/customs--2nd-floor.webp": {
+      "coverage": 0.0184587,
+      "focusBounds": {
+        "minU": 0.0665,
+        "minV": 0.2478,
+        "maxU": 0.8515,
+        "maxV": 0.9204
+      }
+    },
+    "2d-layers/customs--3rd-floor.webp": {
+      "coverage": 0.00235595,
+      "focusBounds": {
+        "minU": 0.4625,
+        "minV": 0.824,
+        "maxU": 0.4995,
+        "maxV": 0.9204
+      }
+    },
+    "2d-layers/customs--4th-floor.webp": {
+      "coverage": 0.00153048,
+      "focusBounds": {
+        "minU": 0.395,
+        "minV": 0.4179,
+        "maxU": 0.422,
+        "maxV": 0.5605
+      }
+    },
+    "2d-layers/customs--underground.webp": {
+      "coverage": 0.00460275,
+      "focusBounds": {
+        "minU": 0.056,
+        "minV": 0.2203,
+        "maxU": 0.4745,
+        "maxV": 0.5113
+      }
+    },
+    "2d-layers/factory--2nd-floor.webp": {
+      "coverage": 0.15932181,
+      "focusBounds": {
+        "minU": 0.0765,
+        "minV": 0.0842,
+        "maxU": 0.8125,
+        "maxV": 0.851
+      }
+    },
+    "2d-layers/factory--3rd-floor.webp": {
+      "coverage": 0.3564101,
+      "focusBounds": {
+        "minU": 0.004,
+        "minV": 0.0486,
+        "maxU": 0.8165,
+        "maxV": 0.8558
+      }
+    },
+    "2d-layers/factory--tunnels.webp": {
+      "coverage": 0.39626404,
+      "focusBounds": {
+        "minU": 0.0,
+        "minV": 0.0,
+        "maxU": 0.8865,
+        "maxV": 0.8898
+      }
+    },
+    "2d-layers/ground-zero--2nd-floor.webp": {
+      "coverage": 0.04931219,
+      "focusBounds": {
+        "minU": 0.1871,
+        "minV": 0.2875,
+        "maxU": 0.857,
+        "maxV": 0.9145
+      }
+    },
+    "2d-layers/ground-zero--3rd-floor.webp": {
+      "coverage": 0.00825823,
+      "focusBounds": {
+        "minU": 0.3153,
+        "minV": 0.77,
+        "maxU": 0.4464,
+        "maxV": 0.8635
+      }
+    },
+    "2d-layers/ground-zero--garage.webp": {
+      "coverage": 0.07756412,
+      "focusBounds": {
+        "minU": 0.2642,
+        "minV": 0.0425,
+        "maxU": 0.5992,
+        "maxV": 0.6505
+      }
+    },
+    "2d-layers/icebreaker--accommodation-lower.webp": {
+      "coverage": 0.08157819,
+      "focusBounds": {
+        "minU": 0.2719,
+        "minV": 0.273,
+        "maxU": 0.7281,
+        "maxV": 0.92
+      }
+    },
+    "2d-layers/icebreaker--accommodation-mid.webp": {
+      "coverage": 0.09024305,
+      "focusBounds": {
+        "minU": 0.2719,
+        "minV": 0.2833,
+        "maxU": 0.7281,
+        "maxV": 0.906
+      }
+    },
+    "2d-layers/icebreaker--accommodation-upper.webp": {
+      "coverage": 0.04131022,
+      "focusBounds": {
+        "minU": 0.2719,
+        "minV": 0.2883,
+        "maxU": 0.7281,
+        "maxV": 0.906
+      }
+    },
+    "2d-layers/icebreaker--bridge-roof.webp": {
+      "coverage": 0.04006753,
+      "focusBounds": {
+        "minU": 0.2048,
+        "minV": 0.5713,
+        "maxU": 0.7952,
+        "maxV": 0.7193
+      }
+    },
+    "2d-layers/icebreaker--bridge.webp": {
+      "coverage": 0.04233081,
+      "focusBounds": {
+        "minU": 0.1885,
+        "minV": 0.5607,
+        "maxU": 0.8115,
+        "maxV": 0.7253
+      }
+    },
+    "2d-layers/icebreaker--control-room.webp": {
+      "coverage": 0.00341459,
+      "focusBounds": {
+        "minU": 0.403,
+        "minV": 0.3673,
+        "maxU": 0.6078,
+        "maxV": 0.3973
+      }
+    },
+    "2d-layers/icebreaker--engine-room-upper.webp": {
+      "coverage": 0.04130444,
+      "focusBounds": {
+        "minU": 0.2914,
+        "minV": 0.344,
+        "maxU": 0.7226,
+        "maxV": 0.5063
+      }
+    },
+    "2d-layers/icebreaker--engine-room.webp": {
+      "coverage": 0.04386674,
+      "focusBounds": {
+        "minU": 0.325,
+        "minV": 0.3463,
+        "maxU": 0.675,
+        "maxV": 0.5063
+      }
+    },
+    "2d-layers/icebreaker--fuel-pumps-lower.webp": {
+      "coverage": 0.04674251,
+      "focusBounds": {
+        "minU": 0.2243,
+        "minV": 0.343,
+        "maxU": 0.7898,
+        "maxV": 0.5063
+      }
+    },
+    "2d-layers/icebreaker--fuel-pumps.webp": {
+      "coverage": 0.02813218,
+      "focusBounds": {
+        "minU": 0.3012,
+        "minV": 0.344,
+        "maxU": 0.714,
+        "maxV": 0.5063
+      }
+    },
+    "2d-layers/icebreaker--gym-canteen.webp": {
+      "coverage": 0.09128386,
+      "focusBounds": {
+        "minU": 0.2221,
+        "minV": 0.273,
+        "maxU": 0.7779,
+        "maxV": 0.92
+      }
+    },
+    "2d-layers/icebreaker--helipad.webp": {
+      "coverage": 0.15160672,
+      "focusBounds": {
+        "minU": 0.2059,
+        "minV": 0.075,
+        "maxU": 0.7941,
+        "maxV": 0.938
+      }
+    },
+    "2d-layers/icebreaker--officers-deck.webp": {
+      "coverage": 0.04681798,
+      "focusBounds": {
+        "minU": 0.2719,
+        "minV": 0.2977,
+        "maxU": 0.7281,
+        "maxV": 0.9037
+      }
+    },
+    "2d-layers/icebreaker--stairs-blocked.webp": {
+      "coverage": 0.03907765,
+      "focusBounds": {
+        "minU": 0.2503,
+        "minV": 0.3083,
+        "maxU": 0.7497,
+        "maxV": 0.7253
+      }
+    },
+    "2d-layers/icebreaker--storage-security.webp": {
+      "coverage": 0.23982449,
+      "focusBounds": {
+        "minU": 0.2015,
+        "minV": 0.0257,
+        "maxU": 0.7985,
+        "maxV": 0.8977
+      }
+    },
+    "2d-layers/interchange--2nd-floor.webp": {
+      "coverage": 0.16332994,
+      "focusBounds": {
+        "minU": 0.4755,
+        "minV": 0.1425,
+        "maxU": 0.7745,
+        "maxV": 0.7485
+      }
+    },
+    "2d-layers/interchange--3rd-floor.webp": {
+      "coverage": 0.14704042,
+      "focusBounds": {
+        "minU": 0.475,
+        "minV": 0.1545,
+        "maxU": 0.774,
+        "maxV": 0.7353
+      }
+    },
+    "2d-layers/reserve--bunkers.webp": {
+      "coverage": 0.07468505,
+      "focusBounds": {
+        "minU": 0.2765,
+        "minV": 0.1413,
+        "maxU": 0.7935,
+        "maxV": 0.8516
+      }
+    },
+    "2d-layers/shoreline--2nd-floor.webp": {
+      "coverage": 0.00416906,
+      "focusBounds": {
+        "minU": 0.4115,
+        "minV": 0.2498,
+        "maxU": 0.558,
+        "maxV": 0.3351
+      }
+    },
+    "2d-layers/shoreline--3rd-floor.webp": {
+      "coverage": 0.00305434,
+      "focusBounds": {
+        "minU": 0.4115,
+        "minV": 0.2966,
+        "maxU": 0.558,
+        "maxV": 0.3351
+      }
+    },
+    "2d-layers/shoreline--underground.webp": {
+      "coverage": 0.00206415,
+      "focusBounds": {
+        "minU": 0.4115,
+        "minV": 0.2408,
+        "maxU": 0.4965,
+        "maxV": 0.3336
+      }
+    },
+    "2d-layers/streets-of-tarkov--2nd-floor.webp": {
+      "coverage": 0.06775738,
+      "focusBounds": {
+        "minU": 0.0679,
+        "minV": 0.1655,
+        "maxU": 0.9259,
+        "maxV": 0.953
+      }
+    },
+    "2d-layers/streets-of-tarkov--3rd-floor.webp": {
+      "coverage": 0.03231846,
+      "focusBounds": {
+        "minU": 0.092,
+        "minV": 0.1655,
+        "maxU": 0.9163,
+        "maxV": 0.87
+      }
+    },
+    "2d-layers/streets-of-tarkov--4th-floor.webp": {
+      "coverage": 0.00729135,
+      "focusBounds": {
+        "minU": 0.2251,
+        "minV": 0.415,
+        "maxU": 0.9266,
+        "maxV": 0.709
+      }
+    },
+    "2d-layers/streets-of-tarkov--5th-floor.webp": {
+      "coverage": 0.00079272,
+      "focusBounds": {
+        "minU": 0.2327,
+        "minV": 0.453,
+        "maxU": 0.3445,
+        "maxV": 0.538
+      }
+    },
+    "2d-layers/streets-of-tarkov--underground.webp": {
+      "coverage": 0.01791112,
+      "focusBounds": {
+        "minU": 0.0741,
+        "minV": 0.331,
+        "maxU": 0.5676,
+        "maxV": 0.8615
+      }
+    },
+    "2d-layers/the-lab--second-level.webp": {
+      "coverage": 0.20891692,
+      "focusBounds": {
+        "minU": 0.1355,
+        "minV": 0.0051,
+        "maxU": 0.73,
+        "maxV": 0.8727
+      }
+    },
+    "2d-layers/the-lab--technical.webp": {
+      "coverage": 0.16235584,
+      "focusBounds": {
+        "minU": 0.2019,
+        "minV": 0.0,
+        "maxU": 0.8313,
+        "maxV": 0.8727
+      }
+    },
+    "satellite/layers/customs--2nd-floor.webp": {
+      "coverage": 0.01330176,
+      "focusBounds": {
+        "minU": 0.0687,
+        "minV": 0.2542,
+        "maxU": 0.8499,
+        "maxV": 0.9123
+      }
+    },
+    "satellite/layers/customs--3rd-floor.webp": {
+      "coverage": 0.00391271,
+      "focusBounds": {
+        "minU": 0.3877,
+        "minV": 0.4315,
+        "maxU": 0.6048,
+        "maxV": 0.9072
+      }
+    },
+    "satellite/layers/customs--4th-floor.webp": {
+      "coverage": 0.00149277,
+      "focusBounds": {
+        "minU": 0.3949,
+        "minV": 0.4187,
+        "maxU": 0.4219,
+        "maxV": 0.5608
+      }
+    },
+    "satellite/layers/customs--underground.webp": {
+      "coverage": 0.00271274,
+      "focusBounds": {
+        "minU": 0.0579,
+        "minV": 0.226,
+        "maxU": 0.5566,
+        "maxV": 0.5058
+      }
+    },
+    "satellite/layers/factory--2nd-floor.webp": {
+      "coverage": 0.07747064,
+      "focusBounds": {
+        "minU": 0.0461,
+        "minV": 0.0967,
+        "maxU": 0.8643,
+        "maxV": 0.8288
+      }
+    },
+    "satellite/layers/factory--3rd-floor.webp": {
+      "coverage": 0.17182441,
+      "focusBounds": {
+        "minU": 0.0225,
+        "minV": 0.0674,
+        "maxU": 0.8639,
+        "maxV": 0.8291
+      }
+    },
+    "satellite/layers/factory--tunnels.webp": {
+      "coverage": 0.18774643,
+      "focusBounds": {
+        "minU": 0.0,
+        "minV": 0.0,
+        "maxU": 0.9902,
+        "maxV": 0.862
+      }
+    },
+    "satellite/layers/ground-zero--2nd-floor.webp": {
+      "coverage": 0.02616088,
+      "focusBounds": {
+        "minU": 0.195,
+        "minV": 0.2946,
+        "maxU": 0.9913,
+        "maxV": 0.9098
+      }
+    },
+    "satellite/layers/ground-zero--3rd-floor.webp": {
+      "coverage": 0.00478768,
+      "focusBounds": {
+        "minU": 0.3242,
+        "minV": 0.777,
+        "maxU": 0.4388,
+        "maxV": 0.8587
+      }
+    },
+    "satellite/layers/ground-zero--garage.webp": {
+      "coverage": 0.05675121,
+      "focusBounds": {
+        "minU": 0.2731,
+        "minV": 0.0488,
+        "maxU": 0.7151,
+        "maxV": 0.6439
+      }
+    },
+    "satellite/layers/icebreaker--accommodation-lower.webp": {
+      "coverage": 0.08220125,
+      "focusBounds": {
+        "minU": 0.2722,
+        "minV": 0.2731,
+        "maxU": 0.7288,
+        "maxV": 0.9199
+      }
+    },
+    "satellite/layers/icebreaker--accommodation-mid.webp": {
+      "coverage": 0.09092376,
+      "focusBounds": {
+        "minU": 0.2722,
+        "minV": 0.2835,
+        "maxU": 0.7288,
+        "maxV": 0.9059
+      }
+    },
+    "satellite/layers/icebreaker--accommodation-upper.webp": {
+      "coverage": 0.04183529,
+      "focusBounds": {
+        "minU": 0.2722,
+        "minV": 0.2884,
+        "maxU": 0.7288,
+        "maxV": 0.9059
+      }
+    },
+    "satellite/layers/icebreaker--bridge-roof.webp": {
+      "coverage": 0.04012389,
+      "focusBounds": {
+        "minU": 0.2055,
+        "minV": 0.5713,
+        "maxU": 0.7945,
+        "maxV": 0.7194
+      }
+    },
+    "satellite/layers/icebreaker--bridge.webp": {
+      "coverage": 0.04246047,
+      "focusBounds": {
+        "minU": 0.1886,
+        "minV": 0.5605,
+        "maxU": 0.8114,
+        "maxV": 0.7253
+      }
+    },
+    "satellite/layers/icebreaker--control-room.webp": {
+      "coverage": 0.00343969,
+      "focusBounds": {
+        "minU": 0.4036,
+        "minV": 0.3675,
+        "maxU": 0.6081,
+        "maxV": 0.3975
+      }
+    },
+    "satellite/layers/icebreaker--engine-room-upper.webp": {
+      "coverage": 0.04140528,
+      "focusBounds": {
+        "minU": 0.2924,
+        "minV": 0.3444,
+        "maxU": 0.7225,
+        "maxV": 0.5065
+      }
+    },
+    "satellite/layers/icebreaker--engine-room.webp": {
+      "coverage": 0.04375497,
+      "focusBounds": {
+        "minU": 0.3252,
+        "minV": 0.3464,
+        "maxU": 0.6758,
+        "maxV": 0.5065
+      }
+    },
+    "satellite/layers/icebreaker--fuel-pumps-lower.webp": {
+      "coverage": 0.04679879,
+      "focusBounds": {
+        "minU": 0.2246,
+        "minV": 0.3431,
+        "maxU": 0.7903,
+        "maxV": 0.5065
+      }
+    },
+    "satellite/layers/icebreaker--fuel-pumps.webp": {
+      "coverage": 0.02859066,
+      "focusBounds": {
+        "minU": 0.3019,
+        "minV": 0.3444,
+        "maxU": 0.714,
+        "maxV": 0.5065
+      }
+    },
+    "satellite/layers/icebreaker--gym-canteen.webp": {
+      "coverage": 0.09198136,
+      "focusBounds": {
+        "minU": 0.2225,
+        "minV": 0.2731,
+        "maxU": 0.7775,
+        "maxV": 0.9202
+      }
+    },
+    "satellite/layers/icebreaker--helipad.webp": {
+      "coverage": 0.1518103,
+      "focusBounds": {
+        "minU": 0.2055,
+        "minV": 0.0752,
+        "maxU": 0.7945,
+        "maxV": 0.9382
+      }
+    },
+    "satellite/layers/icebreaker--officers-deck.webp": {
+      "coverage": 0.04705535,
+      "focusBounds": {
+        "minU": 0.2722,
+        "minV": 0.2979,
+        "maxU": 0.7288,
+        "maxV": 0.9036
+      }
+    },
+    "satellite/layers/icebreaker--stairs-blocked.webp": {
+      "coverage": 0.03908767,
+      "focusBounds": {
+        "minU": 0.2511,
+        "minV": 0.3086,
+        "maxU": 0.75,
+        "maxV": 0.7253
+      }
+    },
+    "satellite/layers/icebreaker--storage-security.webp": {
+      "coverage": 0.2400692,
+      "focusBounds": {
+        "minU": 0.2023,
+        "minV": 0.026,
+        "maxU": 0.7987,
+        "maxV": 0.8975
+      }
+    },
+    "satellite/layers/reserve--2nd-floor.webp": {
+      "coverage": 0.01979113,
+      "focusBounds": {
+        "minU": 0.0225,
+        "minV": 0.0603,
+        "maxU": 0.9938,
+        "maxV": 0.9153
+      }
+    },
+    "satellite/layers/reserve--3rd-floor.webp": {
+      "coverage": 0.02072459,
+      "focusBounds": {
+        "minU": 0.2816,
+        "minV": 0.3757,
+        "maxU": 0.7878,
+        "maxV": 0.9221
+      }
+    },
+    "satellite/layers/reserve--4th-floor.webp": {
+      "coverage": 0.01049574,
+      "focusBounds": {
+        "minU": 0.321,
+        "minV": 0.4934,
+        "maxU": 0.7878,
+        "maxV": 0.8884
+      }
+    },
+    "satellite/layers/reserve--5th-floor.webp": {
+      "coverage": 0.00483586,
+      "focusBounds": {
+        "minU": 0.6178,
+        "minV": 0.5981,
+        "maxU": 0.7887,
+        "maxV": 0.7442
+      }
+    },
+    "satellite/layers/reserve--bunkers.webp": {
+      "coverage": 0.05307695,
+      "focusBounds": {
+        "minU": 0.0247,
+        "minV": 0.1801,
+        "maxU": 0.9512,
+        "maxV": 0.8981
+      }
+    }
+  }
+}

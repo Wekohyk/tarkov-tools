@@ -1,0 +1,5848 @@
+{
+  "schemaVersion": 1,
+  "sourceCheckedAt": "2026-12-30",
+  "sources": {
+    "labels": {
+      "count": 303,
+      "author": "The Hideout / tarkov.dev contributors",
+      "url": "https://github.com/the-hideout/tarkov-dev/blob/c8d6b092b3d5ce984eada66be4f48d8e52358668/src/data/maps.json",
+      "sha256": "160e856ceb3dad8ee06bc7d7130278a9756a5c37ee6171071b0e5047362757f4",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/the-hideout/tarkov-dev/blob/c8d6b092b3d5ce984eada66be4f48d8e52358668/LICENSE",
+      "notice": "MIT License\n\nCopyright (c) 2019 Oskar Risberg\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    "maps": "https://json.tarkov.dev/regular/maps",
+    "tasks": "https://json.tarkov.dev/regular/tasks"
+  },
+  "description": "中文名和别名按玩家报点习惯整理。带 labelIndex 的条目对应各地图原始 labels 数组的零基索引，保留原文、x / z 及已有的 bottom / top 可见高度范围。这些地标的 y 为结合可见高度、周边点位及本地楼层范围选取的代表高度，供匹配楼层使用。补充地标由 sourceRef 标识门锁、撤离点、开关、车站、区域内出生点或任务区域，沿用对应的世界坐标。门卡房按房门定位。",
+  "tiers": {
+    "1": "核心区域",
+    "2": "主要建筑和设施",
+    "3": "房间与细分地点"
+  },
+  "landmarks": [
+    {
+      "id": "customs--big-red",
+      "mapId": "customs",
+      "name": "大红厂",
+      "enName": "Big Red",
+      "aliases": [
+        "大红仓",
+        "大红楼",
+        "红厂",
+        "红色仓库"
+      ],
+      "x": -215,
+      "y": 1.6,
+      "z": -119,
+      "tier": 1,
+      "labelIndex": 0
+    },
+    {
+      "id": "customs--dorms",
+      "mapId": "customs",
+      "name": "宿舍区",
+      "enName": "Dorms",
+      "aliases": [
+        "宿舍楼",
+        "宿舍"
+      ],
+      "x": 200,
+      "y": 0.9,
+      "z": 150,
+      "tier": 1,
+      "labelIndex": 1
+    },
+    {
+      "id": "customs--new-gas",
+      "mapId": "customs",
+      "name": "新加油站",
+      "enName": "New Gas",
+      "aliases": [
+        "新油站",
+        "新加"
+      ],
+      "x": 404,
+      "y": 1.8,
+      "z": 31,
+      "tier": 1,
+      "labelIndex": 2
+    },
+    {
+      "id": "customs--old-gas",
+      "mapId": "customs",
+      "name": "老加油站",
+      "enName": "Old Gas",
+      "aliases": [
+        "旧加油站",
+        "老油站",
+        "老加"
+      ],
+      "x": 331,
+      "y": 2.3,
+      "z": -173,
+      "tier": 1,
+      "labelIndex": 3
+    },
+    {
+      "id": "customs--fortress",
+      "mapId": "customs",
+      "name": "堡垒",
+      "enName": "Fortress",
+      "aliases": [
+        "要塞",
+        "新工地"
+      ],
+      "x": 201,
+      "y": 2.4,
+      "z": -127,
+      "tier": 1,
+      "labelIndex": 4
+    },
+    {
+      "id": "customs--crackhouse",
+      "mapId": "customs",
+      "name": "破解屋",
+      "enName": "Crackhouse",
+      "aliases": [
+        "情报楼",
+        "情报房",
+        "制毒屋",
+        "医疗楼"
+      ],
+      "x": 83,
+      "y": 1.5,
+      "z": -153,
+      "tier": 1,
+      "labelIndex": 5
+    },
+    {
+      "id": "customs--streamer-house",
+      "mapId": "customs",
+      "name": "主播楼",
+      "enName": "Streamer House",
+      "aliases": [
+        "主播房",
+        "绿幕房",
+        "USEC 仓库"
+      ],
+      "x": 567,
+      "y": 2.2,
+      "z": -67,
+      "tier": 2,
+      "labelIndex": 6
+    },
+    {
+      "id": "customs--main-bridge",
+      "mapId": "customs",
+      "name": "公路大桥",
+      "enName": "Main Bridge",
+      "aliases": [
+        "大桥",
+        "主桥"
+      ],
+      "x": -69,
+      "y": 1.1,
+      "z": 9,
+      "tier": 2,
+      "labelIndex": 7
+    },
+    {
+      "id": "customs--sniper-hill",
+      "mapId": "customs",
+      "name": "狙击坡",
+      "enName": "Sniper Hill",
+      "aliases": [
+        "狙击小山"
+      ],
+      "x": 110,
+      "y": 0.3,
+      "z": 85,
+      "tier": 2,
+      "labelIndex": 8
+    },
+    {
+      "id": "customs--storage",
+      "mapId": "customs",
+      "name": "小仓库区",
+      "enName": "Storage",
+      "aliases": [
+        "仓储区",
+        "车库区",
+        "小仓库"
+      ],
+      "x": -288,
+      "y": 1.6,
+      "z": -134,
+      "tier": 2,
+      "labelIndex": 9
+    },
+    {
+      "id": "customs--trailer-park",
+      "mapId": "customs",
+      "name": "拖车停车场",
+      "enName": "Trailer Park",
+      "aliases": [
+        "拖车场",
+        "拖车公园"
+      ],
+      "x": -211,
+      "y": 1.5,
+      "z": -219,
+      "tier": 2,
+      "labelIndex": 10
+    },
+    {
+      "id": "customs--junk-bridge",
+      "mapId": "customs",
+      "name": "废车桥",
+      "enName": "Junk Bridge",
+      "aliases": [
+        "垃圾桥",
+        "小桥"
+      ],
+      "x": -66,
+      "y": 1.1,
+      "z": 46,
+      "tier": 2,
+      "labelIndex": 11
+    },
+    {
+      "id": "customs--repair-shop",
+      "mapId": "customs",
+      "name": "维修厂",
+      "enName": "Repair Shop",
+      "aliases": [
+        "修理厂",
+        "汽修厂"
+      ],
+      "x": 106,
+      "y": 1.6,
+      "z": -90,
+      "tier": 2,
+      "labelIndex": 12
+    },
+    {
+      "id": "customs--sniper-ridge",
+      "mapId": "customs",
+      "name": "狙击山脊",
+      "enName": "Sniper Ridge",
+      "aliases": [
+        "狙击山",
+        "狙击岭"
+      ],
+      "x": 491,
+      "y": 12.2,
+      "z": 63,
+      "tier": 2,
+      "labelIndex": 13
+    },
+    {
+      "id": "customs--old-construction",
+      "mapId": "customs",
+      "name": "老工地",
+      "enName": "Old Construction",
+      "aliases": [
+        "旧工地",
+        "老建筑工地"
+      ],
+      "x": 75,
+      "y": 1.5,
+      "z": -9,
+      "tier": 2,
+      "labelIndex": 14
+    },
+    {
+      "id": "customs--skeleton",
+      "mapId": "customs",
+      "name": "骨架楼",
+      "enName": "Skeleton",
+      "aliases": [
+        "烂尾楼",
+        "钢架楼"
+      ],
+      "x": 200,
+      "y": 1.2,
+      "z": -13,
+      "tier": 2,
+      "labelIndex": 15
+    },
+    {
+      "id": "customs--warehouse-3",
+      "mapId": "customs",
+      "name": "3 号仓库",
+      "enName": "Warehouse 3",
+      "aliases": [
+        "三号仓库",
+        "3号仓"
+      ],
+      "x": 390,
+      "y": 1.6,
+      "z": -94,
+      "tier": 2,
+      "labelIndex": 16
+    },
+    {
+      "id": "customs--depot",
+      "mapId": "customs",
+      "name": "货运仓库",
+      "enName": "Depot",
+      "aliases": [
+        "货场",
+        "仓库区"
+      ],
+      "x": 472,
+      "y": 3.3,
+      "z": -67,
+      "tier": 2,
+      "labelIndex": 17
+    },
+    {
+      "id": "customs--warehouse-7",
+      "mapId": "customs",
+      "name": "7 号仓库",
+      "enName": "Warehouse 7",
+      "aliases": [
+        "七号仓库",
+        "7号仓"
+      ],
+      "x": 555,
+      "y": 1.9,
+      "z": -118,
+      "tier": 2,
+      "labelIndex": 18
+    },
+    {
+      "id": "customs--military-checkpoint",
+      "mapId": "customs",
+      "name": "军事检查站",
+      "enName": "Military Checkpoint",
+      "aliases": [
+        "军事检查点",
+        "军检站"
+      ],
+      "x": 572,
+      "y": 0.1,
+      "z": 0,
+      "tier": 2,
+      "labelIndex": 19
+    },
+    {
+      "id": "customs--bus-station",
+      "mapId": "customs",
+      "name": "公交总站",
+      "enName": "Bus Station",
+      "aliases": [
+        "公交站",
+        "大巴站",
+        "公交车场"
+      ],
+      "x": 238,
+      "y": 0.2,
+      "z": 53,
+      "tier": 2,
+      "labelIndex": 20
+    },
+    {
+      "id": "customs--warehouse-4",
+      "mapId": "customs",
+      "name": "4 号仓库",
+      "enName": "Warehouse 4",
+      "aliases": [
+        "四号仓库",
+        "4号仓",
+        "拉闸房"
+      ],
+      "x": 333,
+      "y": 1.5,
+      "z": -67,
+      "tier": 2,
+      "labelIndex": 21
+    },
+    {
+      "id": "customs--powerline-tower",
+      "mapId": "customs",
+      "name": "高压电塔",
+      "enName": "Powerline Tower",
+      "aliases": [
+        "输电塔",
+        "电线塔"
+      ],
+      "x": 497,
+      "y": 16.1,
+      "z": 110,
+      "tier": 3,
+      "labelIndex": 22
+    },
+    {
+      "id": "customs--warehouse-17",
+      "mapId": "customs",
+      "name": "17 号仓库",
+      "enName": "Warehouse 17",
+      "aliases": [
+        "十七号仓库",
+        "17号仓"
+      ],
+      "x": 46,
+      "y": 1.8,
+      "z": -59,
+      "tier": 2,
+      "labelIndex": 23
+    },
+    {
+      "id": "customs--three-story-dorms",
+      "mapId": "customs",
+      "name": "三层宿舍楼",
+      "enName": "Three-story Dorms",
+      "aliases": [
+        "三层宿舍",
+        "宿舍楼三层",
+        "三层楼",
+        "三宿",
+        "三层宿舍一楼楼梯"
+      ],
+      "x": 171.76,
+      "y": 1,
+      "z": 160.04,
+      "tier": 2,
+      "sourceRef": "tasks.zones/Check_mine_zone_custom"
+    },
+    {
+      "id": "customs--two-story-dorms",
+      "mapId": "customs",
+      "name": "二层宿舍楼",
+      "enName": "Two-story Dorms",
+      "aliases": [
+        "二层宿舍",
+        "宿舍楼二层",
+        "两层楼",
+        "二宿",
+        "二层宿舍一楼"
+      ],
+      "x": 235.48,
+      "y": 0.43,
+      "z": 160.07,
+      "tier": 2,
+      "sourceRef": "tasks.zones/room114"
+    },
+    {
+      "id": "customs--dorm-room-314-marked-room",
+      "mapId": "customs",
+      "name": "三层宿舍 314 邪教房",
+      "enName": "Dorm Room 314 (Marked Room)",
+      "aliases": [
+        "314",
+        "宿舍邪教房",
+        "314 标记房"
+      ],
+      "x": 180.67,
+      "y": 6.85,
+      "z": 183.72,
+      "tier": 3,
+      "sourceRef": "maps.locks/95c768c02d72733b244ab1438a528a4e8802f151"
+    },
+    {
+      "id": "customs--dorm-room-206",
+      "mapId": "customs",
+      "name": "二层宿舍 206 水房",
+      "enName": "Dorm Room 206",
+      "aliases": [
+        "宿舍水房",
+        "206 房间"
+      ],
+      "x": 230.64,
+      "y": 3.87,
+      "z": 138.67,
+      "tier": 3,
+      "sourceRef": "maps.locks/5b8a75bed7602777004c5516c7b8da6d47803e65"
+    },
+    {
+      "id": "customs--tarcone-directors-office",
+      "mapId": "customs",
+      "name": "大红厂厂长办公室",
+      "enName": "Tarcone Director's Office",
+      "aliases": [
+        "大红办公室",
+        "海关办公室",
+        "厂长室"
+      ],
+      "x": -205.52,
+      "y": 8.1,
+      "z": -110,
+      "tier": 3,
+      "sourceRef": "maps.locks/eae4822b72a0e3a8dfd7e54df368d7dc20094566"
+    },
+    {
+      "id": "customs--zb-1011",
+      "mapId": "customs",
+      "name": "ZB-1011 地堡",
+      "enName": "ZB-1011",
+      "aliases": [
+        "1011 地堡",
+        "ZB1011"
+      ],
+      "x": 621.5,
+      "y": -2.07,
+      "z": -126.48,
+      "tier": 2,
+      "sourceRef": "maps.extracts/59c2c12e375a1b45a8e5ac1a32c5581b593aa4df"
+    },
+    {
+      "id": "customs--smugglers-bunker-zb-1012",
+      "mapId": "customs",
+      "name": "ZB-1012 走私者地堡",
+      "enName": "Smugglers' Bunker (ZB-1012)",
+      "aliases": [
+        "1012 地堡",
+        "ZB1012",
+        "走私者掩体"
+      ],
+      "x": 462.47,
+      "y": -1.46,
+      "z": -112.25,
+      "tier": 2,
+      "sourceRef": "maps.extracts/cdae9cc1c431a141431e9022a901eaaa70ef67ea"
+    },
+    {
+      "id": "customs--zb-1013",
+      "mapId": "customs",
+      "name": "ZB-1013 堡垒地堡",
+      "enName": "ZB-1013",
+      "aliases": [
+        "ZB-013",
+        "堡垒地下",
+        "ZB1013"
+      ],
+      "x": 200.98,
+      "y": -1.15,
+      "z": -153.09,
+      "tier": 2,
+      "sourceRef": "maps.extracts/3f7e27d7bae8ffb6e3004af071b18bf0e7d896b8"
+    },
+    {
+      "id": "streets-of-tarkov--primorsky-lexos",
+      "mapId": "streets-of-tarkov",
+      "name": "滨海大道（车行段）",
+      "enName": "Primorsky Ave.",
+      "aliases": [
+        "滨海大街",
+        "滨海路",
+        "普里莫尔斯基大道"
+      ],
+      "x": 9,
+      "y": 2.6,
+      "z": 308,
+      "tier": 2,
+      "labelIndex": 0
+    },
+    {
+      "id": "streets-of-tarkov--primorsky-post-office",
+      "mapId": "streets-of-tarkov",
+      "name": "滨海大道（邮局段）",
+      "enName": "Primorsky Ave.",
+      "aliases": [
+        "滨海大街",
+        "滨海路",
+        "普里莫尔斯基大道"
+      ],
+      "x": 9,
+      "y": 1.4,
+      "z": 104,
+      "tier": 2,
+      "labelIndex": 1
+    },
+    {
+      "id": "streets-of-tarkov--primorsky-beluga",
+      "mapId": "streets-of-tarkov",
+      "name": "滨海大道（白鲸段）",
+      "enName": "Primorsky Ave.",
+      "aliases": [
+        "滨海大街",
+        "滨海路",
+        "普里莫尔斯基大道"
+      ],
+      "x": 9,
+      "y": 1.6,
+      "z": -80,
+      "tier": 2,
+      "labelIndex": 2
+    },
+    {
+      "id": "streets-of-tarkov--klimov-cardinal",
+      "mapId": "streets-of-tarkov",
+      "name": "克里莫夫大街（公寓段）",
+      "enName": "Kilmov St.",
+      "aliases": [
+        "克利莫夫大街",
+        "克里莫夫街",
+        "Klimov Street"
+      ],
+      "x": 125,
+      "y": 2.2,
+      "z": 10,
+      "tier": 2,
+      "labelIndex": 3
+    },
+    {
+      "id": "streets-of-tarkov--klimov-mall",
+      "mapId": "streets-of-tarkov",
+      "name": "克里莫夫大街（商场段）",
+      "enName": "Kilmov St.",
+      "aliases": [
+        "克利莫夫大街",
+        "克里莫夫街",
+        "Klimov Street"
+      ],
+      "x": -104,
+      "y": 2.1,
+      "z": 28,
+      "tier": 2,
+      "labelIndex": 4
+    },
+    {
+      "id": "streets-of-tarkov--nikitskaya-st",
+      "mapId": "streets-of-tarkov",
+      "name": "尼基茨卡娅街",
+      "enName": "Nikitskaya St.",
+      "aliases": [
+        "尼基塔街"
+      ],
+      "x": -125,
+      "y": 2.8,
+      "z": 210,
+      "tier": 2,
+      "labelIndex": 5
+    },
+    {
+      "id": "streets-of-tarkov--verhnyaya-st",
+      "mapId": "streets-of-tarkov",
+      "name": "上街",
+      "enName": "Verhnyaya St.",
+      "aliases": [
+        "上大街",
+        "韦尔赫尼亚亚街"
+      ],
+      "x": -112,
+      "y": 3.2,
+      "z": 361,
+      "tier": 2,
+      "labelIndex": 6
+    },
+    {
+      "id": "streets-of-tarkov--malevecha-st",
+      "mapId": "streets-of-tarkov",
+      "name": "马列维奇街",
+      "enName": "Malevecha St.",
+      "aliases": [
+        "马列维恰街"
+      ],
+      "x": -200,
+      "y": 3.2,
+      "z": 290,
+      "tier": 2,
+      "labelIndex": 7
+    },
+    {
+      "id": "streets-of-tarkov--chekannaya-st",
+      "mapId": "streets-of-tarkov",
+      "name": "切坎纳亚街",
+      "enName": "Chekannaya St.",
+      "aliases": [
+        "切卡纳亚街",
+        "铸币街"
+      ],
+      "x": 111,
+      "y": 3,
+      "z": 251,
+      "tier": 2,
+      "labelIndex": 8
+    },
+    {
+      "id": "streets-of-tarkov--nizhnyaya-st",
+      "mapId": "streets-of-tarkov",
+      "name": "下街",
+      "enName": "Nizhnyaya St.",
+      "aliases": [
+        "下大街",
+        "尼日尼亚亚街"
+      ],
+      "x": -101,
+      "y": 0.5,
+      "z": 441,
+      "tier": 2,
+      "labelIndex": 9
+    },
+    {
+      "id": "streets-of-tarkov--razvedchikov-st",
+      "mapId": "streets-of-tarkov",
+      "name": "侦察兵街",
+      "enName": "Razvedchikov St.",
+      "aliases": [
+        "侦察员街"
+      ],
+      "x": 174,
+      "y": 3.6,
+      "z": 430,
+      "tier": 2,
+      "labelIndex": 10
+    },
+    {
+      "id": "streets-of-tarkov--zmejskij-alley",
+      "mapId": "streets-of-tarkov",
+      "name": "蛇形巷",
+      "enName": "Zmejskij Alley",
+      "aliases": [
+        "蛇巷",
+        "兹梅伊斯基巷"
+      ],
+      "x": 140,
+      "y": 4.7,
+      "z": 150,
+      "tier": 2,
+      "labelIndex": 11
+    },
+    {
+      "id": "streets-of-tarkov--kamchatskaya-st",
+      "mapId": "streets-of-tarkov",
+      "name": "堪察加街",
+      "enName": "Kamchatskaya St.",
+      "aliases": [
+        "堪察加大街"
+      ],
+      "x": 232,
+      "y": 4.3,
+      "z": 100,
+      "tier": 2,
+      "labelIndex": 12
+    },
+    {
+      "id": "streets-of-tarkov--klimov-shopping-mall",
+      "mapId": "streets-of-tarkov",
+      "name": "克里莫夫商贸中心",
+      "enName": "Kilmov Shopping Mall",
+      "aliases": [
+        "商贸中心",
+        "克里莫夫购物中心",
+        "克里莫夫商场",
+        "Klimov Shopping Mall"
+      ],
+      "x": -128,
+      "y": 1.5,
+      "z": -35,
+      "tier": 1,
+      "labelIndex": 13
+    },
+    {
+      "id": "streets-of-tarkov--beluga",
+      "mapId": "streets-of-tarkov",
+      "name": "白鲸餐厅",
+      "enName": "Beluga",
+      "aliases": [
+        "白鲸",
+        "白鲸饭店"
+      ],
+      "x": -45,
+      "y": 1.5,
+      "z": -52,
+      "tier": 2,
+      "labelIndex": 14
+    },
+    {
+      "id": "streets-of-tarkov--cardinal-apartments",
+      "mapId": "streets-of-tarkov",
+      "name": "卡迪纳尔公寓",
+      "enName": "Cardinal Apartments",
+      "aliases": [
+        "红衣主教公寓",
+        "主教公寓"
+      ],
+      "x": 99,
+      "y": 0.2,
+      "z": -71,
+      "tier": 1,
+      "labelIndex": 15
+    },
+    {
+      "id": "streets-of-tarkov--construction",
+      "mapId": "streets-of-tarkov",
+      "name": "建筑工地",
+      "enName": "Construction",
+      "aliases": [
+        "工地",
+        "施工区"
+      ],
+      "x": 230,
+      "y": 4.3,
+      "z": 295,
+      "tier": 1,
+      "labelIndex": 16
+    },
+    {
+      "id": "streets-of-tarkov--lexos",
+      "mapId": "streets-of-tarkov",
+      "name": "雷克索斯车行",
+      "enName": "Lexos",
+      "aliases": [
+        "车行",
+        "雷克萨斯",
+        "雷克萨斯车行",
+        "卡班车行"
+      ],
+      "x": 66,
+      "y": 6.9,
+      "z": 305,
+      "tier": 1,
+      "labelIndex": 17
+    },
+    {
+      "id": "streets-of-tarkov--sparja-grocery",
+      "mapId": "streets-of-tarkov",
+      "name": "Sparja 超市",
+      "enName": "Sparja Grocery",
+      "aliases": [
+        "斯帕尔加超市",
+        "大超市"
+      ],
+      "x": 140,
+      "y": 4.1,
+      "z": 300,
+      "tier": 2,
+      "labelIndex": 18
+    },
+    {
+      "id": "streets-of-tarkov--cinema",
+      "mapId": "streets-of-tarkov",
+      "name": "电影院",
+      "enName": "Cinema",
+      "aliases": [
+        "影院",
+        "电影城"
+      ],
+      "x": -175,
+      "y": 3.3,
+      "z": 400,
+      "tier": 1,
+      "labelIndex": 19
+    },
+    {
+      "id": "streets-of-tarkov--shestyorochka",
+      "mapId": "streets-of-tarkov",
+      "name": "六号超市",
+      "enName": "Shestyorochka",
+      "aliases": [
+        "六号便利店"
+      ],
+      "x": -218,
+      "y": 3.4,
+      "z": 135,
+      "tier": 2,
+      "labelIndex": 20
+    },
+    {
+      "id": "streets-of-tarkov--pinewood-hotel",
+      "mapId": "streets-of-tarkov",
+      "name": "松木酒店",
+      "enName": "Pinewood Hotel",
+      "aliases": [
+        "松木旅馆",
+        "松木大酒店",
+        "松木"
+      ],
+      "x": -35,
+      "y": 2.3,
+      "z": 64,
+      "tier": 1,
+      "labelIndex": 21
+    },
+    {
+      "id": "streets-of-tarkov--teppakot-koener",
+      "mapId": "streets-of-tarkov",
+      "name": "陶土楼与科纳楼",
+      "enName": "Teppakot / Koener",
+      "aliases": [
+        "陶土公寓",
+        "泰拉科特",
+        "科纳公寓"
+      ],
+      "x": 65,
+      "y": 2.7,
+      "z": 398,
+      "tier": 2,
+      "labelIndex": 22
+    },
+    {
+      "id": "streets-of-tarkov--concordia",
+      "mapId": "streets-of-tarkov",
+      "name": "康考迪亚公寓",
+      "enName": "Concordia",
+      "aliases": [
+        "康考迪亚",
+        "康科迪亚",
+        "协和公寓"
+      ],
+      "x": 140,
+      "y": 3.5,
+      "z": 362,
+      "tier": 1,
+      "labelIndex": 23
+    },
+    {
+      "id": "streets-of-tarkov--cardinal-bank",
+      "mapId": "streets-of-tarkov",
+      "name": "卡迪纳尔银行",
+      "enName": "Cardinal Bank",
+      "aliases": [
+        "主教银行",
+        "红衣主教银行"
+      ],
+      "x": 89,
+      "y": 3,
+      "z": -20,
+      "tier": 2,
+      "labelIndex": 24
+    },
+    {
+      "id": "streets-of-tarkov--lerm-expo",
+      "mapId": "streets-of-tarkov",
+      "name": "LERM 展览馆",
+      "enName": "LERM Expo",
+      "aliases": [
+        "博览中心",
+        "会展中心",
+        "展馆"
+      ],
+      "x": 239,
+      "y": -2.7,
+      "z": -60,
+      "tier": 2,
+      "labelIndex": 25
+    },
+    {
+      "id": "streets-of-tarkov--sparja-express",
+      "mapId": "streets-of-tarkov",
+      "name": "Sparja 便利店",
+      "enName": "Sparja Express",
+      "aliases": [
+        "斯帕尔加快购",
+        "小超市"
+      ],
+      "x": -64,
+      "y": 1.8,
+      "z": 166,
+      "tier": 2,
+      "labelIndex": 26
+    },
+    {
+      "id": "streets-of-tarkov--burger-spot",
+      "mapId": "streets-of-tarkov",
+      "name": "汉堡店",
+      "enName": "Burger Spot",
+      "aliases": [
+        "汉堡快餐店"
+      ],
+      "x": -30,
+      "y": 2.4,
+      "z": 138,
+      "tier": 3,
+      "labelIndex": 27
+    },
+    {
+      "id": "streets-of-tarkov--post-office",
+      "mapId": "streets-of-tarkov",
+      "name": "邮局",
+      "enName": "Post Office",
+      "aliases": [
+        "邮政大楼",
+        "邮政局"
+      ],
+      "x": 42,
+      "y": 1.8,
+      "z": 97,
+      "tier": 1,
+      "labelIndex": 28
+    },
+    {
+      "id": "streets-of-tarkov--pharmacy-1",
+      "mapId": "streets-of-tarkov",
+      "name": "1 号药房",
+      "enName": "Pharmacy 1",
+      "aliases": [
+        "一号药店",
+        "邮局旁药房"
+      ],
+      "x": 42,
+      "y": 3.3,
+      "z": 160,
+      "tier": 3,
+      "labelIndex": 29
+    },
+    {
+      "id": "streets-of-tarkov--office",
+      "mapId": "streets-of-tarkov",
+      "name": "办公楼",
+      "enName": "Office",
+      "aliases": [
+        "办公室",
+        "会计楼"
+      ],
+      "x": -173,
+      "y": 3.5,
+      "z": 226,
+      "tier": 2,
+      "labelIndex": 30
+    },
+    {
+      "id": "streets-of-tarkov--corner-restaurant",
+      "mapId": "streets-of-tarkov",
+      "name": "街角餐厅",
+      "enName": "Corner Restaurant",
+      "aliases": [
+        "转角餐厅"
+      ],
+      "x": -197,
+      "y": 3.4,
+      "z": 340,
+      "tier": 3,
+      "labelIndex": 31
+    },
+    {
+      "id": "streets-of-tarkov--pharmacy-2",
+      "mapId": "streets-of-tarkov",
+      "name": "2 号药房",
+      "enName": "Pharmacy 2",
+      "aliases": [
+        "二号药店"
+      ],
+      "x": -43,
+      "y": 3.4,
+      "z": 335,
+      "tier": 3,
+      "labelIndex": 32
+    },
+    {
+      "id": "streets-of-tarkov--pharmacy-3",
+      "mapId": "streets-of-tarkov",
+      "name": "3 号药房",
+      "enName": "Pharmacy 3",
+      "aliases": [
+        "三号药店"
+      ],
+      "x": 90,
+      "y": 4.8,
+      "z": -277,
+      "tier": 3,
+      "labelIndex": 33
+    },
+    {
+      "id": "streets-of-tarkov--tarbank",
+      "mapId": "streets-of-tarkov",
+      "name": "塔科夫银行",
+      "enName": "Tarbank",
+      "aliases": [
+        "银行",
+        "塔银"
+      ],
+      "x": 67,
+      "y": 3.6,
+      "z": 230,
+      "tier": 1,
+      "labelIndex": 34
+    },
+    {
+      "id": "streets-of-tarkov--school",
+      "mapId": "streets-of-tarkov",
+      "name": "学校",
+      "enName": "School",
+      "aliases": [
+        "教学楼"
+      ],
+      "x": 211,
+      "y": 1.5,
+      "z": 129,
+      "tier": 2,
+      "labelIndex": 35
+    },
+    {
+      "id": "streets-of-tarkov--vet-clinic",
+      "mapId": "streets-of-tarkov",
+      "name": "宠物诊所",
+      "enName": "Vet Clinic",
+      "aliases": [
+        "兽医诊所",
+        "宠物医院"
+      ],
+      "x": 222,
+      "y": 1.7,
+      "z": 173,
+      "tier": 2,
+      "labelIndex": 36
+    },
+    {
+      "id": "streets-of-tarkov--hive",
+      "mapId": "streets-of-tarkov",
+      "name": "蜂巢",
+      "enName": "Hive",
+      "aliases": [
+        "蜂巢楼"
+      ],
+      "x": -212,
+      "y": 3.2,
+      "z": 300,
+      "tier": 2,
+      "labelIndex": 37
+    },
+    {
+      "id": "streets-of-tarkov--family-market",
+      "mapId": "streets-of-tarkov",
+      "name": "家庭超市",
+      "enName": "Family Market",
+      "aliases": [
+        "家庭市场"
+      ],
+      "x": -223,
+      "y": 3.2,
+      "z": 279,
+      "tier": 3,
+      "labelIndex": 38
+    },
+    {
+      "id": "streets-of-tarkov--marked-hotel",
+      "mapId": "streets-of-tarkov",
+      "name": "邪教旅馆",
+      "enName": "Marked Hotel",
+      "aliases": [
+        "邪教酒店",
+        "标记旅馆"
+      ],
+      "x": -200,
+      "y": 3.7,
+      "z": 248,
+      "tier": 2,
+      "labelIndex": 39
+    },
+    {
+      "id": "streets-of-tarkov--south-hotel",
+      "mapId": "streets-of-tarkov",
+      "name": "南区酒店",
+      "enName": "South Hotel",
+      "aliases": [
+        "南旅馆"
+      ],
+      "x": -175,
+      "y": 2.3,
+      "z": 297,
+      "tier": 2,
+      "labelIndex": 40
+    },
+    {
+      "id": "streets-of-tarkov--abandon-factory",
+      "mapId": "streets-of-tarkov",
+      "name": "废弃工厂",
+      "enName": "Abandon Factory",
+      "aliases": [
+        "废工厂",
+        "废弃厂房",
+        "Abandoned Factory"
+      ],
+      "x": -119,
+      "y": 3.6,
+      "z": 287,
+      "tier": 2,
+      "labelIndex": 41
+    },
+    {
+      "id": "streets-of-tarkov--diner",
+      "mapId": "streets-of-tarkov",
+      "name": "街边餐馆",
+      "enName": "Diner",
+      "aliases": [
+        "小餐厅",
+        "快餐店"
+      ],
+      "x": -80,
+      "y": 3.4,
+      "z": 235,
+      "tier": 3,
+      "labelIndex": 42
+    },
+    {
+      "id": "streets-of-tarkov--primorskij-49",
+      "mapId": "streets-of-tarkov",
+      "name": "滨海大道 49 号",
+      "enName": "Primorskij 49",
+      "aliases": [
+        "滨海街49号",
+        "滨海49号"
+      ],
+      "x": -13,
+      "y": 3.2,
+      "z": 244,
+      "tier": 2,
+      "labelIndex": 43
+    },
+    {
+      "id": "streets-of-tarkov--prestigio-cafe",
+      "mapId": "streets-of-tarkov",
+      "name": "普雷斯蒂焦咖啡馆",
+      "enName": "Prestigio Cafe",
+      "aliases": [
+        "名望咖啡馆"
+      ],
+      "x": 39,
+      "y": 6.5,
+      "z": 230,
+      "tier": 3,
+      "labelIndex": 44
+    },
+    {
+      "id": "streets-of-tarkov--bilbo-coffee",
+      "mapId": "streets-of-tarkov",
+      "name": "比尔博咖啡店",
+      "enName": "Bilbo Coffee",
+      "aliases": [
+        "比尔博咖啡馆"
+      ],
+      "x": -70,
+      "y": 3.2,
+      "z": 343,
+      "tier": 3,
+      "labelIndex": 45
+    },
+    {
+      "id": "streets-of-tarkov--city-center",
+      "mapId": "streets-of-tarkov",
+      "name": "市中心",
+      "enName": "City Center",
+      "aliases": [
+        "市中心装甲车站",
+        "市中心 BTR 站"
+      ],
+      "x": -4.03,
+      "y": 2.189,
+      "z": 202.88,
+      "tier": 1,
+      "sourceRef": "maps.btrStops/Trading/Dialog/PlayerTaxi/TarkovStreets/p3/Name"
+    },
+    {
+      "id": "streets-of-tarkov--collapsed-crane",
+      "mapId": "streets-of-tarkov",
+      "name": "倒塌的起重机",
+      "enName": "Collapsed Crane",
+      "aliases": [
+        "倒吊车",
+        "倒塌吊车",
+        "倒塌的吊车"
+      ],
+      "x": 207.25,
+      "y": 3.2,
+      "z": 248.83,
+      "tier": 2,
+      "sourceRef": "maps.btrStops/Trading/Dialog/PlayerTaxi/TarkovStreets/p4/Name"
+    },
+    {
+      "id": "interchange--power-station",
+      "mapId": "interchange",
+      "name": "发电站",
+      "enName": "Power Station",
+      "aliases": [
+        "电站",
+        "电厂",
+        "拉闸站"
+      ],
+      "x": -186.4,
+      "y": 4.5,
+      "z": -318.7,
+      "tier": 1,
+      "labelIndex": 0,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--go-kart",
+      "mapId": "interchange",
+      "name": "卡丁车赛道",
+      "enName": "Go Kart",
+      "aliases": [
+        "卡丁车场",
+        "赛车场"
+      ],
+      "x": 155,
+      "y": 4.5,
+      "z": -253,
+      "tier": 2,
+      "labelIndex": 1,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--four-camp",
+      "mapId": "interchange",
+      "name": "4 号营地",
+      "enName": "Four Camp",
+      "aliases": [
+        "四号营地",
+        "四号帐篷区"
+      ],
+      "x": 158,
+      "y": 4.5,
+      "z": -78.5,
+      "tier": 2,
+      "labelIndex": 2,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--cargo-containers",
+      "mapId": "interchange",
+      "name": "货运集装箱区",
+      "enName": "Cargo Containers",
+      "aliases": [
+        "货柜区",
+        "集装箱堆场"
+      ],
+      "x": 68.2,
+      "y": 4.5,
+      "z": 312.9,
+      "tier": 2,
+      "labelIndex": 3,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--wall-break",
+      "mapId": "interchange",
+      "name": "围墙缺口",
+      "enName": "Wall Break",
+      "aliases": [
+        "破墙",
+        "墙洞"
+      ],
+      "x": -260.2,
+      "y": 4.5,
+      "z": 123.8,
+      "tier": 2,
+      "labelIndex": 4,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--ramps",
+      "mapId": "interchange",
+      "name": "卸货坡道",
+      "enName": "Ramps",
+      "aliases": [
+        "货运坡道",
+        "斜坡"
+      ],
+      "x": -175.5,
+      "y": 4.5,
+      "z": 145.1,
+      "tier": 2,
+      "labelIndex": 5,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--oli-tower",
+      "mapId": "interchange",
+      "name": "OLI 招牌塔",
+      "enName": "Oli Tower",
+      "aliases": [
+        "绿区广告塔",
+        "绿塔"
+      ],
+      "x": 202.3,
+      "y": 4.5,
+      "z": 219.4,
+      "tier": 2,
+      "labelIndex": 6,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--idea-tower",
+      "mapId": "interchange",
+      "name": "IDEA 招牌塔",
+      "enName": "Idea Tower",
+      "aliases": [
+        "蓝区广告塔",
+        "蓝塔"
+      ],
+      "x": 46.5,
+      "y": 4.5,
+      "z": -358.5,
+      "tier": 2,
+      "labelIndex": 7,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--scav-camp",
+      "mapId": "interchange",
+      "name": "Scav 营地",
+      "enName": "Scav Camp",
+      "aliases": [
+        "游荡者营地",
+        "机哥营地"
+      ],
+      "x": 263.2,
+      "y": 4.5,
+      "z": -11.1,
+      "tier": 2,
+      "labelIndex": 8,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--highway-construction",
+      "mapId": "interchange",
+      "name": "公路工地",
+      "enName": "Highway Construction",
+      "aliases": [
+        "高速施工区",
+        "公路施工段"
+      ],
+      "x": 373.5,
+      "y": 4.5,
+      "z": -391.2,
+      "tier": 2,
+      "labelIndex": 9,
+      "bottom": -1,
+      "top": 10
+    },
+    {
+      "id": "interchange--garage-a",
+      "mapId": "interchange",
+      "name": "地下车库 A 区",
+      "enName": "Garage A",
+      "aliases": [
+        "A 区停车场",
+        "A库"
+      ],
+      "x": 33,
+      "y": 21.7,
+      "z": -222,
+      "tier": 2,
+      "labelIndex": 10,
+      "bottom": -1000,
+      "top": 24
+    },
+    {
+      "id": "interchange--garage-b",
+      "mapId": "interchange",
+      "name": "地下车库 B 区",
+      "enName": "Garage B",
+      "aliases": [
+        "B 区停车场",
+        "B库"
+      ],
+      "x": 47,
+      "y": 21.7,
+      "z": -112,
+      "tier": 2,
+      "labelIndex": 11,
+      "bottom": -1000,
+      "top": 24
+    },
+    {
+      "id": "interchange--garage-c",
+      "mapId": "interchange",
+      "name": "地下车库 C 区",
+      "enName": "Garage C",
+      "aliases": [
+        "C 区停车场",
+        "C库"
+      ],
+      "x": 0,
+      "y": 21.7,
+      "z": 47,
+      "tier": 2,
+      "labelIndex": 12,
+      "bottom": -1000,
+      "top": 24
+    },
+    {
+      "id": "interchange--garage-d",
+      "mapId": "interchange",
+      "name": "地下车库 D 区",
+      "enName": "Garage D",
+      "aliases": [
+        "D 区停车场",
+        "D库"
+      ],
+      "x": 20,
+      "y": 21.7,
+      "z": 138,
+      "tier": 2,
+      "labelIndex": 13,
+      "bottom": -1000,
+      "top": 24
+    },
+    {
+      "id": "interchange--idea",
+      "mapId": "interchange",
+      "name": "IDEA 宜家",
+      "enName": "IDEA",
+      "aliases": [
+        "宜家",
+        "蓝区",
+        "蓝超",
+        "蓝色超市",
+        "家具区"
+      ],
+      "x": -34,
+      "y": 28,
+      "z": -235,
+      "tier": 1,
+      "labelIndex": 14,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--goshan",
+      "mapId": "interchange",
+      "name": "Goshan 红区",
+      "enName": "Goshan",
+      "aliases": [
+        "红区",
+        "红超",
+        "红色超市",
+        "欧尚",
+        "杂货超市"
+      ],
+      "x": -115,
+      "y": 28,
+      "z": -45,
+      "tier": 1,
+      "labelIndex": 15,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--oli",
+      "mapId": "interchange",
+      "name": "OLI 绿区",
+      "enName": "OLI",
+      "aliases": [
+        "绿区",
+        "绿超",
+        "绿色超市",
+        "建材超市"
+      ],
+      "x": -28,
+      "y": 28,
+      "z": 140,
+      "tier": 1,
+      "labelIndex": 16,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--nortex",
+      "mapId": "interchange",
+      "name": "Nortex 商店",
+      "enName": "Nortex",
+      "aliases": [
+        "诺泰克斯"
+      ],
+      "x": 87,
+      "y": 28,
+      "z": -165,
+      "tier": 3,
+      "labelIndex": 17,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--trend",
+      "mapId": "interchange",
+      "name": "TRend 服装店",
+      "enName": "TRend",
+      "aliases": [
+        "潮流服饰"
+      ],
+      "x": 60,
+      "y": 28,
+      "z": -152,
+      "tier": 3,
+      "labelIndex": 18,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--mode7",
+      "mapId": "interchange",
+      "name": "Mode7 时装店",
+      "enName": "Mode7",
+      "aliases": [
+        "七号时装"
+      ],
+      "x": 69.5,
+      "y": 28,
+      "z": -134,
+      "tier": 3,
+      "labelIndex": 19,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--tts",
+      "mapId": "interchange",
+      "name": "TTS 电子店",
+      "enName": "TTS",
+      "aliases": [
+        "TTS 电脑店",
+        "蓝区电子店"
+      ],
+      "x": 19,
+      "y": 28,
+      "z": -129,
+      "tier": 2,
+      "labelIndex": 20,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--book-store",
+      "mapId": "interchange",
+      "name": "书店",
+      "enName": "Book Store",
+      "aliases": [
+        "图书店"
+      ],
+      "x": -38,
+      "y": 28,
+      "z": -129,
+      "tier": 3,
+      "labelIndex": 21,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--dino-clothes",
+      "mapId": "interchange",
+      "name": "恐龙服装店",
+      "enName": "Dino Clothes",
+      "aliases": [
+        "恐龙服饰"
+      ],
+      "x": 91,
+      "y": 28,
+      "z": -119,
+      "tier": 3,
+      "labelIndex": 22,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--emercom",
+      "mapId": "interchange",
+      "name": "EMERCOM 医疗站",
+      "enName": "EMERCOM",
+      "aliases": [
+        "紧急情况部医疗站",
+        "医疗中心",
+        "大药房"
+      ],
+      "x": 18,
+      "y": 28,
+      "z": -103,
+      "tier": 2,
+      "labelIndex": 23,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--kostin",
+      "mapId": "interchange",
+      "name": "科斯京商店",
+      "enName": "Kostin",
+      "aliases": [
+        "科斯汀"
+      ],
+      "x": -28,
+      "y": 28,
+      "z": -103,
+      "tier": 3,
+      "labelIndex": 24,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--bizarro",
+      "mapId": "interchange",
+      "name": "Bizarro 商店",
+      "enName": "Bizarro",
+      "aliases": [
+        "比扎罗"
+      ],
+      "x": -65,
+      "y": 28,
+      "z": -103,
+      "tier": 3,
+      "labelIndex": 25,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--spiel",
+      "mapId": "interchange",
+      "name": "Spiel 玩具店",
+      "enName": "Spiel",
+      "aliases": [
+        "玩具店"
+      ],
+      "x": 92,
+      "y": 28,
+      "z": -87,
+      "tier": 3,
+      "labelIndex": 26,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--voyage",
+      "mapId": "interchange",
+      "name": "Voyage 商店",
+      "enName": "Voyage",
+      "aliases": [
+        "旅行用品店"
+      ],
+      "x": -18,
+      "y": 28,
+      "z": -87,
+      "tier": 3,
+      "labelIndex": 27,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--viking",
+      "mapId": "interchange",
+      "name": "维京商店",
+      "enName": "Viking",
+      "aliases": [
+        "维京店"
+      ],
+      "x": 57,
+      "y": 28,
+      "z": -66,
+      "tier": 3,
+      "labelIndex": 28,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--mantis",
+      "mapId": "interchange",
+      "name": "Mantis 医疗店",
+      "enName": "Mantis",
+      "aliases": [
+        "螳螂药房",
+        "螳螂医疗店",
+        "螳螂店"
+      ],
+      "x": 13,
+      "y": 28,
+      "z": -66,
+      "tier": 2,
+      "labelIndex": 29,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--german",
+      "mapId": "interchange",
+      "name": "German 电子店",
+      "enName": "German",
+      "aliases": [
+        "德国电子店",
+        "德国店"
+      ],
+      "x": -18,
+      "y": 28,
+      "z": -72,
+      "tier": 2,
+      "labelIndex": 30,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--the-national",
+      "mapId": "interchange",
+      "name": "国家商店",
+      "enName": "The National",
+      "aliases": [
+        "国民商店",
+        "国营店"
+      ],
+      "x": 57,
+      "y": 28,
+      "z": -32,
+      "tier": 2,
+      "labelIndex": 31,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--brutal",
+      "mapId": "interchange",
+      "name": "Brutal 商店",
+      "enName": "Brutal",
+      "aliases": [
+        "野蛮人店",
+        "枪店对面"
+      ],
+      "x": 13,
+      "y": 28,
+      "z": -32,
+      "tier": 2,
+      "labelIndex": 32,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--kiba",
+      "mapId": "interchange",
+      "name": "KIBA 枪店",
+      "enName": "Kiba",
+      "aliases": [
+        "枪店",
+        "武器店",
+        "KIBA 武器店",
+        "KIBA Arms"
+      ],
+      "x": -18,
+      "y": 28,
+      "z": -25,
+      "tier": 1,
+      "labelIndex": 33,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--pretty-lights",
+      "mapId": "interchange",
+      "name": "灯饰店",
+      "enName": "Pretty Lights",
+      "aliases": [
+        "灯具店"
+      ],
+      "x": -34,
+      "y": 28,
+      "z": -20,
+      "tier": 3,
+      "labelIndex": 34,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--telespot",
+      "mapId": "interchange",
+      "name": "Telespot 通讯店",
+      "enName": "Telespot",
+      "aliases": [
+        "电信店"
+      ],
+      "x": 92,
+      "y": 28,
+      "z": -18,
+      "tier": 3,
+      "labelIndex": 35,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--revis",
+      "mapId": "interchange",
+      "name": "Revis 服饰店",
+      "enName": "Revis",
+      "aliases": [
+        "雷维斯"
+      ],
+      "x": 62,
+      "y": 28,
+      "z": -12,
+      "tier": 3,
+      "labelIndex": 36,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--adik",
+      "mapId": "interchange",
+      "name": "ADIK 运动店",
+      "enName": "ADIK",
+      "aliases": [
+        "阿迪店",
+        "阿迪达斯"
+      ],
+      "x": 19,
+      "y": 28,
+      "z": -6,
+      "tier": 2,
+      "labelIndex": 37,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--generic",
+      "mapId": "interchange",
+      "name": "Generic 军品店",
+      "enName": "Generic",
+      "aliases": [
+        "军品店",
+        "军需品店"
+      ],
+      "x": -28,
+      "y": 28,
+      "z": 0.5,
+      "tier": 2,
+      "labelIndex": 38,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--top-brand",
+      "mapId": "interchange",
+      "name": "Top Brand 品牌店",
+      "enName": "Top Brand",
+      "aliases": [
+        "名品店"
+      ],
+      "x": 92,
+      "y": 28,
+      "z": 15,
+      "tier": 3,
+      "labelIndex": 39,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--sports",
+      "mapId": "interchange",
+      "name": "运动用品店",
+      "enName": "Sports",
+      "aliases": [
+        "体育用品店"
+      ],
+      "x": 61,
+      "y": 28,
+      "z": 15,
+      "tier": 3,
+      "labelIndex": 40,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--yushka",
+      "mapId": "interchange",
+      "name": "尤什卡服装店",
+      "enName": "Yushka",
+      "aliases": [
+        "尤什卡"
+      ],
+      "x": 70,
+      "y": 28,
+      "z": 32,
+      "tier": 3,
+      "labelIndex": 41,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--rasmussen",
+      "mapId": "interchange",
+      "name": "拉斯穆森电子店",
+      "enName": "Rasmussen",
+      "aliases": [
+        "拉斯穆森",
+        "拉斯电子店"
+      ],
+      "x": 19.5,
+      "y": 28,
+      "z": 26,
+      "tier": 2,
+      "labelIndex": 42,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--avokado",
+      "mapId": "interchange",
+      "name": "牛油果服装店",
+      "enName": "Avokado",
+      "aliases": [
+        "牛油果",
+        "鳄梨店",
+        "Avocado"
+      ],
+      "x": -37,
+      "y": 28,
+      "z": 26,
+      "tier": 2,
+      "labelIndex": 43,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--boots-4-life",
+      "mapId": "interchange",
+      "name": "Boots 4 Life 鞋店",
+      "enName": "Boots 4 Life",
+      "aliases": [
+        "靴子店"
+      ],
+      "x": 91,
+      "y": 28,
+      "z": 55,
+      "tier": 3,
+      "labelIndex": 44,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--texho",
+      "mapId": "interchange",
+      "name": "Texho 数码店",
+      "enName": "Texho",
+      "aliases": [
+        "楼下电子店",
+        "科技之光楼下",
+        "科技店",
+        "Техно"
+      ],
+      "x": 61,
+      "y": 28,
+      "z": 50,
+      "tier": 2,
+      "labelIndex": 45,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--dom",
+      "mapId": "interchange",
+      "name": "Dom 家居店",
+      "enName": "Dom",
+      "aliases": [
+        "家居店"
+      ],
+      "x": 6,
+      "y": 28,
+      "z": 49,
+      "tier": 3,
+      "labelIndex": 46,
+      "bottom": 25,
+      "top": 33
+    },
+    {
+      "id": "interchange--father-sons",
+      "mapId": "interchange",
+      "name": "父子商店",
+      "enName": "Father & Sons",
+      "aliases": [
+        "父子店"
+      ],
+      "x": 38,
+      "y": 37,
+      "z": -170,
+      "tier": 3,
+      "labelIndex": 47,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--tarkovstar",
+      "mapId": "interchange",
+      "name": "塔科夫之星通讯店",
+      "enName": "Tarkovstar",
+      "aliases": [
+        "塔科夫之星"
+      ],
+      "x": 69,
+      "y": 37,
+      "z": -150,
+      "tier": 3,
+      "labelIndex": 48,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--eastland",
+      "mapId": "interchange",
+      "name": "伊斯特兰商店",
+      "enName": "Eastland",
+      "aliases": [
+        "东土商店"
+      ],
+      "x": 26,
+      "y": 37,
+      "z": -149,
+      "tier": 3,
+      "labelIndex": 49,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--arena",
+      "mapId": "interchange",
+      "name": "竞技场商店",
+      "enName": "Arena",
+      "aliases": [
+        "竞技场"
+      ],
+      "x": 71,
+      "y": 37,
+      "z": -130,
+      "tier": 3,
+      "labelIndex": 50,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--tarzdrav",
+      "mapId": "interchange",
+      "name": "塔科夫健康药房",
+      "enName": "ТАРЗДРАВ",
+      "aliases": [
+        "健康药店",
+        "Tarzdrav"
+      ],
+      "x": 54,
+      "y": 37,
+      "z": -128,
+      "tier": 3,
+      "labelIndex": 51,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--mebel-mk",
+      "mapId": "interchange",
+      "name": "MK 家具店",
+      "enName": "МЕБЕЛЬ МК",
+      "aliases": [
+        "家具店",
+        "Mebel MK"
+      ],
+      "x": 20,
+      "y": 37,
+      "z": -128,
+      "tier": 3,
+      "labelIndex": 52,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--intourist",
+      "mapId": "interchange",
+      "name": "国际旅行社",
+      "enName": "Intourist",
+      "aliases": [
+        "旅行社"
+      ],
+      "x": 69,
+      "y": 37,
+      "z": -116,
+      "tier": 3,
+      "labelIndex": 53,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--burger-spot",
+      "mapId": "interchange",
+      "name": "汉堡快餐店",
+      "enName": "Burger Spot",
+      "aliases": [
+        "汉堡店"
+      ],
+      "x": -27,
+      "y": 37,
+      "z": -103,
+      "tier": 3,
+      "labelIndex": 54,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--fck",
+      "mapId": "interchange",
+      "name": "FCK 炸鸡店",
+      "enName": "FCK",
+      "aliases": [
+        "炸鸡店"
+      ],
+      "x": 70,
+      "y": 37,
+      "z": -94,
+      "tier": 3,
+      "labelIndex": 55,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--mcdaniels",
+      "mapId": "interchange",
+      "name": "麦丹尼快餐店",
+      "enName": "McDaniels",
+      "aliases": [
+        "麦丹尼",
+        "麦当劳"
+      ],
+      "x": 70,
+      "y": 37,
+      "z": -87,
+      "tier": 3,
+      "labelIndex": 56,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--tarducks",
+      "mapId": "interchange",
+      "name": "塔克咖啡店",
+      "enName": "Tarducks",
+      "aliases": [
+        "仿星巴克",
+        "星巴克"
+      ],
+      "x": 64,
+      "y": 37,
+      "z": -69,
+      "tier": 3,
+      "labelIndex": 57,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--coffee-joy",
+      "mapId": "interchange",
+      "name": "欢乐咖啡馆",
+      "enName": "Coffee Joy",
+      "aliases": [
+        "欢乐咖啡"
+      ],
+      "x": 43,
+      "y": 37,
+      "z": -69,
+      "tier": 3,
+      "labelIndex": 58,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--jacob-jacob",
+      "mapId": "interchange",
+      "name": "雅各布商店",
+      "enName": "Jacob & Jacob",
+      "aliases": [
+        "雅各布"
+      ],
+      "x": 15,
+      "y": 37,
+      "z": -74,
+      "tier": 3,
+      "labelIndex": 59,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--pushkin",
+      "mapId": "interchange",
+      "name": "普希金商店",
+      "enName": "ПУШКИН",
+      "aliases": [
+        "普希金",
+        "Pushkin"
+      ],
+      "x": -34,
+      "y": 37,
+      "z": -79,
+      "tier": 3,
+      "labelIndex": 60,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--sushi-huyushi",
+      "mapId": "interchange",
+      "name": "寿司店",
+      "enName": "Sushi Huyushi",
+      "aliases": [
+        "日料店"
+      ],
+      "x": 64,
+      "y": 37,
+      "z": -34,
+      "tier": 3,
+      "labelIndex": 61,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--underway",
+      "mapId": "interchange",
+      "name": "Underway 三明治店",
+      "enName": "Underway",
+      "aliases": [
+        "三明治店",
+        "赛百味"
+      ],
+      "x": -17,
+      "y": 37,
+      "z": -32,
+      "tier": 3,
+      "labelIndex": 62,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--burger-house",
+      "mapId": "interchange",
+      "name": "汉堡屋",
+      "enName": "Burger House",
+      "aliases": [
+        "汉堡王"
+      ],
+      "x": 67,
+      "y": 37,
+      "z": -23.5,
+      "tier": 3,
+      "labelIndex": 63,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--philly-cute",
+      "mapId": "interchange",
+      "name": "菲丽商店",
+      "enName": "Philly Cute",
+      "aliases": [
+        "菲丽"
+      ],
+      "x": -34,
+      "y": 37,
+      "z": -24,
+      "tier": 3,
+      "labelIndex": 64,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--shiccos",
+      "mapId": "interchange",
+      "name": "Shiccos 披萨店",
+      "enName": "Shiccos",
+      "aliases": [
+        "希科斯",
+        "意式披萨店"
+      ],
+      "x": 67,
+      "y": 37,
+      "z": -16,
+      "tier": 3,
+      "labelIndex": 65,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--history-museum",
+      "mapId": "interchange",
+      "name": "历史博物馆",
+      "enName": "МУЗЕЙ ИСТОРИИ",
+      "aliases": [
+        "博物馆",
+        "History Museum"
+      ],
+      "x": 17,
+      "y": 37,
+      "z": 0,
+      "tier": 3,
+      "labelIndex": 66,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--papillon",
+      "mapId": "interchange",
+      "name": "蝴蝶商店",
+      "enName": "Papillon",
+      "aliases": [
+        "帕皮永"
+      ],
+      "x": 92,
+      "y": 37,
+      "z": 17,
+      "tier": 3,
+      "labelIndex": 67,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--closed-for-renovation",
+      "mapId": "interchange",
+      "name": "装修停业店铺",
+      "enName": "ЗАКРЫТО НА РЕМОНТ",
+      "aliases": [
+        "装修中",
+        "Closed for Renovation"
+      ],
+      "x": 58,
+      "y": 37,
+      "z": 13,
+      "tier": 3,
+      "labelIndex": 68,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--na-svyazi",
+      "mapId": "interchange",
+      "name": "通讯器材店",
+      "enName": "НА-СВЯЗИ",
+      "aliases": [
+        "通讯店",
+        "Na-Svyazi"
+      ],
+      "x": 70,
+      "y": 37,
+      "z": 27,
+      "tier": 3,
+      "labelIndex": 69,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--coming-soon",
+      "mapId": "interchange",
+      "name": "即将开业的店铺",
+      "enName": "СКОРО ОТКРЫТИЕ",
+      "aliases": [
+        "即将开业",
+        "Coming Soon"
+      ],
+      "x": 54,
+      "y": 37,
+      "z": 24,
+      "tier": 3,
+      "labelIndex": 70,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--figaro",
+      "mapId": "interchange",
+      "name": "费加罗商店",
+      "enName": "Figaro",
+      "aliases": [
+        "费加罗"
+      ],
+      "x": 19,
+      "y": 37,
+      "z": 26,
+      "tier": 3,
+      "labelIndex": 71,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--pharmacy",
+      "mapId": "interchange",
+      "name": "楼上药房",
+      "enName": "АПТЕКА",
+      "aliases": [
+        "二楼药店",
+        "Apteka",
+        "Pharmacy"
+      ],
+      "x": 71,
+      "y": 37,
+      "z": 47,
+      "tier": 3,
+      "labelIndex": 72,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--sara",
+      "mapId": "interchange",
+      "name": "SARA 时装店",
+      "enName": "SARA",
+      "aliases": [
+        "萨拉服饰",
+        "飒拉"
+      ],
+      "x": 53,
+      "y": 37,
+      "z": 47,
+      "tier": 3,
+      "labelIndex": 73,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--urban-clothes",
+      "mapId": "interchange",
+      "name": "都市服装店",
+      "enName": "Urban Clothes",
+      "aliases": [
+        "都市服饰"
+      ],
+      "x": 26,
+      "y": 37,
+      "z": 46,
+      "tier": 3,
+      "labelIndex": 74,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--techlight",
+      "mapId": "interchange",
+      "name": "科技之光",
+      "enName": "TECHLIGHT",
+      "aliases": [
+        "楼上电子店",
+        "科技之光电子店",
+        "显卡店"
+      ],
+      "x": 91,
+      "y": 37,
+      "z": 54,
+      "tier": 2,
+      "labelIndex": 75,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--fashion-store",
+      "mapId": "interchange",
+      "name": "时装店",
+      "enName": "Fashion Store",
+      "aliases": [
+        "时尚服饰店"
+      ],
+      "x": 39,
+      "y": 37,
+      "z": 67,
+      "tier": 3,
+      "labelIndex": 76,
+      "bottom": 34,
+      "top": 999
+    },
+    {
+      "id": "interchange--ultra-mall",
+      "mapId": "interchange",
+      "name": "ULTRA 购物中心",
+      "enName": "ULTRA Mall",
+      "aliases": [
+        "大商场",
+        "商场中区",
+        "购物中心",
+        "乌尔特拉商场"
+      ],
+      "x": -40.71,
+      "y": 33.15,
+      "z": -54.56,
+      "tier": 1,
+      "sourceRef": "tasks.zones/place_merch_022_3"
+    },
+    {
+      "id": "interchange--ultra-medical-storage",
+      "mapId": "interchange",
+      "name": "ULTRA 医疗储藏室",
+      "enName": "ULTRA Medical Storage",
+      "aliases": [
+        "医疗仓库",
+        "无尘室",
+        "大药房钥匙房"
+      ],
+      "x": 67.53,
+      "y": 37.6,
+      "z": 40.89,
+      "tier": 2,
+      "sourceRef": "maps.locks/748ffebc592f4be3655b61a3531b4100c5b39c30"
+    },
+    {
+      "id": "interchange--object-11sr",
+      "mapId": "interchange",
+      "name": "11SR 安全屋",
+      "enName": "Object #11SR",
+      "aliases": [
+        "安全屋",
+        "11 号安全屋"
+      ],
+      "x": -51.91,
+      "y": 22.29,
+      "z": 45.84,
+      "tier": 2,
+      "sourceRef": "maps.locks/7429efb2dcb7016e715077fb0a686ffdb56fae2e"
+    },
+    {
+      "id": "interchange--object-21ws",
+      "mapId": "interchange",
+      "name": "21WS 集装箱",
+      "enName": "Object #21WS",
+      "aliases": [
+        "21 号集装箱",
+        "外场武器箱"
+      ],
+      "x": 140.2,
+      "y": 25.21,
+      "z": 263.32,
+      "tier": 3,
+      "sourceRef": "maps.locks/23c9e301490cd8fa6d59c9bffc0142b3303b4674"
+    },
+    {
+      "id": "lighthouse--train-yard",
+      "mapId": "lighthouse",
+      "name": "火车货场",
+      "enName": "Train Yard",
+      "aliases": [
+        "火车站",
+        "铁路货场",
+        "列车站"
+      ],
+      "x": -30,
+      "y": 12.3,
+      "z": -882,
+      "tier": 1,
+      "labelIndex": 0
+    },
+    {
+      "id": "lighthouse--drug-lab",
+      "mapId": "lighthouse",
+      "name": "制毒实验室",
+      "enName": "Drug Lab",
+      "aliases": [
+        "制毒房",
+        "毒品实验室"
+      ],
+      "x": -120,
+      "y": 11.5,
+      "z": -841,
+      "tier": 2,
+      "labelIndex": 1
+    },
+    {
+      "id": "lighthouse--water-treatment",
+      "mapId": "lighthouse",
+      "name": "水处理厂",
+      "enName": "Water Treatment",
+      "aliases": [
+        "水厂",
+        "污水处理厂",
+        "游荡者基地",
+        "Rogue 营地"
+      ],
+      "x": -65,
+      "y": 1.8,
+      "z": -600,
+      "tier": 1,
+      "labelIndex": 2
+    },
+    {
+      "id": "lighthouse--plant-1",
+      "mapId": "lighthouse",
+      "name": "水厂 1 号楼",
+      "enName": "Plant 1",
+      "aliases": [
+        "一号楼",
+        "水厂一号楼",
+        "1号厂房"
+      ],
+      "x": 40,
+      "y": 6.1,
+      "z": -618,
+      "tier": 1,
+      "labelIndex": 3
+    },
+    {
+      "id": "lighthouse--plant-2",
+      "mapId": "lighthouse",
+      "name": "水厂 2 号楼",
+      "enName": "Plant 2",
+      "aliases": [
+        "二号楼",
+        "水厂二号楼",
+        "2号厂房"
+      ],
+      "x": -97,
+      "y": 6.2,
+      "z": -737,
+      "tier": 1,
+      "labelIndex": 4
+    },
+    {
+      "id": "lighthouse--plant-3",
+      "mapId": "lighthouse",
+      "name": "水厂 3 号楼",
+      "enName": "Plant 3",
+      "aliases": [
+        "三号楼",
+        "水厂三号楼",
+        "3号厂房"
+      ],
+      "x": -189,
+      "y": 5.6,
+      "z": -665,
+      "tier": 1,
+      "labelIndex": 5
+    },
+    {
+      "id": "lighthouse--pipes",
+      "mapId": "lighthouse",
+      "name": "管道区",
+      "enName": "Pipes",
+      "aliases": [
+        "水管区",
+        "管线区"
+      ],
+      "x": -182,
+      "y": 5.8,
+      "z": -552,
+      "tier": 2,
+      "labelIndex": 6
+    },
+    {
+      "id": "lighthouse--gunner-nest",
+      "mapId": "lighthouse",
+      "name": "机枪阵地",
+      "enName": "Gunner Nest",
+      "aliases": [
+        "机枪巢",
+        "机枪点"
+      ],
+      "x": 18,
+      "y": 4.6,
+      "z": -453,
+      "tier": 2,
+      "labelIndex": 7
+    },
+    {
+      "id": "lighthouse--island",
+      "mapId": "lighthouse",
+      "name": "河心岛",
+      "enName": "Island",
+      "aliases": [
+        "河中小岛",
+        "小岛"
+      ],
+      "x": -177,
+      "y": 2.6,
+      "z": -356,
+      "tier": 2,
+      "labelIndex": 8
+    },
+    {
+      "id": "lighthouse--cabins",
+      "mapId": "lighthouse",
+      "name": "河边木屋",
+      "enName": "Cabins",
+      "aliases": [
+        "木屋区",
+        "河边小屋"
+      ],
+      "x": -278,
+      "y": 1.4,
+      "z": -323,
+      "tier": 2,
+      "labelIndex": 9
+    },
+    {
+      "id": "lighthouse--cottages",
+      "mapId": "lighthouse",
+      "name": "村庄",
+      "enName": "Cottages",
+      "aliases": [
+        "村子",
+        "民宅区",
+        "村屋"
+      ],
+      "x": -162,
+      "y": 12.4,
+      "z": -225,
+      "tier": 1,
+      "labelIndex": 10
+    },
+    {
+      "id": "lighthouse--convenience",
+      "mapId": "lighthouse",
+      "name": "便利店",
+      "enName": "Convenience",
+      "aliases": [
+        "小卖部"
+      ],
+      "x": -55,
+      "y": 5.7,
+      "z": -288,
+      "tier": 3,
+      "labelIndex": 11
+    },
+    {
+      "id": "lighthouse--red-brick",
+      "mapId": "lighthouse",
+      "name": "红砖房",
+      "enName": "Red Brick",
+      "aliases": [
+        "红砖楼"
+      ],
+      "x": -75,
+      "y": 6.3,
+      "z": -284,
+      "tier": 3,
+      "labelIndex": 12
+    },
+    {
+      "id": "lighthouse--hillside",
+      "mapId": "lighthouse",
+      "name": "山坡小屋",
+      "enName": "Hillside",
+      "aliases": [
+        "山腰小屋",
+        "山坡屋"
+      ],
+      "x": -151,
+      "y": 12.3,
+      "z": -243,
+      "tier": 3,
+      "labelIndex": 13
+    },
+    {
+      "id": "lighthouse--boathouses",
+      "mapId": "lighthouse",
+      "name": "船屋区",
+      "enName": "Boathouses",
+      "aliases": [
+        "船屋",
+        "船坞"
+      ],
+      "x": 125,
+      "y": 1.1,
+      "z": -153,
+      "tier": 2,
+      "labelIndex": 14
+    },
+    {
+      "id": "lighthouse--dead-tree",
+      "mapId": "lighthouse",
+      "name": "枯树",
+      "enName": "Dead Tree",
+      "aliases": [
+        "枯树山",
+        "死树"
+      ],
+      "x": 62,
+      "y": 28.3,
+      "z": -60,
+      "tier": 2,
+      "labelIndex": 15
+    },
+    {
+      "id": "lighthouse--construction",
+      "mapId": "lighthouse",
+      "name": "建筑工地",
+      "enName": "Construction",
+      "aliases": [
+        "施工区",
+        "工地"
+      ],
+      "x": 0,
+      "y": 7.4,
+      "z": -188,
+      "tier": 2,
+      "labelIndex": 16
+    },
+    {
+      "id": "lighthouse--pikes-peak-resort",
+      "mapId": "lighthouse",
+      "name": "派克峰度假村",
+      "enName": "Pikes Peak Resort",
+      "aliases": [
+        "下别墅",
+        "下山庄",
+        "度假村"
+      ],
+      "x": -107,
+      "y": 18.1,
+      "z": -53,
+      "tier": 1,
+      "labelIndex": 17
+    },
+    {
+      "id": "lighthouse--grand-chalet",
+      "mapId": "lighthouse",
+      "name": "山顶大别墅",
+      "enName": "Grand Chalet",
+      "aliases": [
+        "大别墅",
+        "上别墅",
+        "上山庄",
+        "山间别墅"
+      ],
+      "x": -133,
+      "y": 40.5,
+      "z": 100,
+      "tier": 1,
+      "labelIndex": 18
+    },
+    {
+      "id": "lighthouse--tennis-court",
+      "mapId": "lighthouse",
+      "name": "网球场",
+      "enName": "Tennis Court",
+      "aliases": [
+        "球场"
+      ],
+      "x": -70,
+      "y": 26.9,
+      "z": 129,
+      "tier": 3,
+      "labelIndex": 19
+    },
+    {
+      "id": "lighthouse--lightkeeper-island",
+      "mapId": "lighthouse",
+      "name": "灯塔岛",
+      "enName": "Lightkeeper Island",
+      "aliases": [
+        "灯塔",
+        "守灯人小岛",
+        "灯塔商人岛"
+      ],
+      "x": 382,
+      "y": 2.3,
+      "z": 496,
+      "tier": 1,
+      "labelIndex": 20
+    },
+    {
+      "id": "lighthouse--crash-site",
+      "mapId": "lighthouse",
+      "name": "坠机点",
+      "enName": "Crash Site",
+      "aliases": [
+        "坠机现场",
+        "飞机残骸"
+      ],
+      "x": -125,
+      "y": 21.3,
+      "z": 296,
+      "tier": 2,
+      "labelIndex": 21
+    },
+    {
+      "id": "shoreline--resort",
+      "mapId": "shoreline",
+      "name": "疗养院",
+      "enName": "Resort",
+      "aliases": [
+        "度假疗养院",
+        "度假村",
+        "疗养院主楼"
+      ],
+      "x": -258.2,
+      "y": -3,
+      "z": -71.2,
+      "tier": 1,
+      "labelIndex": 0,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--power-station",
+      "mapId": "shoreline",
+      "name": "水电站",
+      "enName": "Power Station",
+      "aliases": [
+        "发电站",
+        "电站",
+        "水力发电站"
+      ],
+      "x": -215.8,
+      "y": -3,
+      "z": 178.4,
+      "tier": 1,
+      "labelIndex": 1,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--gas-station",
+      "mapId": "shoreline",
+      "name": "加油站",
+      "enName": "Gas Station",
+      "aliases": [
+        "海边加油站",
+        "着火加油站"
+      ],
+      "x": -189.3,
+      "y": -3,
+      "z": 420,
+      "tier": 1,
+      "labelIndex": 2,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--weather-station",
+      "mapId": "shoreline",
+      "name": "气象站",
+      "enName": "Weather Station",
+      "aliases": [
+        "天气站",
+        "气象台"
+      ],
+      "x": -496,
+      "y": -3,
+      "z": 257,
+      "tier": 1,
+      "labelIndex": 3,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--radio-tower",
+      "mapId": "shoreline",
+      "name": "无线电塔",
+      "enName": "Radio Tower",
+      "aliases": [
+        "信号塔",
+        "广播塔"
+      ],
+      "x": -708.9,
+      "y": -3,
+      "z": 93.91,
+      "tier": 2,
+      "labelIndex": 4,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--swamp",
+      "mapId": "shoreline",
+      "name": "沼泽地",
+      "enName": "Swamp",
+      "aliases": [
+        "沼泽",
+        "沼泽村"
+      ],
+      "x": 326,
+      "y": -3,
+      "z": -118.5,
+      "tier": 2,
+      "labelIndex": 5,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--village",
+      "mapId": "shoreline",
+      "name": "村庄",
+      "enName": "Village",
+      "aliases": [
+        "村子",
+        "大村",
+        "居民区"
+      ],
+      "x": 418.4,
+      "y": -3,
+      "z": 118,
+      "tier": 1,
+      "labelIndex": 6,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--cabins",
+      "mapId": "shoreline",
+      "name": "木屋区",
+      "enName": "Cabins",
+      "aliases": [
+        "小木屋",
+        "小屋区"
+      ],
+      "x": 288,
+      "y": -3,
+      "z": 144,
+      "tier": 2,
+      "labelIndex": 7,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--cottages",
+      "mapId": "shoreline",
+      "name": "别墅区",
+      "enName": "Cottages",
+      "aliases": [
+        "别墅",
+        "双别墅",
+        "海景别墅"
+      ],
+      "x": 128,
+      "y": -3,
+      "z": 93,
+      "tier": 1,
+      "labelIndex": 8,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--tank-bridge",
+      "mapId": "shoreline",
+      "name": "坦克桥",
+      "enName": "Tank Bridge",
+      "aliases": [
+        "坦克小桥"
+      ],
+      "x": -355,
+      "y": -3,
+      "z": 188,
+      "tier": 2,
+      "labelIndex": 9,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--pier",
+      "mapId": "shoreline",
+      "name": "码头",
+      "enName": "Pier",
+      "aliases": [
+        "栈桥",
+        "海边码头",
+        "游艇码头"
+      ],
+      "x": -338.6,
+      "y": -3,
+      "z": 525,
+      "tier": 1,
+      "labelIndex": 10,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--scav-island",
+      "mapId": "shoreline",
+      "name": "Scav 岛",
+      "enName": "Scav Island",
+      "aliases": [
+        "小岛",
+        "游荡者岛",
+        "机哥岛"
+      ],
+      "x": 216,
+      "y": -3,
+      "z": 424,
+      "tier": 2,
+      "labelIndex": 11,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--bus-stop",
+      "mapId": "shoreline",
+      "name": "公交车站",
+      "enName": "Bus Stop",
+      "aliases": [
+        "公交站",
+        "大巴站"
+      ],
+      "x": -96,
+      "y": -3,
+      "z": -6,
+      "tier": 2,
+      "labelIndex": 12,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--construction",
+      "mapId": "shoreline",
+      "name": "建筑工地",
+      "enName": "Construction",
+      "aliases": [
+        "工地",
+        "施工区"
+      ],
+      "x": 52,
+      "y": -3,
+      "z": 134,
+      "tier": 2,
+      "labelIndex": 13,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--bunker",
+      "mapId": "shoreline",
+      "name": "山地掩体",
+      "enName": "Bunker",
+      "aliases": [
+        "山顶地堡",
+        "北部地堡",
+        "山地堡垒"
+      ],
+      "x": -153,
+      "y": -3,
+      "z": -290,
+      "tier": 2,
+      "labelIndex": 14,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--crane",
+      "mapId": "shoreline",
+      "name": "起重机",
+      "enName": "Crane",
+      "aliases": [
+        "吊车",
+        "大吊机"
+      ],
+      "x": -625,
+      "y": -3,
+      "z": 484,
+      "tier": 2,
+      "labelIndex": 15,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--scav-farm",
+      "mapId": "shoreline",
+      "name": "Scav 农庄",
+      "enName": "Scav Farm",
+      "aliases": [
+        "农庄",
+        "农场",
+        "游荡者农场",
+        "新农场"
+      ],
+      "x": -622,
+      "y": -3,
+      "z": -202,
+      "tier": 1,
+      "labelIndex": 16,
+      "bottom": -4,
+      "top": -2
+    },
+    {
+      "id": "shoreline--west-wing",
+      "mapId": "shoreline",
+      "name": "疗养院西楼",
+      "enName": "West Wing",
+      "aliases": [
+        "西楼",
+        "西翼",
+        "疗养院西翼"
+      ],
+      "x": -171,
+      "y": -3.7,
+      "z": -83,
+      "tier": 1,
+      "labelIndex": 17,
+      "bottom": -100,
+      "top": 100
+    },
+    {
+      "id": "shoreline--east-wing",
+      "mapId": "shoreline",
+      "name": "疗养院东楼",
+      "enName": "East Wing",
+      "aliases": [
+        "东楼",
+        "东翼",
+        "疗养院东翼"
+      ],
+      "x": -329,
+      "y": -3.7,
+      "z": -83,
+      "tier": 1,
+      "labelIndex": 18,
+      "bottom": -100,
+      "top": 100
+    },
+    {
+      "id": "shoreline--admin",
+      "mapId": "shoreline",
+      "name": "疗养院行政楼",
+      "enName": "Admin",
+      "aliases": [
+        "行政楼",
+        "管理楼",
+        "行政区"
+      ],
+      "x": -252,
+      "y": -3.7,
+      "z": -146,
+      "tier": 2,
+      "labelIndex": 19,
+      "bottom": -100,
+      "top": 100
+    },
+    {
+      "id": "reserve--k-buildings",
+      "mapId": "reserve",
+      "name": "K 区仓库",
+      "enName": "K Buildings",
+      "aliases": [
+        "K 楼",
+        "K仓",
+        "K区",
+        "火车库"
+      ],
+      "x": 28,
+      "y": -4.5,
+      "z": -102,
+      "tier": 1,
+      "labelIndex": 0,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-queen",
+      "mapId": "reserve",
+      "name": "白皇后楼",
+      "enName": "White Queen",
+      "aliases": [
+        "白皇后",
+        "白后",
+        "山顶雷达楼",
+        "雷达站"
+      ],
+      "x": -25,
+      "y": 19.6,
+      "z": 180,
+      "tier": 1,
+      "labelIndex": 1,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-pawn",
+      "mapId": "reserve",
+      "name": "白兵楼",
+      "enName": "White Pawn",
+      "aliases": [
+        "白兵",
+        "白卒",
+        "白色兵营"
+      ],
+      "x": -104,
+      "y": -5.2,
+      "z": 93,
+      "tier": 1,
+      "labelIndex": 2,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--black-bishop",
+      "mapId": "reserve",
+      "name": "黑主教楼",
+      "enName": "Black Bishop",
+      "aliases": [
+        "黑主教",
+        "黑象",
+        "学校",
+        "教学楼"
+      ],
+      "x": -140,
+      "y": -5.7,
+      "z": -14.5,
+      "tier": 1,
+      "labelIndex": 3,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-bishop",
+      "mapId": "reserve",
+      "name": "白主教楼",
+      "enName": "White Bishop",
+      "aliases": [
+        "白主教",
+        "白象",
+        "医院",
+        "医疗楼"
+      ],
+      "x": -67,
+      "y": -5.9,
+      "z": -30,
+      "tier": 1,
+      "labelIndex": 4,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-king",
+      "mapId": "reserve",
+      "name": "白王楼",
+      "enName": "White King",
+      "aliases": [
+        "白王",
+        "白国王",
+        "国王楼",
+        "皇后楼",
+        "空管楼",
+        "服务器楼"
+      ],
+      "x": -49.5,
+      "y": -5.7,
+      "z": 15.5,
+      "tier": 1,
+      "labelIndex": 5,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--black-knight",
+      "mapId": "reserve",
+      "name": "黑马楼",
+      "enName": "Black Knight",
+      "aliases": [
+        "黑马",
+        "黑骑士",
+        "黑马房"
+      ],
+      "x": 14.5,
+      "y": -5.8,
+      "z": -10.8,
+      "tier": 1,
+      "labelIndex": 6,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-knight",
+      "mapId": "reserve",
+      "name": "白马楼",
+      "enName": "White Knight",
+      "aliases": [
+        "白马",
+        "白骑士",
+        "白马房"
+      ],
+      "x": 82.2,
+      "y": -5.8,
+      "z": -30.2,
+      "tier": 1,
+      "labelIndex": 7,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--white-rook",
+      "mapId": "reserve",
+      "name": "白车楼",
+      "enName": "White Rook",
+      "aliases": [
+        "白车",
+        "白城堡",
+        "白塔"
+      ],
+      "x": 149,
+      "y": -4.9,
+      "z": -124,
+      "tier": 2,
+      "labelIndex": 8,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--train-station",
+      "mapId": "reserve",
+      "name": "火车站",
+      "enName": "Train Station",
+      "aliases": [
+        "装甲列车站",
+        "列车站台"
+      ],
+      "x": 161,
+      "y": -4.9,
+      "z": -149,
+      "tier": 1,
+      "labelIndex": 9,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--black-pawn",
+      "mapId": "reserve",
+      "name": "黑兵楼",
+      "enName": "Black Pawn",
+      "aliases": [
+        "黑兵",
+        "黑卒",
+        "黑色兵营"
+      ],
+      "x": -165,
+      "y": -5.9,
+      "z": 57,
+      "tier": 1,
+      "labelIndex": 10,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--barracks",
+      "mapId": "reserve",
+      "name": "兵营",
+      "enName": "Barracks",
+      "aliases": [
+        "营房",
+        "军营"
+      ],
+      "x": 167,
+      "y": -6,
+      "z": -222,
+      "tier": 2,
+      "labelIndex": 11,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--e1-bunkers",
+      "mapId": "reserve",
+      "name": "E1 掩体群",
+      "enName": "E1 Bunkers",
+      "aliases": [
+        "E1 地堡",
+        "E1 掩体"
+      ],
+      "x": -220,
+      "y": -5.2,
+      "z": -13,
+      "tier": 2,
+      "labelIndex": 12,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--e2-bunkers",
+      "mapId": "reserve",
+      "name": "E2 掩体群",
+      "enName": "E2 Bunkers",
+      "aliases": [
+        "E2 地堡",
+        "E2 掩体"
+      ],
+      "x": 173,
+      "y": -4.5,
+      "z": -3,
+      "tier": 2,
+      "labelIndex": 13,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--d-warehouse-bunkers",
+      "mapId": "reserve",
+      "name": "Д 区仓库掩体",
+      "enName": "д - Warehouse Bunkers",
+      "aliases": [
+        "D 区地堡",
+        "仓储掩体",
+        "仓库地堡"
+      ],
+      "x": 80,
+      "y": -0.5,
+      "z": -167,
+      "tier": 2,
+      "labelIndex": 14,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--garage",
+      "mapId": "reserve",
+      "name": "车库",
+      "enName": "Garage",
+      "aliases": [
+        "军车库"
+      ],
+      "x": 96,
+      "y": -6,
+      "z": 30,
+      "tier": 2,
+      "labelIndex": 15,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--mechanic",
+      "mapId": "reserve",
+      "name": "维修车间",
+      "enName": "Mechanic",
+      "aliases": [
+        "修车厂",
+        "机修房"
+      ],
+      "x": 55.5,
+      "y": -5.6,
+      "z": 60.6,
+      "tier": 2,
+      "labelIndex": 16,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--gas-station",
+      "mapId": "reserve",
+      "name": "加油站",
+      "enName": "Gas Station",
+      "aliases": [
+        "油站"
+      ],
+      "x": 29.7,
+      "y": -6,
+      "z": 29.5,
+      "tier": 2,
+      "labelIndex": 17,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--shipping-yard",
+      "mapId": "reserve",
+      "name": "货运场",
+      "enName": "Shipping Yard",
+      "aliases": [
+        "装卸场",
+        "货场"
+      ],
+      "x": -31,
+      "y": -5.4,
+      "z": -150,
+      "tier": 2,
+      "labelIndex": 18,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k1",
+      "mapId": "reserve",
+      "name": "K1 仓库",
+      "enName": "K1",
+      "aliases": [
+        "K区一号仓"
+      ],
+      "x": -1,
+      "y": -4.6,
+      "z": -71,
+      "tier": 3,
+      "labelIndex": 19,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k2",
+      "mapId": "reserve",
+      "name": "K2 仓库",
+      "enName": "K2",
+      "aliases": [
+        "K区二号仓"
+      ],
+      "x": 66,
+      "y": -3.9,
+      "z": -90,
+      "tier": 3,
+      "labelIndex": 20,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k3",
+      "mapId": "reserve",
+      "name": "K3 仓库",
+      "enName": "K3",
+      "aliases": [
+        "K区三号仓"
+      ],
+      "x": -5.5,
+      "y": -4.6,
+      "z": -94,
+      "tier": 3,
+      "labelIndex": 21,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k4",
+      "mapId": "reserve",
+      "name": "K4 仓库",
+      "enName": "K4",
+      "aliases": [
+        "K区四号仓"
+      ],
+      "x": 60,
+      "y": -4.7,
+      "z": -112,
+      "tier": 3,
+      "labelIndex": 22,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k5",
+      "mapId": "reserve",
+      "name": "K5 仓库",
+      "enName": "K5",
+      "aliases": [
+        "K区五号仓"
+      ],
+      "x": -10.5,
+      "y": -4,
+      "z": -115,
+      "tier": 3,
+      "labelIndex": 23,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--k6",
+      "mapId": "reserve",
+      "name": "K6 仓库",
+      "enName": "K6",
+      "aliases": [
+        "K区六号仓"
+      ],
+      "x": 54,
+      "y": -4.4,
+      "z": -132,
+      "tier": 3,
+      "labelIndex": 24,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--dome",
+      "mapId": "reserve",
+      "name": "雷达球",
+      "enName": "Dome",
+      "aliases": [
+        "大白球",
+        "大球",
+        "雷达穹顶",
+        "雷达站"
+      ],
+      "x": -8.5,
+      "y": 19.3,
+      "z": 175,
+      "tier": 2,
+      "labelIndex": 25,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--tarmac",
+      "mapId": "reserve",
+      "name": "直升机停机坪",
+      "enName": "Tarmac",
+      "aliases": [
+        "停机坪",
+        "直升机广场",
+        "直升机"
+      ],
+      "x": -120,
+      "y": -5.8,
+      "z": 37,
+      "tier": 2,
+      "labelIndex": 26,
+      "bottom": -6
+    },
+    {
+      "id": "reserve--d-2",
+      "mapId": "reserve",
+      "name": "D-2 撤离点",
+      "enName": "D-2",
+      "aliases": [
+        "D2",
+        "D2 地堡",
+        "D2 撤离点"
+      ],
+      "x": -121.48,
+      "y": -17,
+      "z": 172.25,
+      "tier": 1,
+      "sourceRef": "maps.extracts/b166214093a289801ff6e25389caabe8c83792a5"
+    },
+    {
+      "id": "reserve--command-bunker-control-room",
+      "mapId": "reserve",
+      "name": "地下指挥室",
+      "enName": "Command Bunker Control Room",
+      "aliases": [
+        "地下指挥中心",
+        "指挥掩体",
+        "地下办公室"
+      ],
+      "x": -116.75,
+      "y": -13.16,
+      "z": 31.69,
+      "tier": 1,
+      "sourceRef": "tasks.zones/prapor_024_area_1"
+    },
+    {
+      "id": "reserve--underground-food-warehouse",
+      "mapId": "reserve",
+      "name": "地下食品仓库",
+      "enName": "Underground Food Warehouse",
+      "aliases": [
+        "地下粮仓",
+        "地下仓库",
+        "食品地堡"
+      ],
+      "x": 78.77,
+      "y": -12.29,
+      "z": -117.1,
+      "tier": 2,
+      "sourceRef": "tasks.zones/huntsman_029"
+    },
+    {
+      "id": "reserve--d-2-power-switch",
+      "mapId": "reserve",
+      "name": "D-2 电闸",
+      "enName": "D-2 Power Switch",
+      "aliases": [
+        "D2 拉闸点",
+        "地下拉闸点"
+      ],
+      "x": -117.184174,
+      "y": -12.954,
+      "z": 22.6676826,
+      "tier": 3,
+      "sourceRef": "maps.switches/9cad024bc31223f02f7296c3cb1834c5f6fa2fe2"
+    },
+    {
+      "id": "woods--sawmill",
+      "mapId": "woods",
+      "name": "伐木场",
+      "enName": "Sawmill",
+      "aliases": [
+        "锯木厂",
+        "木材厂",
+        "大木场"
+      ],
+      "x": 10,
+      "y": -1.5,
+      "z": -3,
+      "tier": 1,
+      "labelIndex": 0
+    },
+    {
+      "id": "woods--scav-town",
+      "mapId": "woods",
+      "name": "村庄",
+      "enName": "Scav Town",
+      "aliases": [
+        "村子",
+        "Scav 村",
+        "游荡者村庄",
+        "大村"
+      ],
+      "x": -485,
+      "y": 15.5,
+      "z": -390,
+      "tier": 1,
+      "labelIndex": 1
+    },
+    {
+      "id": "woods--old-sawmill",
+      "mapId": "woods",
+      "name": "旧伐木场",
+      "enName": "Old Sawmill",
+      "aliases": [
+        "老伐木场",
+        "旧锯木厂",
+        "小木场"
+      ],
+      "x": -517,
+      "y": 15.7,
+      "z": -210,
+      "tier": 1,
+      "labelIndex": 2
+    },
+    {
+      "id": "woods--cultist-village",
+      "mapId": "woods",
+      "name": "废弃村庄",
+      "enName": "Cultist Village",
+      "aliases": [
+        "废村",
+        "邪教村",
+        "废弃村落",
+        "水淹村"
+      ],
+      "x": -80,
+      "y": 12.3,
+      "z": -680,
+      "tier": 1,
+      "labelIndex": 3
+    },
+    {
+      "id": "woods--usec-camp",
+      "mapId": "woods",
+      "name": "USEC 营地",
+      "enName": "USEC Camp",
+      "aliases": [
+        "USEC 军营",
+        "美军营地",
+        "美军营",
+        "USEC营"
+      ],
+      "x": 290,
+      "y": 23.8,
+      "z": -475,
+      "tier": 1,
+      "labelIndex": 4
+    },
+    {
+      "id": "woods--military-camp",
+      "mapId": "woods",
+      "name": "医疗营地",
+      "enName": "Military Camp",
+      "aliases": [
+        "医疗营",
+        "军营",
+        "军事营地",
+        "EMERCOM 营地"
+      ],
+      "x": -188,
+      "y": -0.9,
+      "z": 235,
+      "tier": 1,
+      "labelIndex": 5
+    },
+    {
+      "id": "woods--ponds",
+      "mapId": "woods",
+      "name": "池塘群",
+      "enName": "Ponds",
+      "aliases": [
+        "池塘",
+        "小湖区"
+      ],
+      "x": -5,
+      "y": 9.7,
+      "z": -515,
+      "tier": 2,
+      "labelIndex": 6
+    },
+    {
+      "id": "woods--crash-site",
+      "mapId": "woods",
+      "name": "坠机点",
+      "enName": "Crash Site",
+      "aliases": [
+        "坠机残骸",
+        "飞机残骸",
+        "坠机处"
+      ],
+      "x": -252,
+      "y": 12.3,
+      "z": -37,
+      "tier": 2,
+      "labelIndex": 7
+    },
+    {
+      "id": "woods--checkpoint",
+      "mapId": "woods",
+      "name": "检查站",
+      "enName": "Checkpoint",
+      "aliases": [
+        "公路检查站",
+        "检查点"
+      ],
+      "x": 239,
+      "y": -1,
+      "z": -65,
+      "tier": 2,
+      "labelIndex": 8
+    },
+    {
+      "id": "woods--shack",
+      "mapId": "woods",
+      "name": "林间小屋",
+      "enName": "Shack",
+      "aliases": [
+        "小木屋",
+        "棚屋"
+      ],
+      "x": 244,
+      "y": -7.5,
+      "z": 125,
+      "tier": 2,
+      "labelIndex": 9
+    },
+    {
+      "id": "woods--lumber",
+      "mapId": "woods",
+      "name": "原木堆场",
+      "enName": "Lumber",
+      "aliases": [
+        "木堆",
+        "木料堆"
+      ],
+      "x": -16,
+      "y": -0.4,
+      "z": -122,
+      "tier": 2,
+      "labelIndex": 10
+    },
+    {
+      "id": "woods--cabins",
+      "mapId": "woods",
+      "name": "伐木场木屋",
+      "enName": "Cabins",
+      "aliases": [
+        "三连房",
+        "木屋区",
+        "三小屋"
+      ],
+      "x": -3,
+      "y": -0.7,
+      "z": -74,
+      "tier": 2,
+      "labelIndex": 11
+    },
+    {
+      "id": "woods--bus-stop",
+      "mapId": "woods",
+      "name": "公交车站",
+      "enName": "Bus Stop",
+      "aliases": [
+        "公交站",
+        "大巴站"
+      ],
+      "x": -234,
+      "y": 0.4,
+      "z": 357,
+      "tier": 2,
+      "labelIndex": 12
+    },
+    {
+      "id": "woods--jaegers-camp",
+      "mapId": "woods",
+      "name": "耶格营地",
+      "enName": "Jaeger's Camp",
+      "aliases": [
+        "猎人营地",
+        "耶格小屋",
+        "猎人小屋"
+      ],
+      "x": -327,
+      "y": 6.6,
+      "z": 19,
+      "tier": 2,
+      "labelIndex": 13
+    },
+    {
+      "id": "woods--sniper-rock",
+      "mapId": "woods",
+      "name": "狙击岩",
+      "enName": "Sniper Rock",
+      "aliases": [
+        "狙击山",
+        "狙击石",
+        "狙击手岩石"
+      ],
+      "x": 85,
+      "y": 8.4,
+      "z": -147,
+      "tier": 1,
+      "labelIndex": 14
+    },
+    {
+      "id": "woods--convoy",
+      "mapId": "woods",
+      "name": "失踪车队",
+      "enName": "Convoy",
+      "aliases": [
+        "车队",
+        "军车队",
+        "运输车队"
+      ],
+      "x": 200,
+      "y": 11.4,
+      "z": -606,
+      "tier": 2,
+      "labelIndex": 15
+    },
+    {
+      "id": "woods--train-depot",
+      "mapId": "woods",
+      "name": "火车货场",
+      "enName": "Train Depot",
+      "aliases": [
+        "火车站",
+        "列车货场",
+        "火车仓库",
+        "BTR 火车站"
+      ],
+      "x": -633.21,
+      "y": 8.19,
+      "z": 141.54,
+      "tier": 1,
+      "sourceRef": "maps.btrStops/Trading/Dialog/PlayerTaxi/Woods/p8/Name"
+    },
+    {
+      "id": "woods--scav-bunker",
+      "mapId": "woods",
+      "name": "Scav 地堡",
+      "enName": "Scav Bunker",
+      "aliases": [
+        "机哥地堡",
+        "游荡者地堡",
+        "无线电地堡"
+      ],
+      "x": 178.1,
+      "y": 23.95,
+      "z": -718.51,
+      "tier": 2,
+      "sourceRef": "maps.btrStops/Trading/Dialog/PlayerTaxi/Woods/p1/Name"
+    },
+    {
+      "id": "woods--zb-016",
+      "mapId": "woods",
+      "name": "ZB-016 地堡",
+      "enName": "ZB-016",
+      "aliases": [
+        "016 地堡",
+        "ZB016"
+      ],
+      "x": -389.16,
+      "y": 4.15,
+      "z": 11.04,
+      "tier": 2,
+      "sourceRef": "maps.extracts/66f71d2b38d7af05a0fa888343dda2d5df97b314"
+    },
+    {
+      "id": "woods--zb-014",
+      "mapId": "woods",
+      "name": "ZB-014 地堡",
+      "enName": "ZB-014",
+      "aliases": [
+        "014 地堡",
+        "ZB014"
+      ],
+      "x": 447.24,
+      "y": -13.46,
+      "z": 57.46,
+      "tier": 2,
+      "sourceRef": "maps.extracts/c89cb6207811316f70945ed1de3e5e0d9f8cfc96"
+    },
+    {
+      "id": "ground-zero--terragroup",
+      "mapId": "ground-zero",
+      "name": "TerraGroup 总部",
+      "enName": "TerraGroup",
+      "aliases": [
+        "泰拉集团总部",
+        "泰拉总部",
+        "总部大楼",
+        "TG 大楼"
+      ],
+      "x": -50,
+      "y": 24.6,
+      "z": 0,
+      "tier": 1,
+      "labelIndex": 0
+    },
+    {
+      "id": "ground-zero--skyside",
+      "mapId": "ground-zero",
+      "name": "天际大厦",
+      "enName": "Skyside",
+      "aliases": [
+        "天际楼",
+        "天际中心"
+      ],
+      "x": 150,
+      "y": 17.2,
+      "z": 1,
+      "tier": 1,
+      "labelIndex": 1
+    },
+    {
+      "id": "ground-zero--fusion",
+      "mapId": "ground-zero",
+      "name": "融合大厦",
+      "enName": "Fusion",
+      "aliases": [
+        "融合楼",
+        "融合中心"
+      ],
+      "x": 141,
+      "y": 25.4,
+      "z": 142,
+      "tier": 1,
+      "labelIndex": 2
+    },
+    {
+      "id": "ground-zero--empire",
+      "mapId": "ground-zero",
+      "name": "帝国大厦",
+      "enName": "Empire",
+      "aliases": [
+        "帝国楼",
+        "帝国中心"
+      ],
+      "x": 14,
+      "y": 23.7,
+      "z": 201,
+      "tier": 1,
+      "labelIndex": 3
+    },
+    {
+      "id": "ground-zero--capital-insight",
+      "mapId": "ground-zero",
+      "name": "资本洞察大厦",
+      "enName": "Capital Insight",
+      "aliases": [
+        "资本洞察",
+        "资本大厦",
+        "榴弹楼"
+      ],
+      "x": 115,
+      "y": 24.3,
+      "z": 285,
+      "tier": 1,
+      "labelIndex": 4
+    },
+    {
+      "id": "ground-zero--nakatani",
+      "mapId": "ground-zero",
+      "name": "中谷大厦",
+      "enName": "Nakatani",
+      "aliases": [
+        "中谷楼",
+        "中谷"
+      ],
+      "x": 2,
+      "y": 23.3,
+      "z": 324,
+      "tier": 1,
+      "labelIndex": 5
+    },
+    {
+      "id": "ground-zero--elemental-global",
+      "mapId": "ground-zero",
+      "name": "元素环球大厦",
+      "enName": "Elemental Global",
+      "aliases": [
+        "元素全球",
+        "环球大厦"
+      ],
+      "x": 80,
+      "y": 23.3,
+      "z": -118,
+      "tier": 2,
+      "labelIndex": 6
+    },
+    {
+      "id": "ground-zero--oasis",
+      "mapId": "ground-zero",
+      "name": "绿洲餐厅",
+      "enName": "Oasis",
+      "aliases": [
+        "绿洲",
+        "绿洲咖啡厅"
+      ],
+      "x": 115,
+      "y": 25.1,
+      "z": 104,
+      "tier": 2,
+      "labelIndex": 7,
+      "bottom": 22,
+      "top": 30
+    },
+    {
+      "id": "ground-zero--asap-winery",
+      "mapId": "ground-zero",
+      "name": "ASAP 酒馆",
+      "enName": "ASAP Winery",
+      "aliases": [
+        "酒馆",
+        "酒庄",
+        "酒铺",
+        "酒类商店"
+      ],
+      "x": 115,
+      "y": 23.6,
+      "z": 30,
+      "tier": 2,
+      "labelIndex": 8,
+      "bottom": 22,
+      "top": 27
+    },
+    {
+      "id": "ground-zero--tarbank",
+      "mapId": "ground-zero",
+      "name": "塔科夫银行",
+      "enName": "Tarbank",
+      "aliases": [
+        "银行",
+        "塔银"
+      ],
+      "x": 43,
+      "y": 23.4,
+      "z": 150,
+      "tier": 2,
+      "labelIndex": 9
+    },
+    {
+      "id": "ground-zero--gagrin-hotel",
+      "mapId": "ground-zero",
+      "name": "加加林酒店",
+      "enName": "GAGRIN Hotel",
+      "aliases": [
+        "加加林旅馆",
+        "Gagarin Hotel"
+      ],
+      "x": 58,
+      "y": 23.5,
+      "z": 234,
+      "tier": 2,
+      "labelIndex": 10
+    },
+    {
+      "id": "ground-zero--m-showroom",
+      "mapId": "ground-zero",
+      "name": "M 汽车展厅",
+      "enName": "M Showroom",
+      "aliases": [
+        "汽车展厅",
+        "车展厅",
+        "车行"
+      ],
+      "x": 97,
+      "y": 23.1,
+      "z": 223,
+      "tier": 2,
+      "labelIndex": 11
+    },
+    {
+      "id": "ground-zero--science-office",
+      "mapId": "ground-zero",
+      "name": "科学家办公室",
+      "enName": "Science Office",
+      "aliases": [
+        "科研办公室",
+        "研究室",
+        "科学家房间"
+      ],
+      "x": -13,
+      "y": 28,
+      "z": 48,
+      "tier": 3,
+      "labelIndex": 12,
+      "bottom": 28,
+      "top": 28
+    },
+    {
+      "id": "ground-zero--underground-parking-garage",
+      "mapId": "ground-zero",
+      "name": "地下车库",
+      "enName": "Underground Parking Garage",
+      "aliases": [
+        "地下停车场",
+        "车库杂物间",
+        "地下车库工具间"
+      ],
+      "x": 107.05,
+      "y": 13.5,
+      "z": 50.64,
+      "tier": 1,
+      "sourceRef": "maps.locks/3bfbda5b97261aafbc85446fe780a58d027eda6c"
+    },
+    {
+      "id": "factory--office-building",
+      "mapId": "factory",
+      "name": "办公楼",
+      "enName": "Office Building",
+      "aliases": [
+        "办公区",
+        "办公室楼"
+      ],
+      "x": 21,
+      "y": 1.4,
+      "z": 39,
+      "tier": 1,
+      "labelIndex": 0,
+      "bottom": -1,
+      "top": 10000
+    },
+    {
+      "id": "factory--main-office",
+      "mapId": "factory",
+      "name": "三层主办公室",
+      "enName": "Main Office",
+      "aliases": [
+        "三楼办公室",
+        "办公楼三层",
+        "大办公室",
+        "保险箱房"
+      ],
+      "x": 15.5,
+      "y": 8.7,
+      "z": 39,
+      "tier": 2,
+      "labelIndex": 1,
+      "bottom": 6,
+      "top": 10000
+    },
+    {
+      "id": "factory--breach-room",
+      "mapId": "factory",
+      "name": "三层破门房",
+      "enName": "Breach Room",
+      "aliases": [
+        "踹门房",
+        "破门室"
+      ],
+      "x": 24.5,
+      "y": 9.1,
+      "z": 39,
+      "tier": 3,
+      "labelIndex": 2,
+      "bottom": 6,
+      "top": 10000
+    },
+    {
+      "id": "factory--locked-office",
+      "mapId": "factory",
+      "name": "三层上锁办公室",
+      "enName": "Locked Office",
+      "aliases": [
+        "锁房",
+        "钥匙房"
+      ],
+      "x": 30.5,
+      "y": 8.8,
+      "z": 39,
+      "tier": 3,
+      "labelIndex": 3,
+      "bottom": 6,
+      "top": 10000
+    },
+    {
+      "id": "factory--north-stairs",
+      "mapId": "factory",
+      "name": "办公楼北楼梯",
+      "enName": "North Stairs",
+      "aliases": [
+        "北楼梯",
+        "北侧楼梯"
+      ],
+      "x": 35,
+      "y": 1.1,
+      "z": 39,
+      "tier": 2,
+      "labelIndex": 4,
+      "bottom": -1,
+      "top": 10000
+    },
+    {
+      "id": "factory--south-stairs",
+      "mapId": "factory",
+      "name": "办公楼南楼梯",
+      "enName": "South Stairs",
+      "aliases": [
+        "南楼梯",
+        "南侧楼梯"
+      ],
+      "x": 9,
+      "y": 1.3,
+      "z": 39,
+      "tier": 2,
+      "labelIndex": 5,
+      "bottom": -1,
+      "top": 10000
+    },
+    {
+      "id": "factory--sky-bridge",
+      "mapId": "factory",
+      "name": "空中连廊",
+      "enName": "Sky Bridge",
+      "aliases": [
+        "天桥",
+        "高架走廊"
+      ],
+      "x": 34,
+      "y": 8.1,
+      "z": 26,
+      "tier": 2,
+      "labelIndex": 6,
+      "bottom": 6,
+      "top": 10000
+    },
+    {
+      "id": "factory--connector",
+      "mapId": "factory",
+      "name": "连接通道",
+      "enName": "Connector",
+      "aliases": [
+        "连接处",
+        "连廊"
+      ],
+      "x": 29.5,
+      "y": 1.4,
+      "z": 17,
+      "tier": 2,
+      "labelIndex": 7,
+      "bottom": -1,
+      "top": 10000
+    },
+    {
+      "id": "factory--locker-rooms",
+      "mapId": "factory",
+      "name": "二层更衣室",
+      "enName": "Locker Rooms",
+      "aliases": [
+        "更衣室",
+        "衣柜区"
+      ],
+      "x": 29,
+      "y": 4.5,
+      "z": 41,
+      "tier": 2,
+      "labelIndex": 8,
+      "bottom": 3,
+      "top": 5
+    },
+    {
+      "id": "factory--sinks",
+      "mapId": "factory",
+      "name": "二层洗手池",
+      "enName": "Sinks",
+      "aliases": [
+        "洗手间",
+        "水池"
+      ],
+      "x": 15,
+      "y": 4.5,
+      "z": 41,
+      "tier": 3,
+      "labelIndex": 9,
+      "bottom": 3,
+      "top": 5
+    },
+    {
+      "id": "factory--hole",
+      "mapId": "factory",
+      "name": "二层破洞",
+      "enName": "Hole",
+      "aliases": [
+        "墙洞",
+        "破口"
+      ],
+      "x": 20,
+      "y": 4.5,
+      "z": 42,
+      "tier": 3,
+      "labelIndex": 10,
+      "bottom": 3,
+      "top": 5
+    },
+    {
+      "id": "factory--platform",
+      "mapId": "factory",
+      "name": "装卸平台",
+      "enName": "Platform",
+      "aliases": [
+        "平台",
+        "站台"
+      ],
+      "x": -3,
+      "y": 1.4,
+      "z": 37,
+      "tier": 2,
+      "labelIndex": 11,
+      "bottom": -1,
+      "top": 5
+    },
+    {
+      "id": "factory--servers",
+      "mapId": "factory",
+      "name": "二层服务器房",
+      "enName": "Servers",
+      "aliases": [
+        "服务器室",
+        "机房"
+      ],
+      "x": -21,
+      "y": 3.6,
+      "z": 27,
+      "tier": 2,
+      "labelIndex": 12,
+      "bottom": 3,
+      "top": 5
+    },
+    {
+      "id": "factory--med-tent",
+      "mapId": "factory",
+      "name": "医疗帐篷",
+      "enName": "Med Tent",
+      "aliases": [
+        "医疗帐",
+        "医帐"
+      ],
+      "x": -18,
+      "y": 1.1,
+      "z": -29,
+      "tier": 1,
+      "labelIndex": 13,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--silos",
+      "mapId": "factory",
+      "name": "储罐区",
+      "enName": "Silos",
+      "aliases": [
+        "大罐区",
+        "油罐区",
+        "筒仓"
+      ],
+      "x": 4.5,
+      "y": 1.4,
+      "z": 10.5,
+      "tier": 1,
+      "labelIndex": 14,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--heli-crash",
+      "mapId": "factory",
+      "name": "直升机坠机点",
+      "enName": "Heli Crash",
+      "aliases": [
+        "坠机点",
+        "直升机残骸"
+      ],
+      "x": 30,
+      "y": 1.4,
+      "z": -8.5,
+      "tier": 1,
+      "labelIndex": 15,
+      "bottom": -1,
+      "top": 10000
+    },
+    {
+      "id": "factory--pit",
+      "mapId": "factory",
+      "name": "地下深坑",
+      "enName": "Pit",
+      "aliases": [
+        "大坑",
+        "地坑"
+      ],
+      "x": -1,
+      "y": -2.6,
+      "z": 16,
+      "tier": 2,
+      "labelIndex": 16,
+      "bottom": -10000,
+      "top": -2
+    },
+    {
+      "id": "factory--underground-stash",
+      "mapId": "factory",
+      "name": "地下藏匿处",
+      "enName": "Underground Stash",
+      "aliases": [
+        "地下储藏室",
+        "地下物资点"
+      ],
+      "x": -2,
+      "y": -3.5,
+      "z": -24.5,
+      "tier": 2,
+      "labelIndex": 17,
+      "bottom": -10000,
+      "top": -2
+    },
+    {
+      "id": "factory--scav-bunker",
+      "mapId": "factory",
+      "name": "Scav 掩体",
+      "enName": "Scav Bunker",
+      "aliases": [
+        "游荡者掩体",
+        "机哥地堡"
+      ],
+      "x": -20.5,
+      "y": 1.2,
+      "z": 23,
+      "tier": 2,
+      "labelIndex": 18,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--blue-containers",
+      "mapId": "factory",
+      "name": "蓝色集装箱区",
+      "enName": "Blue Containers",
+      "aliases": [
+        "蓝箱",
+        "蓝集装箱"
+      ],
+      "x": -18,
+      "y": 1.2,
+      "z": 50,
+      "tier": 2,
+      "labelIndex": 19,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--wood-room",
+      "mapId": "factory",
+      "name": "木板房",
+      "enName": "Wood Room",
+      "aliases": [
+        "木房",
+        "木料间"
+      ],
+      "x": -45.5,
+      "y": 1.1,
+      "z": 61,
+      "tier": 2,
+      "labelIndex": 20,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--glass-hall",
+      "mapId": "factory",
+      "name": "玻璃走廊",
+      "enName": "Glass Hall",
+      "aliases": [
+        "玻璃长廊",
+        "玻璃通道"
+      ],
+      "x": 68.25,
+      "y": 1.1,
+      "z": -20,
+      "tier": 1,
+      "labelIndex": 21,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--boilers",
+      "mapId": "factory",
+      "name": "锅炉区",
+      "enName": "Boilers",
+      "aliases": [
+        "锅炉房"
+      ],
+      "x": 56,
+      "y": 1.1,
+      "z": 5,
+      "tier": 2,
+      "labelIndex": 22,
+      "bottom": -1,
+      "top": 5
+    },
+    {
+      "id": "factory--pumping-station",
+      "mapId": "factory",
+      "name": "泵站",
+      "enName": "Pumping Station",
+      "aliases": [
+        "水泵房",
+        "抽水站"
+      ],
+      "x": 41,
+      "y": 1.1,
+      "z": -11,
+      "tier": 2,
+      "labelIndex": 23,
+      "bottom": -1,
+      "top": 5
+    },
+    {
+      "id": "factory--east-halls",
+      "mapId": "factory",
+      "name": "东侧大厅",
+      "enName": "East Halls",
+      "aliases": [
+        "东厅",
+        "东侧厂房"
+      ],
+      "x": 44,
+      "y": 1.0,
+      "z": -36,
+      "tier": 2,
+      "labelIndex": 24,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--forklifts",
+      "mapId": "factory",
+      "name": "叉车区",
+      "enName": "Forklifts",
+      "aliases": [
+        "叉车",
+        "铲车"
+      ],
+      "x": 66,
+      "y": 1.0,
+      "z": -42,
+      "tier": 1,
+      "labelIndex": 25,
+      "bottom": -1,
+      "top": 2
+    },
+    {
+      "id": "factory--rafters",
+      "mapId": "factory",
+      "name": "屋顶横梁",
+      "enName": "Rafters",
+      "aliases": [
+        "房梁",
+        "钢梁"
+      ],
+      "x": 18,
+      "y": 7.2,
+      "z": 4,
+      "tier": 2,
+      "labelIndex": 26,
+      "bottom": 6,
+      "top": 10000
+    },
+    {
+      "id": "factory--underground-tunnels",
+      "mapId": "factory",
+      "name": "地下隧道",
+      "enName": "Underground Tunnels",
+      "aliases": [
+        "地下通道",
+        "地下室",
+        "地道"
+      ],
+      "x": 20.348999,
+      "y": -2.668999,
+      "z": -13.374,
+      "tier": 1,
+      "sourceRef": "maps.spawns/d2b48374-53d1-45a7-a3d2-5e1fc58a8499"
+    },
+    {
+      "id": "the-lab--parking",
+      "mapId": "the-lab",
+      "name": "停车场",
+      "enName": "Parking",
+      "aliases": [
+        "地下停车场",
+        "车库"
+      ],
+      "x": -230,
+      "y": 1,
+      "z": -400,
+      "tier": 1,
+      "labelIndex": 0,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--vestibules-1",
+      "mapId": "the-lab",
+      "name": "停车场 1 号前室",
+      "enName": "Vestibules #1",
+      "aliases": [
+        "一号门厅",
+        "1号缓冲间"
+      ],
+      "x": -246,
+      "y": 1,
+      "z": -379,
+      "tier": 3,
+      "labelIndex": 1,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--vestibules-2",
+      "mapId": "the-lab",
+      "name": "停车场 2 号前室",
+      "enName": "Vestibules #2",
+      "aliases": [
+        "二号门厅",
+        "2号缓冲间"
+      ],
+      "x": -216,
+      "y": 1,
+      "z": -379,
+      "tier": 3,
+      "labelIndex": 2,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--main-working-area",
+      "mapId": "the-lab",
+      "name": "中央工作区",
+      "enName": "Main Working Area",
+      "aliases": [
+        "主工作区",
+        "中庭",
+        "中央大厅"
+      ],
+      "x": -172,
+      "y": 1,
+      "z": -342,
+      "tier": 1,
+      "labelIndex": 3,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--negotiation-room",
+      "mapId": "the-lab",
+      "name": "洽谈室",
+      "enName": "Negotiation Room",
+      "aliases": [
+        "谈判室"
+      ],
+      "x": -148,
+      "y": 1,
+      "z": -398,
+      "tier": 3,
+      "labelIndex": 4,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--infirmary-lvl-1",
+      "mapId": "the-lab",
+      "name": "一层医务室",
+      "enName": "Infirmary Lvl 1",
+      "aliases": [
+        "一楼医务室",
+        "一层医疗区"
+      ],
+      "x": -130,
+      "y": 1,
+      "z": -398,
+      "tier": 2,
+      "labelIndex": 5,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--test-room",
+      "mapId": "the-lab",
+      "name": "人体实验室",
+      "enName": "Test Room",
+      "aliases": [
+        "实验房",
+        "测试室"
+      ],
+      "x": -130,
+      "y": 1,
+      "z": -356,
+      "tier": 2,
+      "labelIndex": 6,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--server-room",
+      "mapId": "the-lab",
+      "name": "服务器房",
+      "enName": "Server Room",
+      "aliases": [
+        "服务器机房",
+        "服务器室",
+        "机房"
+      ],
+      "x": -125,
+      "y": 1,
+      "z": -308,
+      "tier": 1,
+      "labelIndex": 7,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--warehouse-tunnels",
+      "mapId": "the-lab",
+      "name": "仓库通道",
+      "enName": "Warehouse Tunnels",
+      "aliases": [
+        "机库通道",
+        "仓库隧道"
+      ],
+      "x": -116,
+      "y": 1,
+      "z": -266,
+      "tier": 2,
+      "labelIndex": 8,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--warehouse",
+      "mapId": "the-lab",
+      "name": "机库",
+      "enName": "Warehouse",
+      "aliases": [
+        "仓库",
+        "大仓",
+        "机库仓储区",
+        "Hangar"
+      ],
+      "x": -163,
+      "y": 1,
+      "z": -269,
+      "tier": 1,
+      "labelIndex": 9,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--warehouse-gate",
+      "mapId": "the-lab",
+      "name": "机库大门",
+      "enName": "Warehouse Gate",
+      "aliases": [
+        "仓库大门",
+        "机库门"
+      ],
+      "x": -170,
+      "y": 1,
+      "z": -248,
+      "tier": 2,
+      "labelIndex": 10,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--lecture-hall",
+      "mapId": "the-lab",
+      "name": "阶梯教室",
+      "enName": "Lecture Hall",
+      "aliases": [
+        "报告厅",
+        "演讲厅"
+      ],
+      "x": -207,
+      "y": 1,
+      "z": -305,
+      "tier": 2,
+      "labelIndex": 11,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--recreation-area",
+      "mapId": "the-lab",
+      "name": "休息区",
+      "enName": "Recreation Area",
+      "aliases": [
+        "休闲区",
+        "娱乐区"
+      ],
+      "x": -221,
+      "y": 1,
+      "z": -343,
+      "tier": 2,
+      "labelIndex": 12,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--gym",
+      "mapId": "the-lab",
+      "name": "健身房",
+      "enName": "Gym",
+      "aliases": [
+        "健身区"
+      ],
+      "x": -236,
+      "y": 1,
+      "z": -302,
+      "tier": 2,
+      "labelIndex": 13,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--mens-locker-room",
+      "mapId": "the-lab",
+      "name": "男更衣室",
+      "enName": "Men's Locker Room",
+      "aliases": [
+        "男更衣间"
+      ],
+      "x": -241,
+      "y": 1,
+      "z": -280,
+      "tier": 3,
+      "labelIndex": 14,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--womens-locker-room",
+      "mapId": "the-lab",
+      "name": "女更衣室",
+      "enName": "Women's Locker Room",
+      "aliases": [
+        "女更衣间"
+      ],
+      "x": -232,
+      "y": 1,
+      "z": -280,
+      "tier": 3,
+      "labelIndex": 15,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--boiler-room",
+      "mapId": "the-lab",
+      "name": "锅炉房",
+      "enName": "Boiler Room",
+      "aliases": [
+        "地下锅炉间"
+      ],
+      "x": -259,
+      "y": -2.5,
+      "z": -366,
+      "tier": 2,
+      "labelIndex": 16,
+      "bottom": -1000,
+      "top": 2
+    },
+    {
+      "id": "the-lab--security-barracks",
+      "mapId": "the-lab",
+      "name": "安保宿舍",
+      "enName": "Security Barracks",
+      "aliases": [
+        "保安宿舍",
+        "警卫营房"
+      ],
+      "x": -260,
+      "y": 1,
+      "z": -319,
+      "tier": 2,
+      "labelIndex": 17,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--reception",
+      "mapId": "the-lab",
+      "name": "接待大厅",
+      "enName": "Reception",
+      "aliases": [
+        "接待处",
+        "前台"
+      ],
+      "x": -260,
+      "y": 1,
+      "z": -342,
+      "tier": 2,
+      "labelIndex": 18,
+      "bottom": -0.8,
+      "top": 2
+    },
+    {
+      "id": "the-lab--administrative-office",
+      "mapId": "the-lab",
+      "name": "行政办公室",
+      "enName": "Administrative Office",
+      "aliases": [
+        "行政办",
+        "行政区"
+      ],
+      "x": -260,
+      "y": 5,
+      "z": -364,
+      "tier": 2,
+      "labelIndex": 19,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--security-office",
+      "mapId": "the-lab",
+      "name": "安保办公室",
+      "enName": "Security Office",
+      "aliases": [
+        "保安室",
+        "警卫室"
+      ],
+      "x": -254,
+      "y": 5,
+      "z": -320,
+      "tier": 2,
+      "labelIndex": 20,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--security-1",
+      "mapId": "the-lab",
+      "name": "1 号安保室",
+      "enName": "Security #1",
+      "aliases": [
+        "一号保安室",
+        "1号警卫室"
+      ],
+      "x": -244,
+      "y": 5,
+      "z": -378,
+      "tier": 3,
+      "labelIndex": 21,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--security-2",
+      "mapId": "the-lab",
+      "name": "2 号安保室",
+      "enName": "Security #2",
+      "aliases": [
+        "二号保安室",
+        "2号警卫室"
+      ],
+      "x": -215,
+      "y": 5,
+      "z": -379,
+      "tier": 3,
+      "labelIndex": 22,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--conference-room",
+      "mapId": "the-lab",
+      "name": "会议室",
+      "enName": "Conference Room",
+      "aliases": [
+        "大会议室"
+      ],
+      "x": -229,
+      "y": 5,
+      "z": -343,
+      "tier": 2,
+      "labelIndex": 23,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--cafeteria",
+      "mapId": "the-lab",
+      "name": "员工餐厅",
+      "enName": "Cafeteria",
+      "aliases": [
+        "食堂",
+        "餐厅"
+      ],
+      "x": -219,
+      "y": 5,
+      "z": -302,
+      "tier": 2,
+      "labelIndex": 24,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--offices-1",
+      "mapId": "the-lab",
+      "name": "1 号办公区",
+      "enName": "Offices #1",
+      "aliases": [
+        "一号办公室"
+      ],
+      "x": -189,
+      "y": 5,
+      "z": -401,
+      "tier": 3,
+      "labelIndex": 25,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--offices-2",
+      "mapId": "the-lab",
+      "name": "2 号办公区",
+      "enName": "Offices #2",
+      "aliases": [
+        "二号办公室"
+      ],
+      "x": -149,
+      "y": 5,
+      "z": -401,
+      "tier": 3,
+      "labelIndex": 26,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--infirmary-lvl-2",
+      "mapId": "the-lab",
+      "name": "二层医务室",
+      "enName": "Infirmary Lvl 2",
+      "aliases": [
+        "二楼医务室",
+        "二层医疗区"
+      ],
+      "x": -130,
+      "y": 5,
+      "z": -401,
+      "tier": 2,
+      "labelIndex": 27,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--sterile-laboratory",
+      "mapId": "the-lab",
+      "name": "无菌实验室",
+      "enName": "Sterile Laboratory",
+      "aliases": [
+        "无菌室",
+        "无尘实验室"
+      ],
+      "x": -130,
+      "y": 5,
+      "z": -361,
+      "tier": 2,
+      "labelIndex": 28,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--control-room",
+      "mapId": "the-lab",
+      "name": "主控室",
+      "enName": "Control Room",
+      "aliases": [
+        "控制室",
+        "机库控制室",
+        "机库开关房"
+      ],
+      "x": -169,
+      "y": 5,
+      "z": -288,
+      "tier": 1,
+      "labelIndex": 29,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--corridor-to-building-2",
+      "mapId": "the-lab",
+      "name": "通往 2 号楼的走廊",
+      "enName": "Corridor To Building #2",
+      "aliases": [
+        "二号楼连廊",
+        "2号楼通道"
+      ],
+      "x": -250,
+      "y": 5,
+      "z": -281,
+      "tier": 3,
+      "labelIndex": 30,
+      "bottom": 3,
+      "top": 1000
+    },
+    {
+      "id": "the-lab--managers-office",
+      "mapId": "the-lab",
+      "name": "经理办公室",
+      "enName": "Manager's Office",
+      "aliases": [
+        "经理室",
+        "主管办公室",
+        "经理房"
+      ],
+      "x": -165.25,
+      "y": 5.16,
+      "z": -349.22,
+      "tier": 2,
+      "sourceRef": "maps.locks/ead614596fd574cca7efcb7ab67adce6b93f7f29"
+    },
+    {
+      "id": "the-lab--blue-keycard-room",
+      "mapId": "the-lab",
+      "name": "蓝卡房",
+      "enName": "Blue Keycard Room",
+      "aliases": [
+        "蓝卡",
+        "蓝房",
+        "蓝色钥匙卡房"
+      ],
+      "x": -123.23,
+      "y": 1.04,
+      "z": -406.52,
+      "tier": 2,
+      "sourceRef": "maps.locks/2e653b6dd3ae2033cd93efc74c338f2a30ce9ebb"
+    },
+    {
+      "id": "the-lab--green-keycard-room",
+      "mapId": "the-lab",
+      "name": "绿卡房",
+      "enName": "Green Keycard Room",
+      "aliases": [
+        "绿卡",
+        "绿房",
+        "绿色钥匙卡房"
+      ],
+      "x": -135.9,
+      "y": 5.19,
+      "z": -346.97,
+      "tier": 2,
+      "sourceRef": "maps.locks/05963f7358b42b260526df45e60b5755d09c0366"
+    },
+    {
+      "id": "the-lab--black-keycard-room",
+      "mapId": "the-lab",
+      "name": "黑卡房",
+      "enName": "Black Keycard Room",
+      "aliases": [
+        "黑卡",
+        "黑房",
+        "黑色钥匙卡房",
+        "一层黑卡房"
+      ],
+      "x": -128.79,
+      "y": 1.41,
+      "z": -349.92,
+      "tier": 2,
+      "sourceRef": "maps.locks/577b9b90d0f1d11d15817ab2114deefb6307f964"
+    },
+    {
+      "id": "the-lab--red-keycard-room",
+      "mapId": "the-lab",
+      "name": "红卡房",
+      "enName": "Red Keycard Room",
+      "aliases": [
+        "红卡",
+        "红房",
+        "红色钥匙卡房",
+        "武器库"
+      ],
+      "x": -257.22,
+      "y": 5.25,
+      "z": -322.93,
+      "tier": 2,
+      "sourceRef": "maps.locks/035905a190db56d233238cdd56c01cd8f79ed0c0"
+    },
+    {
+      "id": "the-lab--violet-keycard-room",
+      "mapId": "the-lab",
+      "name": "紫卡房",
+      "enName": "Violet Keycard Room",
+      "aliases": [
+        "紫卡",
+        "紫房",
+        "紫色钥匙卡房"
+      ],
+      "x": -261.99,
+      "y": 5.15,
+      "z": -317.24,
+      "tier": 2,
+      "sourceRef": "maps.locks/8b40ef064ab348da611f5f26e4bdf2d90a963cea"
+    },
+    {
+      "id": "the-lab--yellow-keycard-room",
+      "mapId": "the-lab",
+      "name": "黄卡房",
+      "enName": "Yellow Keycard Room",
+      "aliases": [
+        "黄卡",
+        "黄房",
+        "黄色钥匙卡房"
+      ],
+      "x": -212.69,
+      "y": 5.15,
+      "z": -376.54,
+      "tier": 2,
+      "sourceRef": "maps.locks/ecb5504f3bfbb161c114e263611c30bf89b8a0c2"
+    },
+    {
+      "id": "the-lab--sanitars-office",
+      "mapId": "the-lab",
+      "name": "萨尼塔办公室",
+      "enName": "Sanitar's Office",
+      "aliases": [
+        "医生办公室",
+        "蓝标卡房",
+        "蓝色标记钥匙卡房"
+      ],
+      "x": -131.95,
+      "y": 5.41,
+      "z": -336.87,
+      "tier": 3,
+      "sourceRef": "tasks.zones/labs_leave_item_healthy"
+    },
+    {
+      "id": "the-lab--weapon-testing-area",
+      "mapId": "the-lab",
+      "name": "武器测试区",
+      "enName": "Weapon Testing Area",
+      "aliases": [
+        "靶场",
+        "武器测试室"
+      ],
+      "x": -182.87,
+      "y": 1.29,
+      "z": -312.88,
+      "tier": 2,
+      "sourceRef": "tasks.zones/quest_zone_keeper7_saferoom"
+    },
+    {
+      "id": "the-lab--hazard-dome",
+      "mapId": "the-lab",
+      "name": "防化隔离罩",
+      "enName": "Hazard Dome",
+      "aliases": [
+        "防化帐篷",
+        "隔离帐篷"
+      ],
+      "x": -172.44,
+      "y": 1.12,
+      "z": -370.93,
+      "tier": 2,
+      "sourceRef": "tasks.zones/Dome"
+    },
+    {
+      "id": "the-lab--medical-block-elevator",
+      "mapId": "the-lab",
+      "name": "医疗区电梯",
+      "enName": "Medical Block Elevator",
+      "aliases": [
+        "医疗电梯",
+        "医用电梯"
+      ],
+      "x": -112.3,
+      "y": -3.11,
+      "z": -344.04,
+      "tier": 2,
+      "sourceRef": "maps.extracts/9f0ea7a638bbcc3e2d855a66ef7a9f643cc06265"
+    },
+    {
+      "id": "the-lab--main-elevator",
+      "mapId": "the-lab",
+      "name": "主电梯",
+      "enName": "Main Elevator",
+      "aliases": [
+        "中央电梯",
+        "主升降梯"
+      ],
+      "x": -282.69,
+      "y": -2.81,
+      "z": -334.73,
+      "tier": 2,
+      "sourceRef": "maps.extracts/718b3e098cf256525a98ad84c481876082391b18"
+    },
+    {
+      "id": "the-lab--sewage-conduit",
+      "mapId": "the-lab",
+      "name": "排污管道",
+      "enName": "Sewage Conduit",
+      "aliases": [
+        "下水道",
+        "排水渠"
+      ],
+      "x": -122.89,
+      "y": -3.66,
+      "z": -258.32,
+      "tier": 2,
+      "sourceRef": "maps.extracts/70e59e240344a72e8dbb151c370f32851997fd50"
+    },
+    {
+      "id": "the-labyrinth--prototype-weapon-lab",
+      "mapId": "the-labyrinth",
+      "name": "迷宫核心实验区",
+      "enName": "Prototype Weapon Lab",
+      "aliases": [
+        "迷宫核心区",
+        "中央实验室",
+        "原型武器实验室",
+        "中央大厅",
+        "EMP 核心区"
+      ],
+      "x": -8.43,
+      "y": 0,
+      "z": 30,
+      "tier": 1,
+      "sourceRef": "tasks.zones/event_labyrinth_06_mech_place_01"
+    },
+    {
+      "id": "the-labyrinth--assembly-workshop",
+      "mapId": "the-labyrinth",
+      "name": "组装车间",
+      "enName": "Assembly Workshop",
+      "aliases": [
+        "装配室",
+        "组装室"
+      ],
+      "x": -9.1,
+      "y": 1,
+      "z": 27.61,
+      "tier": 3,
+      "sourceRef": "tasks.zones/event_labyrinth_07_peacekeep_place_01"
+    },
+    {
+      "id": "the-labyrinth--corpse-room",
+      "mapId": "the-labyrinth",
+      "name": "停尸房",
+      "enName": "Corpse Room",
+      "aliases": [
+        "尸体房",
+        "尸房"
+      ],
+      "x": 9.65,
+      "y": 1.25,
+      "z": -11.13,
+      "tier": 2,
+      "sourceRef": "maps.locks/d9452431e4aa4cf172ab609882a6e05b33fb219c"
+    },
+    {
+      "id": "the-labyrinth--torture-room",
+      "mapId": "the-labyrinth",
+      "name": "刑讯室",
+      "enName": "Torture Room",
+      "aliases": [
+        "拷问室",
+        "酷刑室"
+      ],
+      "x": 17,
+      "y": 0,
+      "z": 6.5,
+      "tier": 2,
+      "sourceRef": "tasks.zones/event_labyrinth_08_therap_place_01"
+    },
+    {
+      "id": "the-labyrinth--observation-room",
+      "mapId": "the-labyrinth",
+      "name": "观察室",
+      "enName": "Observation Room",
+      "aliases": [
+        "监视室",
+        "观察房"
+      ],
+      "x": 9.37,
+      "y": 1.27,
+      "z": 7.66,
+      "tier": 2,
+      "sourceRef": "maps.locks/770de2b5241855010fe4b361f1943debe09a97e4"
+    },
+    {
+      "id": "the-labyrinth--the-way-up",
+      "mapId": "the-labyrinth",
+      "name": "向上通道",
+      "enName": "The Way Up",
+      "aliases": [
+        "上行通道",
+        "向上之路"
+      ],
+      "x": -7.31,
+      "y": -0.01,
+      "z": 40.13,
+      "tier": 2,
+      "sourceRef": "maps.extracts/8eabbd6a5b3d8d277b4acdbfc2ba735ff5a26ae8"
+    },
+    {
+      "id": "the-labyrinth--ariadnes-path",
+      "mapId": "the-labyrinth",
+      "name": "阿里阿德涅之路",
+      "enName": "Ariadne's Path",
+      "aliases": [
+        "阿里阿德涅小径",
+        "隐藏通道"
+      ],
+      "x": 19.44,
+      "y": 1.07,
+      "z": 0.5,
+      "tier": 2,
+      "sourceRef": "maps.extracts/8fd7a20a588f2243a186af931a5c0224ae01e972"
+    },
+    {
+      "id": "icebreaker--compartment-c-1",
+      "mapId": "icebreaker",
+      "name": "C-1 舱门",
+      "enName": "Compartment C-1",
+      "aliases": [
+        "C1 舱",
+        "C-1 门禁"
+      ],
+      "x": -5.25,
+      "y": 35.64,
+      "z": 28.39,
+      "tier": 2,
+      "sourceRef": "maps.locks/f680d37a9e9c4f7b4673a2cd1bedd4a8ed73e104"
+    },
+    {
+      "id": "icebreaker--gym-and-canteen",
+      "mapId": "icebreaker",
+      "name": "健身房与餐厅",
+      "enName": "Gym and Canteen",
+      "aliases": [
+        "健身区",
+        "餐厅层"
+      ],
+      "x": 3.21,
+      "y": 23.77125,
+      "z": 26.93,
+      "tier": 1,
+      "sourceRef": "maps.spawns/BotZoneRoomsThird"
+    },
+    {
+      "id": "icebreaker--storage-and-security",
+      "mapId": "icebreaker",
+      "name": "仓储安保区",
+      "enName": "Storage and Security",
+      "aliases": [
+        "仓储层",
+        "安保区",
+        "仓库层"
+      ],
+      "x": 0.433,
+      "y": 15.6712513,
+      "z": 26.77,
+      "tier": 1,
+      "sourceRef": "maps.spawns/BotZoneMash_t1"
+    },
+    {
+      "id": "icebreaker--helipad-deck-walkway",
+      "mapId": "icebreaker",
+      "name": "停机坪层外侧通道",
+      "enName": "Helipad Deck Walkway",
+      "aliases": [
+        "停机坪甲板",
+        "外甲板走道"
+      ],
+      "x": -10.5583611,
+      "y": 21.071249,
+      "z": 16.8478012,
+      "tier": 2,
+      "sourceRef": "maps.spawns/BotZoneOutside_t3"
+    },
+    {
+      "id": "icebreaker--officers-deck",
+      "mapId": "icebreaker",
+      "name": "军官甲板",
+      "enName": "Officers’ Deck",
+      "aliases": [
+        "军官生活区",
+        "军官舱区"
+      ],
+      "x": 6.27,
+      "y": 34.57125,
+      "z": 29.836,
+      "tier": 1,
+      "sourceRef": "maps.spawns/BotZoneRooms"
+    },
+    {
+      "id": "terminal--pier-gate",
+      "mapId": "terminal",
+      "name": "码头栈桥门",
+      "enName": "Pier Gate",
+      "aliases": [
+        "栈桥大门",
+        "码头门"
+      ],
+      "x": -258.76,
+      "y": -59.25,
+      "z": 340.88,
+      "tier": 2,
+      "sourceRef": "maps.locks/3794a6287b0992d93e5fbea87759eaa199727b41"
+    },
+    {
+      "id": "terminal--black-division-checkpoint",
+      "mapId": "terminal",
+      "name": "黑色分队门禁",
+      "enName": "Black Division Checkpoint",
+      "aliases": [
+        "黑色分队大门",
+        "黑色分队门卡"
+      ],
+      "x": 68.96,
+      "y": -58.73,
+      "z": -156.34,
+      "tier": 2,
+      "sourceRef": "maps.locks/934525a61d5df6fb2417c452b50a0e0a22beedea"
+    },
+    {
+      "id": "terminal--hangar",
+      "mapId": "terminal",
+      "name": "机库区",
+      "enName": "Hangar",
+      "aliases": [
+        "机库",
+        "大型机库"
+      ],
+      "x": 290.680054,
+      "y": -60.28134,
+      "z": -298.149963,
+      "tier": 1,
+      "sourceRef": "maps.spawns/Zone1ScavHangarStorm14"
+    },
+    {
+      "id": "terminal--container-yard",
+      "mapId": "terminal",
+      "name": "集装箱堆场",
+      "enName": "Container Yard",
+      "aliases": [
+        "集装箱区",
+        "货柜区"
+      ],
+      "x": -127.639893,
+      "y": -60.3913422,
+      "z": 109.720032,
+      "tier": 1,
+      "sourceRef": "maps.spawns/Zone2ScavContainers25"
+    },
+    {
+      "id": "terminal--port-warehouses",
+      "mapId": "terminal",
+      "name": "港口仓库区",
+      "enName": "Port Warehouses",
+      "aliases": [
+        "仓库区",
+        "仓储区"
+      ],
+      "x": 189.5,
+      "y": -60.40134,
+      "z": -41.3199463,
+      "tier": 1,
+      "sourceRef": "maps.spawns/Zone2BDWarehouse18"
+    },
+    {
+      "id": "terminal--pump-station",
+      "mapId": "terminal",
+      "name": "泵站",
+      "enName": "Pump Station",
+      "aliases": [
+        "水泵站",
+        "抽水站"
+      ],
+      "x": 132.38208,
+      "y": -60.320343,
+      "z": 235.450012,
+      "tier": 1,
+      "sourceRef": "maps.spawns/Zone2CivPump35"
+    },
+    {
+      "id": "terminal--civilian-ship",
+      "mapId": "terminal",
+      "name": "民用船只",
+      "enName": "Civilian Ship",
+      "aliases": [
+        "民船",
+        "民船停靠处"
+      ],
+      "x": -295.579956,
+      "y": -61.35134,
+      "z": 58.77002,
+      "tier": 2,
+      "sourceRef": "maps.spawns/Zone2CivShip34"
+    },
+    {
+      "id": "terminal--civilian-gate",
+      "mapId": "terminal",
+      "name": "平民通道大门",
+      "enName": "Civilian Gate",
+      "aliases": [
+        "平民入口",
+        "民用通道"
+      ],
+      "x": 79.71008,
+      "y": -60.2513428,
+      "z": -101.949951,
+      "tier": 2,
+      "sourceRef": "maps.spawns/Zone2CivGate36"
+    }
+  ]
+}

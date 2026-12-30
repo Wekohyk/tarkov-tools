@@ -1,0 +1,5 @@
+* text=auto
+*.go text eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

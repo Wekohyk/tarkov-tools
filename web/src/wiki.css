@@ -1,0 +1,104 @@
+/* Markup comes from the Go Wiki allowlist, outside the Vue template. */
+.wiki-content {
+  line-height: 1.8;
+  color: #d8e0dd;
+}
+.wiki-content h4,
+.wiki-content h5 {
+  color: var(--ink);
+  font-size: 14px;
+  margin: 18px 0 6px;
+}
+.wiki-content p,
+.wiki-content details,
+.wiki-content figure,
+.wiki-content blockquote,
+.wiki-content ul,
+.wiki-content ol {
+  margin: 0 0 12px;
+}
+.wiki-content a {
+  text-underline-offset: 3px;
+}
+.wiki-content ul,
+.wiki-content ol {
+  padding-left: 1.4em;
+}
+.wiki-content summary {
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 5px 0;
+}
+.wiki-content summary:hover {
+  color: var(--ink);
+}
+.wiki-table {
+  overflow: auto;
+  margin-block: 8px;
+}
+.wiki-table table {
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: normal;
+}
+.wiki-table th,
+.wiki-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  min-width: 4em;
+}
+.wiki-table th {
+  background: var(--raised);
+}
+.wiki-content:lang(en) .wiki-table td:last-child {
+  min-width: 16em;
+}
+.wiki-content .wiki-gallery {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.wiki-image {
+  display: inline-block;
+  vertical-align: middle;
+  cursor: zoom-in;
+  max-width: 100%;
+}
+.wiki-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: var(--well);
+}
+.wiki-image:hover img {
+  outline: 1px solid var(--amber);
+}
+.wiki-image.failed img {
+  display: none;
+}
+.wiki-image.failed::after {
+  content: '配图未加载，点击重试';
+  display: block;
+  padding-block: 12px;
+  color: var(--muted);
+  background: var(--well);
+  font-size: 13px;
+}
+.wiki-gallery .wiki-image,
+.wiki-gallery img,
+.wiki-content figure .wiki-image,
+.wiki-content figure img {
+  width: 100%;
+}
+.wiki-gallery small,
+.wiki-content figcaption {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin-top: 6px;
+}

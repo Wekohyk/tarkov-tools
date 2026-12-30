@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+.vscode/
+/.impeccable/
+/bin/
+/tarkov-toolbox
+/tarkov-toolbox.exe
+/data/
+*.db*
+*.log
+node_modules/
+/internal/app/webdist/*
+!/internal/app/webdist/.gitkeep
+coverage.out

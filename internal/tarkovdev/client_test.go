@@ -1,0 +1,197 @@
+package tarkovdev
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"path"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"tarkov-toolbox/internal/db"
+)
+
+func clientFor(t *testing.T, fn http.HandlerFunc) *Client {
+	t.Helper()
+	upstream := httptest.NewServer(fn)
+	t.Cleanup(upstream.Close)
+	store, err := db.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.Close() })
+	c := New(store, upstream.URL, upstream.Client())
+	c.delay = time.Millisecond
+	return c
+}
+
+func TestCacheAndConditionalRefresh(t *testing.T) {
+	var calls atomic.Int32
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/regular/items" {
+			t.Errorf("path: %s", r.URL.Path)
+		}
+		if calls.Add(1) == 1 {
+			if r.Header.Get("If-None-Match") != "" {
+				t.Error("sent ETag on first request")
+			}
+			w.Header().Set("ETag", `W/"first"`)
+			io.WriteString(w, `{"data":{"items":{"abc":{"name":"name","unneeded":"not-persisted","sellToTrader":[{"trader":{"id":"tr"},"priceRUB":600}]}}}}`)
+			return
+		}
+		if r.Header.Get("If-None-Match") != `W/"first"` {
+			t.Error("ETag missing")
+		}
+		w.WriteHeader(http.StatusNotModified)
+	})
+	now := time.Unix(1790000000, 0)
+	c.now = func() time.Time { return now }
+	read := func(force bool, wantCalls int32, wantStamp int64) {
+		t.Helper()
+		var data Items
+		r := bind("regular/items", &data, func(v Items) bool { return len(v.Items) > 0 })
+		stamp, stale, err := c.loadOne(t.Context(), r, force)
+		if err != nil || stale || calls.Load() != wantCalls || stamp != wantStamp {
+			t.Fatalf("read: %d %v %v; requests: %d", stamp, stale, err, calls.Load())
+		}
+		if data.Items["abc"].SellToTrader[0].Trader != "tr" {
+			t.Fatal("lost trader ref")
+		}
+	}
+	first := now.Unix()
+	read(false, 1, first)
+	now = now.Add(TTL - time.Second)
+	read(false, 1, first)
+	now = now.Add(time.Second)
+	read(false, 2, now.Unix())
+	now = now.Add(time.Minute)
+	read(true, 3, now.Unix())
+	entry, err := c.store.Cache(t.Context(), "regular/items")
+	if err != nil || entry.ETag != `W/"first"` || bytes.Contains(entry.Payload, []byte("not-persisted")) {
+		t.Fatalf("cached %+v: %v", entry, err)
+	}
+}
+
+func TestFailurePolicy(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+		body   string
+		tries  int32
+	}{
+		{"unavailable", 503, "", 4}, {"throttled", 429, "", 4}, {"missing", 404, "", 1}, {"malformed", 200, "{", 4}, {"wrong schema", 200, `{"data":{"items":{}}}`, 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var count atomic.Int32
+			c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+				count.Add(1)
+				w.WriteHeader(tc.status)
+				io.WriteString(w, tc.body)
+			})
+			var data Items
+			r := bind("regular/items", &data, func(v Items) bool { return len(v.Items) > 0 })
+			if _, _, err := c.loadOne(t.Context(), r, false); err == nil || count.Load() != tc.tries {
+				t.Fatalf("cold %v, count %d", err, count.Load())
+			}
+			cached := db.CacheEntry{ETag: "v1", Payload: []byte(`{"data":{"items":{"a":{"name":"old"}}}}`), UpdatedAt: 1000}
+			if err := c.store.SaveCache(t.Context(), r.key, cached); err != nil {
+				t.Fatal(err)
+			}
+			stamp, stale, err := c.loadOne(t.Context(), r, false)
+			if err == nil || !stale || stamp != cached.UpdatedAt || data.Items["a"].Name != "old" || count.Load() != 2*tc.tries {
+				t.Fatalf("stale=%v stamp=%d err=%v count=%d", stale, stamp, err, count.Load())
+			}
+		})
+	}
+}
+
+func TestRetryRecovery(t *testing.T) {
+	var calls atomic.Int32
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) < 4 {
+			http.Error(w, "later", 502)
+			return
+		}
+		io.WriteString(w, `{"data":[{"id":"c","requiredItems":[{"item":{"id":"a"},"count":0.66,"attributes":[{"name":"foundInRaid","value":"true"}]}]}]}`)
+	})
+	var crafts []Craft
+	_, stale, err := c.loadOne(t.Context(), bind("regular/crafts", &crafts, func(x []Craft) bool { return len(x) > 0 }), false)
+	if err != nil || stale || calls.Load() != 4 || len(crafts) != 1 {
+		t.Fatalf("retry result %v %v", stale, err)
+	}
+	input := crafts[0].RequiredItems[0]
+	if !input.Attributes.FoundInRaid || input.Count != 1 || input.Item != "a" {
+		t.Fatal(input)
+	}
+}
+
+func TestExpiredCacheSurvivesNetworkCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		cancel()
+		<-r.Context().Done()
+	})
+	var data Items
+	r := bind("regular/items", &data, func(v Items) bool { return len(v.Items) > 0 })
+	old := db.CacheEntry{Payload: []byte(`{"data":{"items":{"a":{"name":"saved"}}}}`), UpdatedAt: 1000}
+	if err := c.store.SaveCache(ctx, r.key, old); err != nil {
+		t.Fatal(err)
+	}
+	stamp, stale, err := c.loadOne(ctx, r, false)
+	if err == nil || !stale || stamp != old.UpdatedAt || data.Items["a"].Name != "saved" {
+		t.Fatalf("cache fallback: stamp %d stale %v err %v", stamp, stale, err)
+	}
+}
+
+func TestLoadModeConcurrencyAndTranslations(t *testing.T) {
+	var active, peak, total atomic.Int32
+	c := clientFor(t, func(w http.ResponseWriter, r *http.Request) {
+		n := active.Add(1)
+		defer active.Add(-1)
+		total.Add(1)
+		for p := peak.Load(); n > p && !peak.CompareAndSwap(p, n); p = peak.Load() {
+		}
+		time.Sleep(4 * time.Millisecond)
+		name := path.Base(r.URL.Path)
+		mode := "pvp-season"
+		if strings.HasPrefix(name, "traders") {
+			mode = "regular"
+		}
+		if r.URL.Path != "/"+mode+"/"+name {
+			t.Errorf("invalid path %s", r.URL.Path)
+		}
+		switch name {
+		case "maps", "tasks", "items":
+			fmt.Fprintf(w, `{"data":{"%s":{"example":{"id":"example"}}}}`, name)
+		case "hideout", "traders":
+			io.WriteString(w, `{"data":{"abc":{"name":"ABC"}}}`)
+		case "crafts":
+			io.WriteString(w, `{"data":[{"id":"c"}]}`)
+		case "tasks_zh":
+			http.NotFound(w, r)
+		default:
+			io.WriteString(w, `{"data":{"a":"Alpha"}}`)
+		}
+	})
+	d, err := c.Load(t.Context(), "pvp-season", false)
+	if err != nil || total.Load() != 16 || peak.Load() != 2 {
+		t.Fatalf("requests %d, peak %d, error %v", total.Load(), peak.Load(), err)
+	}
+	if len(d.Missing) != 1 || d.Missing[0] != "pvp-season/tasks_zh" || d.TaskText.Text("a", "fallback") != "Alpha" {
+		t.Fatalf("fallback %+v", d.Missing)
+	}
+	if _, err = c.Load(t.Context(), "fake", false); err == nil {
+		t.Fatal("invalid mode accepted")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err = c.Load(ctx, "regular", true); err == nil {
+		t.Fatal("cancelled load succeeded")
+	}
+}

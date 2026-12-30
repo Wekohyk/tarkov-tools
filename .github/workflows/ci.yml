@@ -1,0 +1,42 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Check Vue 3 and TypeScript, bundle with Vite and UnoCSS, test and build Go
+        run: make test build
+      - name: Check concurrent requests and writes
+        run: go test -race -count=1 ./...
+      - name: Smoke test with a disposable database
+        run: |
+          set -eu
+          ./bin/tarkov-toolbox -addr 127.0.0.1:18091 -db "$RUNNER_TEMP/toolbox.db" &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18091/ | grep -q 'id="root"'
+          for asset in internal/app/webdist/assets/*.js internal/app/webdist/assets/*.css; do
+            curl -fsS "http://127.0.0.1:18091/assets/$(basename "$asset")" -o "$RUNNER_TEMP/asset"
+            cmp "$asset" "$RUNNER_TEMP/asset"
+          done
+          curl -fsS http://127.0.0.1:18091/maps/2d/customs.png -o "$RUNNER_TEMP/customs.png"
+          curl -fsS http://127.0.0.1:18091/api/state | grep -q '"memoItems"'
+          kill -TERM "$server"
+          wait "$server"
+          trap - EXIT

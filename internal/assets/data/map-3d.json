@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "style": "3d",
+  "sourceCheckedAt": "2026-12-30",
+  "projection": "none",
+  "description": "静态参考图，采用各自的视角、图例和楼层排版，不适用二维底图或卫星图的世界坐标投影。kind 表示主图类型，附图单独标明类型。",
+  "processing": {
+    "format": "webp",
+    "quality": 86,
+    "maxLongEdge": 4096,
+    "resize": "Lanczos",
+    "upscale": false,
+    "changes": "保留完整画面、原图署名与图例。仅等比缩小超限原图并转为 WebP。"
+  },
+  "maps": [
+    {
+      "mapId": "customs",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 海关立体图与宿舍分层详图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/customs/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "KevinDev"
+      },
+      "defaultLayerId": "3d-en",
+      "layers": [
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/customs--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.1E",
+          "width": 4096,
+          "height": 2623,
+          "sourceUrl": "https://maps.reemr.se/Customs/re3mrCustoms2.png"
+        },
+        {
+          "id": "3d-zh",
+          "name": "中文主图",
+          "image": "3d/customs--3d-zh.webp",
+          "kind": "3d",
+          "language": "zh",
+          "version": "1.0C",
+          "width": 4096,
+          "height": 2623,
+          "sourceUrl": "https://maps.reemr.se/Customs/KevinDevCustoms10c.png",
+          "note": "汉化版基于 1.0C，撤离点和时间等信息请以英文 1.1E 版为准。"
+        },
+        {
+          "id": "dorms",
+          "name": "宿舍楼详图",
+          "image": "3d/customs--dorms.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "1.1b",
+          "width": 3592,
+          "height": 4096,
+          "sourceUrl": "https://maps.reemr.se/Customs/re3mrCustomsDorms.png",
+          "note": "两栋宿舍的分层平面图，标有房号、钥匙和楼梯位置。"
+        }
+      ]
+    },
+    {
+      "mapId": "streets-of-tarkov",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 街区立体图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/streetsoftarkov/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "3d-en",
+      "layers": [
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/streets-of-tarkov--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.6e",
+          "width": 4096,
+          "height": 2607,
+          "sourceUrl": "https://reemr.se/maps/Streets/re3mrStreetsofTarkov.png"
+        }
+      ]
+    },
+    {
+      "mapId": "interchange",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 商场外景与内部立体图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/interchange/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "KevinDev"
+      },
+      "defaultLayerId": "3d-en",
+      "layers": [
+        {
+          "id": "3d-en",
+          "name": "英文外景图",
+          "image": "3d/interchange--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "0.2D",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://www.re3mr.com/maps/Interchange/re3mrInterchange.jpg"
+        },
+        {
+          "id": "3d-zh",
+          "name": "中文外景图",
+          "image": "3d/interchange--3d-zh.webp",
+          "kind": "3d",
+          "language": "zh",
+          "version": "0.1b",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://www.re3mr.com/maps/Interchange/KevinDevInterchange01b.webp",
+          "note": "汉化版基于 0.1b，发电站内部等新增标注请查看英文 0.2D 版。"
+        },
+        {
+          "id": "inside-3d",
+          "name": "商场内部立体图",
+          "image": "3d/interchange--inside-3d.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.3D",
+          "width": 4096,
+          "height": 2804,
+          "sourceUrl": "https://www.re3mr.com/maps/Interchange/re3mrULTRA3Dmap.png",
+          "note": "含地下车库、商场两层店铺和店铺索引。"
+        }
+      ]
+    },
+    {
+      "mapId": "lighthouse",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 灯塔立体图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/lighthouse/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "3d-en",
+      "layers": [
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/lighthouse--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.9",
+          "width": 4096,
+          "height": 3749,
+          "sourceUrl": "https://reemr.se/maps/Lighthouse/re3mrLighthouseVERT.png",
+          "note": "采用作者优先更新的纵向版本。"
+        }
+      ]
+    },
+    {
+      "mapId": "shoreline",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 海岸线立体图与疗养院详图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/shoreline/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "RainbowFox"
+      },
+      "defaultLayerId": "3d-zh",
+      "layers": [
+        {
+          "id": "3d-zh",
+          "name": "中文主图",
+          "image": "3d/shoreline--3d-zh.webp",
+          "kind": "3d",
+          "language": "zh",
+          "version": "2.4E",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Shoreline/RainbowFoxShoreline.png"
+        },
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/shoreline--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "2.4E",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Shoreline/re3mrShoreline2.png"
+        },
+        {
+          "id": "resort",
+          "name": "疗养院详图",
+          "image": "3d/shoreline--resort.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "1.0B",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Shoreline/Resort/re3mrShorelineResort.png",
+          "note": "东楼、西楼和行政楼的分层平面图，含房间与钥匙标注。"
+        }
+      ]
+    },
+    {
+      "mapId": "reserve",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 储备站与地下掩体立体图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/reserve/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "RainbowFox"
+      },
+      "defaultLayerId": "3d-zh",
+      "layers": [
+        {
+          "id": "3d-zh",
+          "name": "中文主图",
+          "image": "3d/reserve--3d-zh.webp",
+          "kind": "3d",
+          "language": "zh",
+          "version": "1.3F",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://www.re3mr.com/maps/Reserve/RainbowFoxReserve13f.png"
+        },
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/reserve--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.3F",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Reserve/Re3mrReserveLossless.png"
+        },
+        {
+          "id": "underground-3d",
+          "name": "地下掩体立体图",
+          "image": "3d/reserve--underground-3d.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.0E",
+          "width": 2304,
+          "height": 4096,
+          "sourceUrl": "https://maps.reemr.se/Reserve/re3mrReserveTunnels3D.png",
+          "note": "标出地道、地面出入口和 D-2 撤离路线。"
+        }
+      ]
+    },
+    {
+      "mapId": "woods",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 森林立体图与火车站详图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/woods/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "RainbowFox"
+      },
+      "defaultLayerId": "3d-zh",
+      "layers": [
+        {
+          "id": "3d-zh",
+          "name": "中文主图",
+          "image": "3d/woods--3d-zh.webp",
+          "kind": "3d",
+          "language": "zh",
+          "version": "1.7",
+          "width": 4096,
+          "height": 2756,
+          "sourceUrl": "https://reemr.se/maps/Woods/RainbowFoxWoods.png"
+        },
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/woods--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "1.7",
+          "width": 4096,
+          "height": 2756,
+          "sourceUrl": "https://www.reemr.se/maps/Woods/WoodsRe3mrPNG.png"
+        },
+        {
+          "id": "train-depot",
+          "name": "火车站详图",
+          "image": "3d/woods--train-depot.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "0.2",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Woods/TrainDepotHQ.png",
+          "note": "火车货场的立体详图，含 BTR 停靠点和进出路线。"
+        }
+      ]
+    },
+    {
+      "mapId": "ground-zero",
+      "styleName": "3D 地图",
+      "kind": "3d",
+      "subtitle": "RE3MR 中心区俯视立体渲染图",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/ground-zero/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "3d-en",
+      "layers": [
+        {
+          "id": "3d-en",
+          "name": "英文主图",
+          "image": "3d/ground-zero--3d-en.webp",
+          "kind": "3d",
+          "language": "en",
+          "version": "0.3C",
+          "width": 2656,
+          "height": 2160,
+          "sourceUrl": "https://www.re3mr.com/maps/Groundzero/GroundZero.png",
+          "note": "俯视渲染，附地下通道入口示意。"
+        }
+      ]
+    },
+    {
+      "mapId": "factory",
+      "styleName": "3D / 标注图",
+      "kind": "annotated",
+      "subtitle": "RE3MR 工厂分层标注图（暂无 3D）",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/factory/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "annotated-en",
+      "layers": [
+        {
+          "id": "annotated-en",
+          "name": "英文分层图",
+          "image": "3d/factory--annotated-en.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "1.7C",
+          "width": 4096,
+          "height": 2028,
+          "sourceUrl": "https://www.re3mr.com/maps/Factory/FactorybyRe3mr.png",
+          "note": "并列展示顶层、中层、地面和地下隧道。"
+        }
+      ]
+    },
+    {
+      "mapId": "the-lab",
+      "styleName": "3D 地图",
+      "kind": "isometric",
+      "subtitle": "Tarkov Wiki 三层等距立体图",
+      "attribution": {
+        "author": "FatalBulletHit",
+        "sourceUrl": "https://escapefromtarkov.fandom.com/zh/wiki/File:The_Lab_Map_Chinese.png",
+        "license": "CC BY-NC-SA（Wiki 站点声明）",
+        "licenseUrl": "https://www.fandom.com/zh/licensing-zh",
+        "translator": "SIIYAML",
+        "uploader": "SIIYAML0",
+        "licenseNote": "文件页未注明单图授权及协议版本，无法确认该图片适用 CC BY-NC-SA 4.0，分发前请向权利人核实。"
+      },
+      "defaultLayerId": "3d-zh",
+      "layers": [
+        {
+          "id": "3d-zh",
+          "name": "中文三层示意图",
+          "image": "3d/the-lab--3d-zh.webp",
+          "kind": "isometric",
+          "language": "zh",
+          "version": "0.12.4 Beta",
+          "width": 1976,
+          "height": 3004,
+          "sourceUrl": "https://static.wikia.nocookie.net/escapefromtarkov_zh_gamepedia/images/3/35/The_Lab_Map_Chinese.png/revision/latest?cb=20200909055721&format=original",
+          "note": "原图对应游戏 0.12.4 测试版，仅供了解楼层关系，房间和撤离信息可能已变更。"
+        }
+      ]
+    },
+    {
+      "mapId": "the-labyrinth",
+      "styleName": "3D / 标注图",
+      "kind": "annotated",
+      "subtitle": "RE3MR 迷宫高清标注图（暂无 3D）",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/labyrinth/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "annotated-en",
+      "layers": [
+        {
+          "id": "annotated-en",
+          "name": "英文标注图",
+          "image": "3d/the-labyrinth--annotated-en.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "0.7",
+          "width": 4096,
+          "height": 3686,
+          "sourceUrl": "https://www.re3mr.com/maps/Labyrinth/re3mrLabyrinthPNG.png",
+          "note": "含密室、机关和撤离路线。"
+        }
+      ]
+    },
+    {
+      "mapId": "icebreaker",
+      "styleName": "3D / 标注图",
+      "kind": "annotated",
+      "subtitle": "RE3MR 破冰船分层标注图（暂无 3D）",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/icebreaker/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "translator": "TarkovBox（作者站标注为 KevinDev）"
+      },
+      "defaultLayerId": "annotated-en",
+      "layers": [
+        {
+          "id": "annotated-en",
+          "name": "英文分层图",
+          "image": "3d/icebreaker--annotated-en.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "1.7",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Icebreaker/re3mrIcebreaker.png"
+        },
+        {
+          "id": "annotated-zh",
+          "name": "中文分层图",
+          "image": "3d/icebreaker--annotated-zh.webp",
+          "kind": "annotated",
+          "language": "zh",
+          "version": "1.1",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/wp-content/uploads/2026/06/TarkovboxCOMIcebreaker11.jpg",
+          "note": "TarkovBox 中文版基于 1.1，封闭房间、物资与敌人标注请以英文 1.7 版为准。"
+        }
+      ]
+    },
+    {
+      "mapId": "terminal",
+      "styleName": "3D / 标注图",
+      "kind": "annotated",
+      "subtitle": "RE3MR 码头高清标注图（暂无 3D）",
+      "attribution": {
+        "author": "RE3MR",
+        "sourceUrl": "https://reemr.se/terminal/",
+        "license": "CC BY-NC-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "defaultLayerId": "annotated-en",
+      "layers": [
+        {
+          "id": "annotated-en",
+          "name": "英文标注图",
+          "image": "3d/terminal--annotated-en.webp",
+          "kind": "annotated",
+          "language": "en",
+          "version": "1.2",
+          "width": 4096,
+          "height": 2304,
+          "sourceUrl": "https://reemr.se/maps/Terminal/WikiTerminalMap.jpg",
+          "note": "含港区平面布局和撤离路线。"
+        }
+      ]
+    }
+  ]
+}

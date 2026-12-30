@@ -1,0 +1,44 @@
+export async function checkDevServer(signal: AbortSignal) {
+  const status = await request<{ ready: boolean; error?: string }>('dev-status', { signal })
+  if (!status.ready) throw new Error(status.error || '无法连接 Go 服务，请启动后重试')
+}
+
+export async function request<T = void>(
+  path: string,
+  options: {
+    method?: string
+    body?: unknown
+    signal?: AbortSignal
+    keepalive?: boolean
+    headers?: Record<string, string>
+  } = {},
+): Promise<T> {
+  const { method = 'GET', body, signal, keepalive } = options
+  const url = '/api/' + path
+  const endpoint = method + ' ' + url.split('?')[0]
+  const response = await fetch(url, {
+    method,
+    signal,
+    keepalive,
+    headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...options.headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch((e) => {
+    if (signal?.aborted) throw e
+    throw new Error(`无法连接工具箱，请确认服务已启动且地址正确（${endpoint}）`)
+  })
+  if (!response.ok) {
+    if (response.status === 401 && path !== 'auth/login') window.dispatchEvent(new Event('session-expired'))
+    const message = await response.json().catch(() => null)
+    const hint = response.status === 403 ? '请从工具箱服务地址重新打开页面' : '请检查工具箱服务和代理端口'
+    throw new Error(`${message?.error || hint}（HTTP ${response.status} · ${endpoint}）`)
+  }
+  if (response.status === 204) return undefined as T
+  return response.json().catch((e) => {
+    if (signal?.aborted) throw e
+    throw new Error(`工具箱响应不完整或格式有误，请检查服务地址后重试（${endpoint}）`)
+  })
+}
+
+export function message(e: unknown) {
+  return e instanceof Error ? e.message : '操作失败，请重试'
+}
