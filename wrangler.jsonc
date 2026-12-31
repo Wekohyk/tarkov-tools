@@ -1,18 +1,9 @@
 {
+  // Workers Builds 必须先运行 node ./web/scripts/build-cf.mjs，再运行 npx wrangler deploy。
+  // 在构建变量中设置 D1_DATABASE_ID 和可选的 D1_DATABASE_NAME，脚本会生成 DB 绑定。
   "name": "tarkov-tools",
   "main": "./worker/src/index.ts",
   "compatibility_date": "2026-01-01",
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "tarkov-tools",
-      "database_id": "c1c2d7bd-ec21-44cb-93ec-8d0694bdb8f2",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "build": {
-    "command": "node ./web/scripts/build-cf.mjs"
-  },
   "assets": {
     "directory": "./web/dist",
     "binding": "ASSETS",

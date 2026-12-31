@@ -138,7 +138,7 @@ test('D1 initializes once per binding, matches the migration, and retries failed
 test('D1 missing binding, unknown routes, origin checks and static asset handoff', async (t) => {
   assert.equal(
     await client({}).fails(503, 'config'),
-    '未绑定 Cloudflare D1 数据库（DB），请先创建 D1 并在 wrangler.jsonc 中配置 d1_databases',
+    '未绑定 Cloudflare D1 数据库（DB），请设置构建变量 D1_DATABASE_ID 后重新构建并部署',
   )
   const db = database(t)
   const api = client(db)

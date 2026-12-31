@@ -151,60 +151,57 @@ go build -trimpath -ldflags="-s -w" -o tarkov-toolbox ./cmd/tarkov-toolbox
 
 在仓库根目录运行 `make build-static`，或在 `web` 目录运行 `npm ci && npm run build:static`。将生成的 `web/dist` 交给静态托管服务即可。开发时在 `web` 运行 `npm run dev:static`。这两种用法都无需 Go 或 D1。
 
-个人数据仅保存在当前浏览器、当前站点的 `localStorage` 中。清除网站数据或更换域名、浏览器、设备前请先导出 JSON。根目录的 `wrangler.jsonc` 默认构建云端版，纯静态部署请直接发布 `build:static` 生成的目录。
+个人数据仅保存在当前浏览器、当前站点的 `localStorage` 中。清除网站数据或更换域名、浏览器、设备前请先导出 JSON。纯静态部署请直接发布 `build:static` 生成的目录。
 
 ## Cloudflare Workers + D1 多设备云端同步
 
-云端版使用 Worker `tarkov-tools` 和自定义域名 `tarkov.wekohyk.com`。同一个 D1 数据库保存一份共享的个人资料，适合个人在多台设备间使用。**未启用令牌时，任何能访问站点的人都能读写、导出和替换整份资料。** 公网使用建议先设置访问令牌，再绑定真实数据。
+同一个 D1 数据库保存一份共享的个人资料，适合个人在多台设备间使用。**未启用令牌时，任何能访问站点的人都能读写、导出和替换整份资料。** 公网使用建议先设置访问令牌，再绑定真实数据。
 
 - [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/) 提供网页、地图和离线 JSON。`/api/*` 优先交给 Worker，其他导航使用单页应用回退。
 - Worker 只处理鉴权、个人记录和 v1 备份。`GET /api/config` 返回 `protected`、`storage: "d1"` 和当前站点地址，前端鉴权成功后再从 `/data/` 合并地图与地标。没有绑定 `DB` 时，接口返回 HTTP 503，页面不会自动切换到本机数据。
 - 云端版和纯静态版都由浏览器匿名访问 json.tarkov.dev 和 Wiki，分别使用 IndexedDB 缓存 12 小时和 24 小时。跨域或网络限制可能影响公开资料。清单、任务前置和互斥关系由浏览器结合当前进度计算，相关任务一次性写入 D1。Worker 不下载或解析公开数据集。
 - 修改会写入云端。其他设备打开或刷新页面，或在“设置与数据”点击“立即同步云端”，即可读到最新状态。该按钮先保存未提交的备忘和地图设置。不同条目独立保存，地图设置按字段合并，同一条目的冲突以最后一次写入为准。已打开的页面不会实时推送更新。
 
-### 1. 创建并绑定数据库
+### 1. 在 Cloudflare 设置数据库和访问保护
 
-以下命令从仓库根目录执行，使用 Node.js 24 和 Wrangler 4。先用 `npx wrangler whoami` 确认账号。尚未登录时运行 `npx wrangler login`。通过 [D1 命令](https://developers.cloudflare.com/d1/cli-commands/) 检查已有数据库，仅在没有可复用的专用库时创建。
+在 Cloudflare Dashboard 的 **Storage & Databases → D1 SQL Database** 创建或选择专用数据库，记下 Database ID（UUID）和库名。Fork 后使用自己账号的数据库，无需把 ID 写入 `wrangler.jsonc`。默认 Worker 名称为 `tarkov-tools`，如需改名，请同步修改 `wrangler.jsonc` 中的 `name`。
 
-```sh
-npx wrangler d1 list
-npx wrangler d1 create tarkov-tools
-```
+在 **Workers & Pages → 你的 Worker → Settings** 分别设置运行时和构建时配置。已有站点请先保存并核对这些值，再推送改动。
 
-本仓库的 `wrangler.jsonc` 已将生产库 `tarkov-tools` 绑定到 `DB`。部署到其他账号或使用独立数据库时，先将现有绑定中的库名和 ID 替换为自己数据库的实际值，再执行迁移或部署。保持绑定名为 `DB`，不要重复添加。配置结构如下。
+| 位置 | 配置项 | 值 |
+| --- | --- | --- |
+| Variables and Secrets | `TOOLBOX_TOKEN`（类型选 Secret） | 自己生成的高强度访问令牌，公网部署前设置 |
+| Build → Build variables and secrets | `D1_DATABASE_ID` | 自己的 Database ID，必填 |
+| Build → Build variables and secrets | `D1_DATABASE_NAME` | 数据库名称，默认 `tarkov-tools`，使用其他名称时填写 |
+| Build → Build configuration | Root directory | 仓库根目录 |
+| Build → Build configuration | Build command | `node ./web/scripts/build-cf.mjs` |
+| Build → Build configuration | Deploy command | `npx wrangler deploy` |
 
-```jsonc
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "tarkov-tools",
-    "database_id": "<创建或查询 D1 后返回的真实 UUID>",
-    "migrations_dir": "migrations"
-  }
-],
-```
+[构建变量](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#build-variables-and-secrets)仅供构建和部署使用。`TOOLBOX_TOKEN` 应保存为 [Worker 运行时 Secret](https://developers.cloudflare.com/workers/configuration/secrets/)，不要放入构建变量、Git、`VITE_*` 或网址。也可以在已登录的终端执行 `npx wrangler secret put TOOLBOX_TOKEN` 并按提示输入。设置 Secret 会发布新版本。登录会话使用签名 HttpOnly Cookie，有效期 24 小时。退出会清除当前浏览器的 Cookie，更换 Secret 可使此前签发的会话失效。程序访问可使用 `X-Access-Token`。写入请求中的 `Origin` 和 `Sec-Fetch-Site` 必须符合同源要求。
 
-推荐显式执行[数据库迁移](https://developers.cloudflare.com/d1/reference/migrations/)，便于跟踪版本。
+### 2. 构建、部署和验证
 
-```sh
-npx wrangler d1 migrations apply DB --remote
-```
+**Build command 不能留空。** 根配置没有 `build.command`，单独运行 `npx wrangler deploy` 不会构建前端或注入 D1。干净的工作区会缺少 `web/dist`，已有产物则可能发布旧前端或丢失 `DB` 绑定。其他 CI 也要在同一工作区依次执行上表的两条命令。
 
-首版迁移 `migrations/0001_init.sql` 建立四张个人数据表。Worker 在冷启动后首次使用数据库时也会以幂等方式建表，已有记录不会被清空。之后仍可执行同一份迁移。更新到含后续迁移的版本时，按顺序应用待执行的迁移。
+构建脚本在缺少依赖时运行 `npm ci`，再在 `web` 运行 `npm run build:cf`，生成含地图、离线数据和 `_headers` 的 `web/dist`。脚本根据 `D1_DATABASE_ID` 生成 [Wrangler 重定向配置](https://developers.cloudflare.com/workers/wrangler/configuration/#generated-wrangler-configuration)，将数据库绑定到 `DB`。生成的 `.wrangler/deploy/` 已被 Git 忽略。每次构建先清除旧重定向，非法 UUID 会中止构建。未提供 ID 时，本地只构建前端，Workers Builds 会停止发布。
 
-### 2. 设置访问保护并部署
-
-在已有 Worker 的 **Settings → Variables and Secrets** 添加名为 `TOOLBOX_TOKEN` 的 [Secret](https://developers.cloudflare.com/workers/configuration/secrets/)，也可以运行以下命令，按提示输入高强度随机令牌。
+在仓库根目录使用 Node.js 24 和 Wrangler 4。若要本地验证，先在当前终端设置环境变量，再执行构建和干跑。
 
 ```sh
-npx wrangler secret put TOOLBOX_TOKEN
+export D1_DATABASE_ID='<自己的 D1 Database ID>'
+# export D1_DATABASE_NAME='my-database'  # 库名不是 tarkov-tools 时设置
+node ./web/scripts/build-cf.mjs && npx wrangler deploy --dry-run
 ```
 
-设置 Secret 会发布新版本。不要把明文令牌写入 Git、`wrangler.jsonc`、`VITE_*` 变量或网址。首次部署时可以先发布不带 `DB` 的 Worker，设置 Secret 后再接入数据库。登录会话使用签名 HttpOnly Cookie，有效期 24 小时。退出会清除当前浏览器的 Cookie，更换 Secret 可使此前签发的会话失效。程序访问可使用 `X-Access-Token`。写入请求中的 `Origin` 和 `Sec-Fetch-Site` 必须符合同源要求。
+确认输出包含 `Using redirected Wrangler configuration` 和对应库名的 `env.DB`。本地也可用 `make build-cf` 构建。需要从本机发布时，先用 `npx wrangler whoami` 核对账号，再执行 `make deploy-cf`，它会重新构建并检查绑定配置后部署。
 
-- 在 Workers Builds 中选择仓库根目录和 Node.js 24，Worker 名称设为 `tarkov-tools`。Build command 可留空，Deploy command 使用 `npx wrangler deploy`。本地发布也可直接执行该部署命令。
-- `wrangler.jsonc` 会调用 `node ./web/scripts/build-cf.mjs`，缺少依赖时先执行 `npm ci`，再在 `web` 执行 `npm run build:cf`。该模式注入 `VITE_STORAGE=d1`，生成 `web/dist`、`maps/`、`data/` 和 `_headers`。仅检查打包可运行 `npx wrangler deploy --dry-run`。
-- 在 **Settings → Domains & Routes** 确认[自定义域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)为 `tarkov.wekohyk.com`。通过 HTTPS 打开站点，确认设置页显示“多设备云端同步已启用 · Cloudflare D1”。用两台设备修改、同步同一条测试备忘，再迁入正式数据。
+首版 `migrations/0001_init.sql` 建立四张个人数据表。Worker 首次使用数据库时也会幂等建表，保留已有记录。要跟踪迁移版本或应用后续[数据库迁移](https://developers.cloudflare.com/d1/reference/migrations/)，先用目标库的环境变量构建，核对账号和库名，再显式指定生成配置。D1 迁移命令不会自动跟随部署重定向。
+
+```sh
+npx wrangler d1 migrations apply DB --remote --config .wrangler/deploy/wrangler.json
+```
+
+在 **Settings → Domains & Routes** 确认站点地址或配置[自定义域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。在未登录的浏览器通过 HTTPS 打开站点，应先看到令牌输入页。登录后确认设置页显示“已登录 · 令牌保护已启用”和“Cloudflare D1 云端同步”，再用两台设备同步一条测试备忘。
 
 ### 3. 迁移已有数据
 
@@ -214,14 +211,19 @@ npx wrangler secret put TOOLBOX_TOKEN
 
 ### 4. 本地调试
 
-完成 `DB` 绑定后，在根目录运行下列命令。本地开发使用独立的模拟数据库，不会写入线上 D1。
+仅在本地调试时无需线上 ID。复制根目录的 `wrangler.jsonc` 为 Git 已忽略的 `wrangler.local.jsonc`，在副本的 `"assets"` 字段前添加以下绑定。
 
-```sh
-npx wrangler d1 migrations apply DB --local
-npx wrangler dev --local
+```jsonc
+"d1_databases": [{ "binding": "DB", "database_name": "tarkov-tools-local" }],
 ```
 
-如果还没有线上数据库，可在根目录复制 `wrangler.jsonc` 为 `wrangler.local.jsonc`，仅在副本中将现有的 `d1_databases` 替换为 `"d1_databases": [{ "binding": "DB", "database_name": "tarkov-tools-local" }],`。给上面两条本地命令都追加 `--config wrangler.local.jsonc`。此副本已被 Git 忽略，仅用于本地模拟，无需填写线上 ID。
+在仓库根目录构建并使用独立的本地模拟库。以下命令不会写入线上 D1。
+
+```sh
+D1_DATABASE_ID='' node ./web/scripts/build-cf.mjs
+npx wrangler d1 migrations apply DB --local --config wrangler.local.jsonc
+npx wrangler dev --local --config wrangler.local.jsonc
+```
 
 打开 `http://127.0.0.1:8787` 测试完整构建。需要前端热更新时，另开终端在 `web` 运行 `npm run dev:cf`，使用 Vite 输出的地址。Vite 本地提供地图和 JSON，保留浏览器 Host 将 `/api` 代理到 `127.0.0.1:8787`。可在根目录未入库的 `.dev.vars` 设置仅供本地使用的 `TOOLBOX_TOKEN`。
 

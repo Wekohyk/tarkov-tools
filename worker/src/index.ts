@@ -26,7 +26,7 @@ async function api(request: Request, url: URL, env: Env) {
   if (!db)
     throw new HTTPError(
       503,
-      '未绑定 Cloudflare D1 数据库（DB），请先创建 D1 并在 wrangler.jsonc 中配置 d1_databases',
+      '未绑定 Cloudflare D1 数据库（DB），请设置构建变量 D1_DATABASE_ID 后重新构建并部署',
     )
 
   if (login) {
