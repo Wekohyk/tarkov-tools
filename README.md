@@ -144,3 +144,16 @@ go build -trimpath -ldflags="-s -w" -o tarkov-toolbox ./cmd/tarkov-toolbox
 本项目是独立的非官方资料手册，只使用内置资料、公开数据和用户手动录入的内容，与游戏没有交互。资料可能过时，工具的使用仍应遵守游戏官方的现行规则。项目不代表官方认可，也不作风险保证。
 
 部分二维地图来自 [The Hideout](https://github.com/the-hideout/tarkov-dev-svg-maps)，23 张独立参考图来自 [RE3MR](https://reemr.se/)，这些地图适用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。[实验室中文等距图](https://escapefromtarkov.fandom.com/zh/wiki/File:The_Lab_Map_Chinese.png)的单图授权未明确，分发前请核实。303 条地标坐标来自 [tarkov.dev 的 maps.json](https://github.com/the-hideout/tarkov-dev/blob/c8d6b092b3d5ce984eada66be4f48d8e52358668/src/data/maps.json)（MIT）。地图、配方和软件依赖的来源及许可详见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## Cloudflare Workers 纯静态部署
+
+在仓库根目录运行 `make build-static`，或进入 `web` 后运行 `npm ci && npm run build:static`。开发时在 `web` 运行 `npm run dev:static`。两者都无需 Go。原有 `make build` 和 `npm run build` 仍用于 Go 单体版。
+
+在 Workers Builds 中将项目根目录设为仓库根目录，使用 Node.js 24。
+
+- Build command 为 `npm ci --prefix web && npm run build:static --prefix web`
+- Assets directory 为 `./web/dist`，由根目录的 `wrangler.jsonc` 指定
+- Deploy command 为 `npx wrangler deploy`
+- `wrangler.jsonc` 中的 `name` 必须与 Dashboard 中创建的 Worker 名称一致，默认是 `tarkov-toolbox`。部署后在 Worker 的自定义域名中绑定 `tarkov.wekohyk.com`。
+
+静态版由浏览器直接读取 tarkov.dev 和 Fandom，网络或跨域限制可能导致部分资料不可用。个人数据只保存在当前浏览器和域名的 localStorage 中，公开资料与攻略使用 IndexedDB 缓存。切换域名、设备或与 Go 版互迁时，请先在设置中导出 JSON 备份，再到目标环境导入。导入会覆盖目标进度。

@@ -68,6 +68,7 @@ function loaded(event: Event) {
       >
         <span v-if="!ready" role="status">正在加载配图…</span>
         <img
+          referrerpolicy="no-referrer"
           class="block"
           :class="
             zoom

@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import { Database, Download, HardDrive, LockKeyhole, LogOut, ShieldCheck, Upload, Wifi } from '@lucide/vue'
 import noticeURL from '../../THIRD_PARTY_NOTICES.md?url'
-import { request } from './api'
+import { isStatic, request } from './api'
 import { useSession } from './session'
 import { modes } from './types'
 import CacheControl from './ui/CacheControl.vue'
@@ -89,13 +89,17 @@ function restore(event: Event) {
         <Wifi :size="19" class="text-amber" />
         访问与连接
       </h2>
-      <DetailSection title="服务地址">
+      <DetailSection v-if="isStatic" title="本地存储模式（纯静态版）">
+        <p class="panel-text">个人数据保存在当前浏览器的 localStorage 中，行情与攻略也缓存在浏览器本地。</p>
+        <p class="panel-text">清除网站数据前请导出 JSON 备份。换设备、浏览器或域名后，导入备份即可迁移。</p>
+      </DetailSection>
+      <DetailSection v-else title="服务地址">
         <div class="grid gap-6px text-[#dce4df] text-13px [overflow-wrap:anywhere]">
           <code v-for="url in config.urls" :key="url" class="digits">{{ url }}</code>
         </div>
         <p class="panel-text">同一服务的访客共享个人数据。仅在可信局域网使用，普通 HTTP 连接不会加密传输。</p>
       </DetailSection>
-      <DetailSection title="访问令牌">
+      <DetailSection v-if="!isStatic" title="访问令牌">
         <div class="between flex-wrap">
           <span class="caption">
             <LockKeyhole :size="15" />

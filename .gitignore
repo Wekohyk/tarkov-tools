@@ -12,3 +12,4 @@ node_modules/
 /internal/app/webdist/*
 !/internal/app/webdist/.gitkeep
 coverage.out
+/web/dist/

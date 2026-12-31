@@ -4,7 +4,7 @@ BINARY := $(BINARY).exe
 endif
 
 .DEFAULT_GOAL := build
-.PHONY: build-web build test dev clean
+.PHONY: build-static build-web build test dev clean
 
 web/node_modules/.toolbox-ready: web/package.json web/package-lock.json
 	cd web && npm ci --no-audit --no-fund
@@ -12,6 +12,9 @@ web/node_modules/.toolbox-ready: web/package.json web/package-lock.json
 
 build-web: web/node_modules/.toolbox-ready
 	cd web && npm run build
+
+build-static: web/node_modules/.toolbox-ready
+	cd web && npm run build:static
 
 build: build-web
 	mkdir -p bin
