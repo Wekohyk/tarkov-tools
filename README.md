@@ -149,11 +149,10 @@ go build -trimpath -ldflags="-s -w" -o tarkov-toolbox ./cmd/tarkov-toolbox
 
 在仓库根目录运行 `make build-static`，或进入 `web` 后运行 `npm ci && npm run build:static`。开发时在 `web` 运行 `npm run dev:static`。两者都无需 Go。原有 `make build` 和 `npm run build` 仍用于 Go 单体版。
 
-在 Workers Builds 中将项目根目录设为仓库根目录，使用 Node.js 24。
+在 Workers Builds 中将项目根目录设为仓库根目录，使用 Node.js 24。Dashboard 中的 Worker 名称须与 `wrangler.jsonc` 中的 `name` 一致，均为 `tarkov-tools`。
 
-- Build command 为 `npm ci --prefix web && npm run build:static --prefix web`
-- Assets directory 为 `./web/dist`，由根目录的 `wrangler.jsonc` 指定
-- Deploy command 为 `npx wrangler deploy`
-- `wrangler.jsonc` 中的 `name` 必须与 Dashboard 中创建的 Worker 名称一致，默认是 `tarkov-toolbox`。部署后在 Worker 的自定义域名中绑定 `tarkov.wekohyk.com`。
+- Build command 可留空，避免重复构建。根目录的 `wrangler.jsonc` 已内置自动构建命令 `node ./web/scripts/build-cf.mjs`。
+- Deploy command 使用 `npx wrangler deploy`。部署前，脚本会在缺少 `web/node_modules/.package-lock.json` 时运行 `npm ci --no-audit --no-fund`，然后在 `web` 下运行 `npm run build:static`。
+- Assets directory 由 `wrangler.jsonc` 指定为 `./web/dist`。部署后在 Worker 的自定义域名中绑定 `tarkov.wekohyk.com`。
 
 静态版由浏览器直接读取 tarkov.dev 和 Fandom，网络或跨域限制可能导致部分资料不可用。个人数据只保存在当前浏览器和域名的 localStorage 中，公开资料与攻略使用 IndexedDB 缓存。切换域名、设备或与 Go 版互迁时，请先在设置中导出 JSON 备份，再到目标环境导入。导入会覆盖目标进度。
