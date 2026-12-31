@@ -4,10 +4,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
-export async function testVite(t, configFile, plugins = []) {
+export async function testVite(t, configFile, plugins = [], mode) {
   const cacheDir = await mkdtemp(join(tmpdir(), 'toolbox-vite-'))
   const vite = await createServer({
     configFile,
+    mode,
     plugins,
     root: fileURLToPath(new URL('../', import.meta.url)),
     cacheDir,

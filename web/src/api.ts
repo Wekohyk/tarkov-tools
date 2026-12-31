@@ -1,24 +1,31 @@
-export const isStatic = import.meta.env?.VITE_STATIC === '1'
+const storage = import.meta.env?.VITE_STORAGE
+export const storageMode: 'go' | 'local' | 'd1' =
+  storage === 'd1' ? 'd1' : storage === 'local' || import.meta.env?.VITE_STATIC === '1' ? 'local' : 'go'
+export const isStatic = storageMode === 'local'
+export const isCloudD1 = storageMode === 'd1'
+
+export type RequestOptions = {
+  method?: string
+  body?: unknown
+  signal?: AbortSignal
+  keepalive?: boolean
+  headers?: Record<string, string>
+}
 
 export async function checkDevServer(signal: AbortSignal) {
   const status = await request<{ ready: boolean; error?: string }>('dev-status', { signal })
   if (!status.ready) throw new Error(status.error || '无法连接 Go 服务，请启动后重试')
 }
 
-export async function request<T = void>(
-  path: string,
-  options: {
-    method?: string
-    body?: unknown
-    signal?: AbortSignal
-    keepalive?: boolean
-    headers?: Record<string, string>
-  } = {},
-): Promise<T> {
-  if (isStatic) {
+export async function request<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (isStatic || isCloudD1) {
     const { staticRequest } = await import('./static/index.ts')
-    return staticRequest(path, options) as Promise<T>
+    return staticRequest(path, options, isCloudD1 ? httpRequest : undefined) as Promise<T>
   }
+  return httpRequest<T>(path, options)
+}
+
+async function httpRequest<T>(path: string, options: RequestOptions): Promise<T> {
   const { method = 'GET', body, signal, keepalive } = options
   const url = '/api/' + path
   const endpoint = method + ' ' + url.split('?')[0]

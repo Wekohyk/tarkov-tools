@@ -1,8 +1,19 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import { Database, Download, HardDrive, LockKeyhole, LogOut, ShieldCheck, Upload, Wifi } from '@lucide/vue'
+import {
+  CloudSync,
+  Database,
+  Download,
+  HardDrive,
+  LockKeyhole,
+  LogOut,
+  ShieldCheck,
+  Upload,
+  Wifi,
+} from '@lucide/vue'
 import noticeURL from '../../THIRD_PARTY_NOTICES.md?url'
-import { isStatic, request } from './api'
+import { isCloudD1, isStatic, request } from './api'
+import { localBackupKey } from './personal'
 import { useSession } from './session'
 import { modes } from './types'
 import CacheControl from './ui/CacheControl.vue'
@@ -13,6 +24,21 @@ import Segments from './ui/Segments.vue'
 const { config, mode, changeMode, catalog, saveChanges, logout, reload, busy, exclusive } = useSession()
 const input = useTemplateRef<HTMLInputElement>('input')
 const resources = computed(() => (catalog.value ? [...catalog.value.missing, ...catalog.value.stale] : []))
+
+function hasLegacyBackup() {
+  try {
+    return localStorage.getItem(localBackupKey) !== null
+  } catch {
+    return false
+  }
+}
+const showMigration = isCloudD1 && hasLegacyBackup()
+
+function syncCloud() {
+  return exclusive(async () => {
+    if (await saveChanges()) reload()
+  })
+}
 
 function backup() {
   return exclusive(async () => {
@@ -26,6 +52,30 @@ function backup() {
     window.setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   })
 }
+async function importBackup(content: string, prompt: string) {
+  let data
+  try {
+    data = JSON.parse(content)
+  } catch {
+    throw new Error('JSON 文件格式不正确')
+  }
+  if (data?.version !== 1 || !data?.modes) throw new Error('请选择本工具导出的 JSON 备份')
+  if (!window.confirm(prompt) || !(await saveChanges())) return
+  await request('backup/import', { method: 'POST', body: data })
+  window.alert('已导入个人资料')
+  reload()
+}
+function migrate() {
+  return exclusive(async () => {
+    const content = localStorage.getItem(localBackupKey)
+    if (content === null) throw new Error('未找到本机旧数据')
+    if (new Blob([content]).size > 16 * 1024 * 1024) throw new Error('备份不能超过 16 MB')
+    await importBackup(
+      content,
+      '将用本机旧数据替换云端 D1 中所有模式的个人记录、备忘、标记和备份中的地图设置。其他设备也会受到影响，本机原数据会保留。建议先导出云端备份。确定继续？',
+    )
+  })
+}
 function restore(event: Event) {
   const field = event.target as HTMLInputElement
   const file = field.files?.[0]
@@ -33,24 +83,10 @@ function restore(event: Event) {
   if (!file) return
   return exclusive(async () => {
     if (file.size > 16 * 1024 * 1024) throw new Error('备份不能超过 16 MB')
-    const content = await file.text()
-    let data
-    try {
-      data = JSON.parse(content)
-    } catch {
-      throw new Error('JSON 文件格式不正确')
-    }
-    if (data?.version !== 1 || !data?.modes) throw new Error('请选择本工具导出的 JSON 备份')
-    if (
-      !window.confirm(
-        '导入将替换全部模式的进度、库存、清单、备忘、地图标记及备份中的地图设置。建议先导出当前数据。确定继续？',
-      )
+    await importBackup(
+      await file.text(),
+      '导入将替换全部模式的进度、库存、清单、备忘、地图标记及备份中的地图设置。建议先导出当前数据。确定继续？',
     )
-      return
-    if (!(await saveChanges())) return
-    await request('backup/import', { method: 'POST', body: data })
-    window.alert('已导入个人资料')
-    reload()
   })
 }
 </script>
@@ -93,6 +129,16 @@ function restore(event: Event) {
         <p class="panel-text">个人数据保存在当前浏览器的 localStorage 中，行情与攻略也缓存在浏览器本地。</p>
         <p class="panel-text">清除网站数据前请导出 JSON 备份。换设备、浏览器或域名后，导入备份即可迁移。</p>
       </DetailSection>
+      <DetailSection v-else-if="isCloudD1" title="Cloudflare D1 云端同步">
+        <div class="between flex-wrap">
+          <span class="caption">多设备云端同步已启用 · Cloudflare D1</span>
+          <button class="btn" :disabled="busy" @click="syncCloud">
+            <CloudSync :size="15" />
+            立即同步云端
+          </button>
+        </div>
+        <p class="panel-text">修改会自动保存到云端。其他设备有更新时，点击同步即可读取最新进度。</p>
+      </DetailSection>
       <DetailSection v-else title="服务地址">
         <div class="grid gap-6px text-[#dce4df] text-13px [overflow-wrap:anywhere]">
           <code v-for="url in config.urls" :key="url" class="digits">{{ url }}</code>
@@ -110,7 +156,11 @@ function restore(event: Event) {
             退出登录
           </button>
         </div>
-        <p v-if="!config.protected" class="panel-text">
+        <p v-if="isCloudD1 && !config.protected" class="panel-text">
+          任何能访问此站点的人都能读写个人数据。建议在 Cloudflare Worker 中添加
+          <code class="digits">TOOLBOX_TOKEN</code> Secret，开启登录保护。
+        </p>
+        <p v-else-if="!config.protected" class="panel-text">
           启动时添加
           <code class="digits">--token</code>
           参数可要求访客登录。
@@ -133,6 +183,10 @@ function restore(event: Event) {
         <button class="btn" :disabled="busy" @click="input?.click()">
           <Upload :size="15" />
           导入备份
+        </button>
+        <button v-if="showMigration" class="btn" :disabled="busy" @click="migrate">
+          <CloudSync :size="15" />
+          将本机旧数据导入云端 D1
         </button>
       </div>
       <input

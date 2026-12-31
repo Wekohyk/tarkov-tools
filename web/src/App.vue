@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
-import { isStatic, checkDevServer, message, request } from './api'
+import { storageMode, checkDevServer, message, request } from './api'
 import { loadState } from './loadState'
 import type { Config, Progress } from './types'
 import LoginGate from './LoginGate.vue'
@@ -22,7 +22,7 @@ async function start() {
   login.value = false
   initial.value = undefined
   try {
-    if (import.meta.env.DEV && !isStatic) await checkDevServer(signal)
+    if (import.meta.env.DEV && storageMode === 'go') await checkDevServer(signal)
     const settings = config.value ?? (await request<Config>('config', { signal }))
     if (signal.aborted) return
     config.value = settings

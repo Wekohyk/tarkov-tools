@@ -1,5 +1,4 @@
 import {
-  modes,
   playerProfile,
   type Mode,
   type Settings,
@@ -9,109 +8,23 @@ import {
   type Task,
 } from '../types.ts'
 import type { Atlas } from './atlas.ts'
+import type { RequestOptions } from '../api.ts'
+import {
+  boolean,
+  check,
+  integer,
+  limits,
+  localBackupKey as key,
+  object,
+  parseRevision,
+  validateBackup as validate,
+  validateSettings,
+  validId,
+  withDefaults as defaults,
+  type Backup,
+} from '../personal.ts'
 
-const key = 'tarkov-toolbox:v1'
-const limits = { tasks: 3, levels: 100, inventory: 2147483647, done: 1, memoItems: 9999 }
-type Personal = Omit<Progress, 'memo' | 'settings' | 'pins'>
-type Backup = { version: 1; modes: Record<Mode, Personal>; memo: string; pins: Pin[]; settings: Settings }
-export type Options = {
-  method?: string
-  body?: unknown
-  headers?: Record<string, string>
-  signal?: AbortSignal
-}
 const revisions = new Map<string, bigint>()
-function check(ok: unknown, message = '数据不符合要求'): asserts ok {
-  if (!ok) throw new Error(message)
-}
-function object(value: unknown, fields?: string[]) {
-  check(value && typeof value === 'object' && !Array.isArray(value))
-  if (fields) check(Object.keys(value).every((k) => fields.includes(k)))
-}
-const range = (n: number, min: number, max: number) => Number.isFinite(n) && n >= min && n <= max
-const integer = (n: number, min: number, max: number) => Number.isInteger(n) && range(n, min, max)
-const validId = (s: string) => typeof s === 'string' && /^[a-zA-Z0-9_:.|/-]{1,300}$/.test(s)
-const text = (s: string, n: number) => typeof s === 'string' && !/[\0\p{Cs}]/u.test(s) && [...s].length <= n
-const boolean = (b: unknown) => b === undefined || typeof b === 'boolean'
-function settings(s: Settings, a: Atlas) {
-  object(s, ['mode', 'mapId', 'panelHidden', 'maps'])
-  check(s.mode === undefined || (typeof s.mode === 'string' && Object.hasOwn(modes, s.mode)))
-  check((s.mapId === undefined || a.byId.has(s.mapId)) && boolean(s.panelHidden))
-  if (s.maps === undefined) return
-  object(s.maps)
-  for (const [id, v] of Object.entries(s.maps)) {
-    object(v, ['style', 'layerId', 'visible', 'viewport', 'taskId', 'showLandmarks', 'enhanceMap'])
-    check(a.byId.has(id) && boolean(v.showLandmarks) && boolean(v.enhanceMap))
-    if (v.style !== undefined || v.layerId !== undefined)
-      check(v.style && v.layerId && a.hasLayer(id, v.style, v.layerId))
-    if (v.taskId !== undefined) check(v.taskId === '' || validId(v.taskId))
-    if (v.viewport !== undefined) {
-      object(v.viewport, ['scale', 'offsetX', 'offsetY'])
-      const { scale, offsetX, offsetY } = v.viewport
-      check(range(scale, 0.65, 12) && range(offsetX, -0.5, 0.5) && range(offsetY, -0.5, 0.5))
-    }
-    if (v.visible !== undefined) {
-      object(v.visible, ['extract', 'transit', 'lock', 'switch', 'task', 'pin'])
-      check(Object.values(v.visible).every((x) => typeof x === 'boolean'))
-      if (!Object.keys(v.visible).length) delete v.visible
-    }
-    check(Object.keys(v).length)
-  }
-  if (!Object.keys(s.maps).length) delete s.maps
-}
-function validate(b: Backup, a: Atlas) {
-  object(b, ['version', 'modes', 'settings', 'pins', 'memo'])
-  check(b.version === 1 && Array.isArray(b.pins) && text(b.memo, 4000))
-  object(b.modes, Object.keys(modes))
-  for (const mode of Object.keys(modes) as Mode[]) {
-    const p = b.modes[mode]
-    object(p, ['profile', ...Object.keys(limits)])
-    for (const f of Object.keys(limits) as (keyof typeof limits)[]) {
-      object(p[f])
-      for (const [id, n] of Object.entries(p[f]))
-        check(validId(id) && integer(n, f === 'memoItems' ? 1 : 0, limits[f]))
-    }
-    check(Object.keys(p.memoItems).length <= 100, '备忘物品最多 100 种')
-    if (p.profile === undefined) p.profile = playerProfile({})
-    const r = p.profile
-    object(r, ['level', 'faction', 'edition', 'prestige', 'repOverrides'])
-    if (r.prestige === undefined) r.prestige = 0
-    r.repOverrides ??= {}
-    object(r.repOverrides)
-    check(
-      integer(r.level, 1, 79) &&
-        ['USEC', 'BEAR'].includes(r.faction) &&
-        integer(r.prestige, 0, 10) &&
-        ['standard', 'left-behind', 'prepare-for-escape', 'eod', 'unheard'].includes(r.edition),
-    )
-    check(Object.keys(r.repOverrides).length <= 32)
-    for (const [id, n] of Object.entries(r.repOverrides)) check(validId(id) && range(n, -50, 50))
-  }
-  const ids = new Set<string>()
-  for (const p of b.pins) {
-    object(p, ['id', 'mapId', 'mapStyle', 'layerId', 'u', 'v', 'label', 'note', 'color', 'createdAt'])
-    if (p.note === undefined) p.note = ''
-    check(
-      validId(p.id) &&
-        !ids.has(p.id) &&
-        a.hasLayer(p.mapId, p.mapStyle, p.layerId) &&
-        range(p.u, 0, 1) &&
-        range(p.v, 0, 1) &&
-        text(p.label, 80) &&
-        p.label.trim() &&
-        text(p.note, 1000) &&
-        typeof p.color === 'string' &&
-        /^#[a-fA-F0-9]{6}$/.test(p.color) &&
-        Number.isSafeInteger(p.createdAt) &&
-        p.createdAt > 0,
-      '地图标记无效',
-    )
-    ids.add(p.id)
-  }
-  b.pins.sort((x, y) => x.createdAt - y.createdAt || (x.id < y.id ? -1 : 1))
-  settings(b.settings, a)
-  return b
-}
 function read(a: Atlas): Backup {
   let raw
   try {
@@ -153,13 +66,6 @@ function save(b: Backup, a: Atlas) {
         : '无法写入本地存储，请允许此网站使用 localStorage',
     )
   }
-}
-function defaults(b: Backup) {
-  for (const v of Object.values(b.settings.maps ?? {})) {
-    v.showLandmarks ??= true
-    v.enhanceMap ??= false
-  }
-  return b
 }
 export function state(a: Atlas, mode?: Mode): Progress {
   const { modes, settings, pins, memo } = defaults(read(a))
@@ -205,7 +111,7 @@ export function statusChanges(
   return changes
 }
 function update(b: Backup, a: Atlas, s: Settings, initial: boolean, header?: string) {
-  settings(s, a)
+  validateSettings(s, a)
   if (initial) {
     check((s.mode || s.mapId) && s.panelHidden === undefined && !s.maps)
     if (Object.keys(b.settings).length) return
@@ -213,10 +119,9 @@ function update(b: Backup, a: Atlas, s: Settings, initial: boolean, header?: str
   let page = '',
     revision = 0n
   if (!initial && header) {
-    check(/^[a-f0-9]{24}:\d+$/.test(header))
-    page = header.slice(0, 24)
-    revision = BigInt(header.slice(25))
-    check(revision > 0n && revision < 2n ** 64n)
+    const parsed = parseRevision(header)
+    page = parsed.page
+    revision = parsed.revision
     if (revision <= (revisions.get(page) ?? 0n)) return
   }
   check(initial || Object.keys(s).length)
@@ -241,7 +146,7 @@ export function store(
   path: string,
   q: URLSearchParams,
   mode: Mode,
-  options: Options,
+  options: RequestOptions,
   tasks?: Record<string, Task>,
 ) {
   const { method = 'GET', headers } = options

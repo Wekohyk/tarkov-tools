@@ -59,6 +59,7 @@ export type Landmark = {
   v: number
 }
 export type Config = {
+  storage?: 'd1'
   maps: MapSpec[]
   protected: boolean
   urls: string[]

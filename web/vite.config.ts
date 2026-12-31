@@ -90,13 +90,20 @@ const offline: Plugin = {
   },
 }
 
-export default defineConfig(({ mode }) =>
-  mode === 'static' || process.env.VITE_STATIC === '1'
-    ? {
-        plugins: [offline, UnoCSS(), vue()],
-        define: { 'import.meta.env.VITE_STATIC': JSON.stringify('1') },
-        build: { outDir: 'dist', emptyOutDir: true },
-        server: { host: '127.0.0.1' },
-      }
-    : goConfig(),
-)
+export default defineConfig(({ mode }) => {
+  const cloud = mode === 'cf' || (mode !== 'static' && process.env.VITE_STORAGE === 'd1')
+  if (!cloud && mode !== 'static' && process.env.VITE_STATIC !== '1' && process.env.VITE_STORAGE !== 'local')
+    return goConfig()
+  return {
+    plugins: [offline, UnoCSS(), vue()],
+    define: {
+      'import.meta.env.VITE_STORAGE': JSON.stringify(cloud ? 'd1' : 'local'),
+      'import.meta.env.VITE_STATIC': JSON.stringify(cloud ? '0' : '1'),
+    },
+    build: { outDir: 'dist', emptyOutDir: true },
+    server: {
+      host: '127.0.0.1',
+      proxy: cloud ? { '/api': { target: 'http://127.0.0.1:8787', changeOrigin: false } } : undefined,
+    },
+  }
+})

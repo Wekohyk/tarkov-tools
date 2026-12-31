@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ChevronRight, KeyRound } from '@lucide/vue'
-import { message, request } from './api'
+import { isCloudD1, message, request } from './api'
 import Brand from './ui/Brand.vue'
 
 const emit = defineEmits<{ success: [] }>()
@@ -33,7 +33,11 @@ async function login() {
     >
       <Brand class="mb-26px" />
       <h1 class="text-21px">访问个人资料</h1>
-      <p class="text-13px text-muted">输入启动服务时设置的访问令牌。</p>
+      <p class="text-13px text-muted">
+        {{
+          isCloudD1 ? '输入此工具箱在 Cloudflare Worker 中设置的访问令牌。' : '输入启动服务时设置的访问令牌。'
+        }}
+      </p>
       <label class="input-frame">
         <KeyRound :size="17" />
         <input

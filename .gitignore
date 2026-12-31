@@ -13,3 +13,7 @@ node_modules/
 !/internal/app/webdist/.gitkeep
 coverage.out
 /web/dist/
+/.wrangler/
+/wrangler.local.jsonc
+/.dev.vars*
+/.env*
