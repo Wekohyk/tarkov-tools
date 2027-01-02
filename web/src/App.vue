@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ConfirmDialog from './ui/ConfirmDialog.vue'
+import UiButton from './ui/UiButton.vue'
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { storageMode, checkDevServer, message, request } from './api'
 import { loadState } from './loadState'
@@ -14,7 +16,9 @@ const login = ref(false)
 const error = ref('')
 let active: AbortController | undefined
 
-async function start() {
+const notice = ref('')
+async function start(text = '') {
+  notice.value = text
   active?.abort()
   active = new AbortController()
   const { signal } = active
@@ -23,7 +27,7 @@ async function start() {
   initial.value = undefined
   try {
     if (import.meta.env.DEV && storageMode === 'go') await checkDevServer(signal)
-    const settings = config.value ?? (await request<Config>('config', { signal }))
+    const settings = await request<Config>('config', { signal })
     if (signal.aborted) return
     config.value = settings
     const state = await loadState(settings.maps, signal)
@@ -55,12 +59,14 @@ void start()
     :mode="mode"
     :config="config"
     :initial="initial"
+    :notice="notice"
     @lock="lock"
     @reload="start"
   />
   <main v-else class="gate">
     <EmptyState :loading="!error" :text="error || (config ? '正在读取个人资料…' : '正在打开工具箱…')">
-      <button v-if="error" class="btn" @click="start">重试</button>
+      <UiButton v-if="error" @click="start()">重试</UiButton>
     </EmptyState>
   </main>
+  <ConfirmDialog />
 </template>

@@ -137,3 +137,26 @@ export async function backup(request: Request) {
   validateBackup(data, atlas)
   return { data, keepSettings }
 }
+
+export async function credentials(request: Request, register: boolean) {
+  const p = await json<{
+    username: string
+    password: string
+    deviceName?: string
+    displayName?: string
+    claimLocalData?: boolean
+  }>(request, 8192, [
+    'username',
+    'password',
+    'deviceName',
+    ...(register ? ['displayName', 'claimLocalData'] : []),
+  ])
+  check(typeof p.username === 'string' && typeof p.password === 'string')
+  check(p.deviceName === undefined || (typeof p.deviceName === 'string' && text(p.deviceName.trim(), 80)))
+  check(
+    p.displayName === undefined ||
+      (typeof p.displayName === 'string' && p.displayName.trim() && text(p.displayName.trim(), 32)),
+  )
+  check(boolean(p.claimLocalData))
+  return p
+}

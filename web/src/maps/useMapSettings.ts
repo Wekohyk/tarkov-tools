@@ -17,6 +17,7 @@ const defaults: Visibility = {
 // Changes are sparse, including individual visibility switches. Retain edits to
 // other maps when switching before the debounce expires or retrying a failed PUT.
 function merge(previous: Settings | undefined, update: Settings): Settings {
+  // Activity and recent records are whole snapshots. Only map views use sparse patches.
   const result = { ...previous, ...update }
   if (update.maps) {
     result.maps = { ...previous?.maps }
@@ -187,7 +188,15 @@ export function useMapSettings(maps: MapSpec[], initial: Settings) {
     document.removeEventListener('visibilitychange', visibilityChanged)
     window.clearTimeout(timer)
   })
+  const hasPending = () => Boolean(pending || sending)
+  function applyRemoteSettings(next: Settings) {
+    if (!hasPending()) settings.value = next
+  }
   return {
+    settings: computed(() => settings.value),
+    updateSettings: change,
+    applyRemoteSettings,
+    hasPending,
     map,
     styleId,
     base,

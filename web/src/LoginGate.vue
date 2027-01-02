@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TextInput from './ui/TextInput.vue'
+import UiButton from './ui/UiButton.vue'
 import { ref } from 'vue'
 import { ChevronRight, KeyRound } from '@lucide/vue'
 import { isCloudD1, message, request } from './api'
@@ -10,7 +12,11 @@ const token = ref('')
 const busy = ref(false)
 
 async function login() {
-  if (busy.value || !token.value) return
+  if (busy.value) return
+  if (!token.value.trim()) {
+    error.value = '请输入访问令牌'
+    return
+  }
   busy.value = true
   error.value = ''
   try {
@@ -28,6 +34,7 @@ async function login() {
 <template>
   <main class="gate h-dvh overflow-auto bg-[radial-gradient(ellipse_at_50%_0,#293132,transparent_65%)]">
     <form
+      novalidate
       class="surface grid gap-14px p-24px md:p-32px w-full max-w-396px [overflow-wrap:anywhere]"
       @submit.prevent="login"
     >
@@ -38,23 +45,19 @@ async function login() {
           isCloudD1 ? '输入此工具箱在 Cloudflare Worker 中设置的访问令牌。' : '输入启动服务时设置的访问令牌。'
         }}
       </p>
-      <label class="input-frame">
-        <KeyRound :size="17" />
-        <input
-          v-model="token"
-          class="plain-input"
-          type="password"
-          aria-label="访问令牌"
-          placeholder="访问令牌"
-          autocomplete="current-password"
-          required
-        />
-      </label>
+      <TextInput
+        v-model="token"
+        type="password"
+        aria-label="访问令牌"
+        placeholder="访问令牌"
+        autocomplete="current-password"
+        ><template #prefix><KeyRound :size="17" /></template
+      ></TextInput>
       <p v-if="error" role="alert" class="text-13px text-negative">{{ error }}</p>
-      <button class="btn-primary" :disabled="busy || !token">
+      <UiButton variant="primary" type="submit" :disabled="busy">
         {{ busy ? '登录中…' : '进入工具箱' }}
         <ChevronRight :size="17" />
-      </button>
+      </UiButton>
     </form>
   </main>
 </template>

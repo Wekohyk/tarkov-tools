@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { Layers, MapPinPlus, Mouse, PanelLeftClose, PanelLeftOpen, Route, X } from '@lucide/vue'
 import { useSession } from '../session'
@@ -16,13 +17,24 @@ import { mapMarkers, searchMap, type MapResult } from './search'
 import MarkerDetails from './MarkerDetails.vue'
 import PinEditor, { type PinDraft } from './PinEditor.vue'
 
-const { config, catalog, progress, pending, mapSettings } = useSession()
+const { config, catalog, progress, pending, recordActivity, mapSettings } = useSession()
 const { map, styleId, base, floor, viewport, hidden, visible, taskId, showLandmarks, enhanceMap } =
   mapSettings
 const canvas = useTemplateRef<InstanceType<typeof MapCanvas>>('canvas')
 const params = new URLSearchParams(location.hash.split('?')[1])
 let linkedTask = mapSettings.openLink(params)
 if (params.has('map')) history.replaceState(null, '', '#maps')
+function recordMap() {
+  recordActivity({
+    kind: 'map',
+    id: map.value.id,
+    label: map.value.name,
+    sublabel: base.value.styleName || styleNames[styleId.value],
+    hash: '#maps?map=' + encodeURIComponent(map.value.id),
+    page: 'maps',
+    mapId: map.value.id,
+  })
+}
 const mobilePanel = ref(false)
 const adding = ref(false)
 const draft = shallowRef<PinDraft>()
@@ -71,6 +83,7 @@ function reset() {
 function locate(result: MapResult) {
   reset()
   mapSettings.openResult(result)
+  recordMap()
   if (result.kind === 'marker') details.value = [result.point]
   focus.value = { point: result.point }
 }
@@ -89,18 +102,22 @@ function selectMarkers(markers: Marker[]) {
 function moveView(view: Viewport) {
   linkedTask = undefined
   mapSettings.setViewport(view)
+  recordMap()
 }
 function chooseMap(id: string) {
   reset()
   mapSettings.chooseMap(id)
+  recordMap()
 }
 function chooseStyle(next: Style) {
   reset()
   mapSettings.chooseBase(next)
+  recordMap()
 }
 function chooseFloor(id: string) {
   reset()
   mapSettings.chooseBase(styleId.value, id)
+  recordMap()
 }
 function toggleAdd() {
   const next = !adding.value
@@ -123,7 +140,7 @@ function saved() {
     <h1 class="sr-only">{{ map.name }}地图</h1>
     <component
       :is="mobilePanel ? Drawer : 'aside'"
-      title="地图设置"
+      v-bind="mobilePanel ? { title: '地图设置' } : {}"
       @close="mobilePanel = false"
       :class="
         mobilePanel
@@ -151,19 +168,23 @@ function saved() {
         @focus-floor="focusFloor"
         @add="toggleAdd"
       />
-      <button v-if="mobilePanel" class="btn w-full" @click="mobilePanel = false">返回地图</button>
+      <UiButton v-if="mobilePanel" class="w-full" @click="mobilePanel = false">返回地图</UiButton>
     </component>
     <div
       class="flex flex-wrap md:hidden gap-5px xs:gap-8px px-9px xs:px-13px py-10px text-13px bg-[#171d1f] border-b border-line"
     >
-      <SelectBox class="flex-1" label="选择地图" :model-value="map.id" @update:model-value="chooseMap">
-        <option v-for="m in config.maps" :key="m.id" :value="m.id">{{ m.name }}</option>
-      </SelectBox>
+      <SelectBox
+        class="flex-1"
+        label="选择地图"
+        :model-value="map.id"
+        @update:model-value="chooseMap"
+        :options="config.maps.map(({ id: value, name: label }) => ({ value, label }))"
+      />
       <MapStyleButtons compact :map="map" :style-id="styleId" @choose="chooseStyle" />
-      <button class="btn px-8px xs:px-11px" @click="mobilePanel = true">
+      <UiButton class="px-8px xs:px-11px" @click="mobilePanel = true">
         <Layers :size="15" />
         图层
-      </button>
+      </UiButton>
       <FloorButtons
         toolbar
         class="basis-full landscape:order-2 landscape:flex-1"
@@ -196,30 +217,31 @@ function saved() {
         @select="selectMarkers"
       />
       <div class="align-row absolute top-13px left-13px md:top-20px md:left-20px gap-10px z-5">
-        <button
-          class="icon-btn map-float size-39px lt-md:hidden"
+        <UiButton
+          variant="icon"
+          class="map-float size-39px lt-md:hidden"
           :aria-label="hidden ? '展开地图设置' : '收起地图设置'"
           @click="hidden = !hidden"
         >
           <component :is="hidden ? PanelLeftOpen : PanelLeftClose" :size="17" />
-        </button>
+        </UiButton>
         <MapSearch v-model="query" :style-id="styleId" :matches="matches" @locate="locate" />
       </div>
-      <button
+      <UiButton
+        :variant="adding ? 'default' : 'primary'"
         v-if="base.supportsPins !== false"
         class="md:hidden absolute z-5 top-13px right-13px landscape:right-67px px-11px py-9px"
-        :class="adding ? 'btn' : 'btn-primary'"
         :aria-label="adding ? '取消标记' : '添加地图标记'"
         @click="toggleAdd"
       >
         <component :is="adding ? X : MapPinPlus" :size="16" />
-      </button>
+      </UiButton>
       <div v-if="adding" class="map-hint align-row">
         <MapPinPlus :size="16" />
         轻点地图选择标记位置
-        <button class="icon-btn size-28px" aria-label="取消添加标记" @click="toggleAdd">
+        <UiButton variant="icon" class="size-28px" aria-label="取消添加标记" @click="toggleAdd">
           <X :size="16" />
-        </button>
+        </UiButton>
       </div>
       <footer
         class="between absolute inset-x-0 bottom-0 muted bg-[linear-gradient(to_top,#0e1315ed,transparent)] py-12px px-15px md:pt-22px md:pb-14px md:px-22px pointer-events-none"

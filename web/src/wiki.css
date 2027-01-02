@@ -1,4 +1,4 @@
-/* Markup comes from the Go Wiki allowlist, outside the Vue template. */
+/* Both Wiki renderers share this allowlisted markup. */
 .wiki-content {
   line-height: 1.8;
   color: #d8e0dd;
@@ -10,7 +10,7 @@
   margin: 18px 0 6px;
 }
 .wiki-content p,
-.wiki-content details,
+.wiki-content .wiki-collapse,
 .wiki-content figure,
 .wiki-content blockquote,
 .wiki-content ul,
@@ -24,13 +24,13 @@
 .wiki-content ol {
   padding-left: 1.4em;
 }
-.wiki-content summary {
+.wiki-content .wiki-collapse-trigger {
   color: var(--muted);
   font-size: 13px;
   cursor: pointer;
   padding: 5px 0;
 }
-.wiki-content summary:hover {
+.wiki-content .wiki-collapse-trigger:hover {
   color: var(--ink);
 }
 .wiki-table {
@@ -101,4 +101,20 @@
   font-size: 12px;
   line-height: 1.65;
   margin-top: 6px;
+}
+
+.wiki-collapse-trigger::before {
+  content: '›';
+  display: inline-block;
+  margin-right: 7px;
+  color: var(--amber);
+  transition: transform 150ms;
+}
+.wiki-collapse-trigger[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+.wiki-collapse-trigger:focus-visible,
+.wiki-image:focus-visible {
+  background: var(--hover);
+  color: var(--amber);
 }

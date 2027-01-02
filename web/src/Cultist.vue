@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from './ui/UiButton.vue'
 import { computed, ref } from 'vue'
 import { ArrowRight, Clock3, Shuffle } from '@lucide/vue'
 import { request } from './api'
@@ -45,12 +46,17 @@ const results = computed(() =>
   <Heading title="邪教圈" :detail="results ? results.length + ' 条配方' : '读取内置配方'" />
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索投入物或奖励" />
-    <SelectBox v-model="minutes" class="filter-select" label="献祭时长">
-      <option value="">全部时长</option>
-      <option v-for="n in times" :key="n" :value="String(n)">{{ n }} 分钟</option>
-    </SelectBox>
+    <SelectBox
+      v-model="minutes"
+      class="filter-select"
+      label="献祭时长"
+      :options="[
+        { value: '', label: '全部时长' },
+        ...times.map((n) => ({ value: String(n), label: n + ' 分钟' })),
+      ]"
+    />
   </div>
-  <EmptyState v-if="error" :text="error"><button class="btn" @click="reload()">重试</button></EmptyState>
+  <EmptyState v-if="error" :text="error"><UiButton @click="reload()">重试</UiButton></EmptyState>
   <EmptyState v-else-if="!results" loading text="正在打开配方…" />
   <EmptyState v-else-if="!results.length" />
   <div v-else class="grid grid-cols-1 xl:grid-cols-2 gap-16px">

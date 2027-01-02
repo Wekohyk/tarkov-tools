@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Collapse from '../ui/Collapse.vue'
+import Tooltip from '../ui/Tooltip.vue'
+import UiButton from '../ui/UiButton.vue'
 import { computed, useTemplateRef } from 'vue'
 import { BookOpen, ChevronRight, GitFork, KeyRound, MapPin } from '@lucide/vue'
 import { number } from '../format'
@@ -41,10 +44,14 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
       <div class="caption flex-wrap">
         {{ task.trader.name }}
         <span class="badge">{{ task.level > 0 ? '等级 ' + task.level + '+' : '无等级限制' }}</span>
-        <button class="action-link -my-7px ml-auto min-h-36px flex-none" @click="guide?.jump()">
+        <UiButton
+          variant="raw"
+          class="action-link -my-7px ml-auto min-h-36px flex-none"
+          @click="guide?.jump()"
+        >
           <BookOpen :size="15" />
           查看攻略
-        </button>
+        </UiButton>
       </div>
       <h2 class="text-23px mt-14px">{{ task.name }}</h2>
       <p class="text-muted mt-5px text-13px">{{ task.english }}</p>
@@ -52,7 +59,9 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
         <MapPin :size="14" />
         <template v-for="(map, index) in maps" :key="map.id">
           <span v-if="index">/</span>
-          <a v-if="map.href" :href="map.href" :title="'打开' + map.name + '地图'">{{ map.name }}</a>
+          <Tooltip v-if="map.href" :text="'打开' + map.name + '地图'"
+            ><a :href="map.href">{{ map.name }}</a></Tooltip
+          >
           <span v-else>{{ map.name }}</span>
         </template>
       </p>
@@ -88,7 +97,8 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
       v-if="evaluation.mutexTargets.length || evaluation.conflictsWith.length"
       title="互斥与失败关联"
     >
-      <button
+      <UiButton
+        variant="raw"
         v-for="t in evaluation.mutexTargets"
         :key="'to' + t.id"
         class="task-jump"
@@ -96,8 +106,9 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
       >
         <span>完成本任务将使其失败 · {{ t.name }}</span
         ><ChevronRight :size="14" />
-      </button>
-      <button
+      </UiButton>
+      <UiButton
+        variant="raw"
         v-for="t in evaluation.conflictsWith"
         :key="'from' + t.id"
         class="task-jump"
@@ -113,7 +124,7 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
           }}
           时本任务失败</span
         ><ChevronRight :size="14" />
-      </button>
+      </UiButton>
     </DetailSection>
     <DetailSection title="任务目标">
       <div
@@ -131,20 +142,22 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
           <b v-if="o.count > 0" class="text-amber font-mono">× {{ number(o.count) }}</b>
           <span v-if="o.optional" class="badge ml-4px">可选</span>
           <span v-if="o.fir" class="fir ml-4px">FIR</span>
-          <details v-if="o.items.length" class="muted">
-            <summary class="cursor-pointer">
-              {{
-                o.items.length === 1 ? items[o.items[0]]?.name || '所需物品' : o.items.length + ' 种可选物品'
-              }}
-            </summary>
+          <Collapse
+            v-if="o.items.length"
+            class="muted"
+            :title="
+              o.items.length === 1 ? items[o.items[0]]?.name || '所需物品' : o.items.length + ' 种可选物品'
+            "
+          >
             <p class="pt-8px">{{ o.items.map((id) => items[id]?.name || id).join(' / ') }}</p>
-          </details>
+          </Collapse>
         </div>
       </div>
       <p v-if="!task.objectives.length" class="muted">暂无目标资料</p>
     </DetailSection>
     <DetailSection title="前置条件">
-      <button
+      <UiButton
+        variant="raw"
         v-for="(edge, i) in task.prerequisites"
         :key="i"
         class="task-jump"
@@ -156,21 +169,21 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
           {{ labels[progress.tasks[edge.id] || 0] }}
           <ChevronRight :size="14" />
         </small>
-      </button>
+      </UiButton>
       <p v-if="!task.prerequisites.length" class="muted">无前置任务</p>
-      <button class="action-link mt-12px" @click="emit('tree')">
+      <UiButton variant="raw" class="action-link mt-12px" @click="emit('tree')">
         <GitFork :size="15" />
         查看任务树
-      </button>
+      </UiButton>
     </DetailSection>
     <DetailSection title="后续任务">
-      <button v-for="t in next" :key="t.id" class="task-jump" @click="emit('choose', t.id)">
+      <UiButton variant="raw" v-for="t in next" :key="t.id" class="task-jump" @click="emit('choose', t.id)">
         <span>{{ t.name }}</span>
         <small class="whitespace-nowrap">
           {{ labels[progress.tasks[t.id] || 0] }}
           <ChevronRight :size="14" />
         </small>
-      </button>
+      </UiButton>
       <p v-if="!next.length" class="muted">暂无后续任务</p>
     </DetailSection>
     <DetailSection title="所需钥匙">

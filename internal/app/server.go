@@ -74,8 +74,17 @@ func New(store *db.Store, client *td.Client, cfg Config) (http.Handler, error) {
 	api := http.NewServeMux()
 	api.HandleFunc("POST /api/auth/login", s.auth.login)
 	api.HandleFunc("POST /api/auth/logout", s.auth.logout)
+	api.HandleFunc("POST /api/auth/register", s.accountLogin)
+	api.HandleFunc("POST /api/auth/account-login", s.accountLogin)
+	for _, route := range []string{"POST /api/auth/account-logout", "GET /api/auth/me", "PUT /api/auth/password", "DELETE /api/auth/sessions/{id}", "POST /api/auth/claim-legacy"} {
+		api.HandleFunc(route, s.accountAction)
+	}
 	api.HandleFunc("GET /api/config", func(w http.ResponseWriter, r *http.Request) {
-		respondLarge(w, r, map[string]any{"protected": s.auth.enabled, "urls": s.urls, "maps": atlas.Maps, "landmarks": atlas.Landmarks})
+		info, err := s.authInfo(r.Context(), false)
+		if !result(w, err) {
+			return
+		}
+		respondLarge(w, r, map[string]any{"auth": info, "protected": s.auth.enabled, "urls": s.urls, "maps": atlas.Maps, "landmarks": atlas.Landmarks})
 	})
 	api.HandleFunc("GET /api/recipes", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, assets.FS, "data/cultist-circle-recipes.json")
@@ -102,7 +111,7 @@ func New(store *db.Store, client *td.Client, cfg Config) (http.Handler, error) {
 	origins.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		problem(w, http.StatusForbidden, "请求来源与工具箱地址不符，请从服务地址重新打开页面")
 	}))
-	root.Handle("/api/", s.auth.protect(origins.Handler(api)))
+	root.Handle("/api/", s.auth.protect(origins.Handler(s.withAccount(api))))
 	images, err := fs.Sub(assets.FS, "maps")
 	if err != nil {
 		return nil, err
@@ -221,7 +230,11 @@ func result(w http.ResponseWriter, err error) bool {
 	if err == nil {
 		return true
 	}
-	if errors.Is(err, db.ErrInvalid) || errors.Is(err, db.ErrLimit) {
+	if errors.Is(err, db.ErrConflict) {
+		problem(w, 409, err.Error())
+	} else if errors.Is(err, db.ErrUnauthorized) {
+		problem(w, 401, err.Error())
+	} else if errors.Is(err, db.ErrInvalid) || errors.Is(err, db.ErrLimit) {
 		problem(w, 400, err.Error())
 	} else {
 		problem(w, 500, "读写本机数据失败")

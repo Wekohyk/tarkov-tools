@@ -11,6 +11,7 @@ async function dispatch(path: string, options: RequestOptions, remote?: Remote) 
   const { method = 'GET', signal } = options
   const [route, query] = path.split('?'),
     q = new URLSearchParams(query)
+  if (remote && route.startsWith('auth/')) return remote(path, options)
   const mode = (q.get('mode') || 'regular') as Mode
   if (!Object.hasOwn(modes, mode)) throw new Error('未知模式')
   if (route === 'recipes' && method === 'GET') return data('cultist-circle-recipes')
@@ -23,14 +24,19 @@ async function dispatch(path: string, options: RequestOptions, remote?: Remote) 
   if (remote && !config && !publicData && !guide && !list && !auto) return remote(path, options)
   // Check the session before downloading any atlas data on a protected site.
   const service =
-    remote && config ? await remote<Pick<Config, 'protected' | 'storage' | 'urls'>>(path, options) : undefined
+    remote && config
+      ? await remote<Pick<Config, 'protected' | 'storage' | 'urls' | 'auth'>>(path, options)
+      : undefined
   signal?.throwIfAborted()
   const a = await (atlas ??= loadAtlas().catch((e) => {
     atlas = undefined
     throw e
   }))
   signal?.throwIfAborted()
-  if (config) return service ? { ...a.config, ...service } : a.config
+  if (config)
+    return service
+      ? { ...a.config, ...service }
+      : { ...a.config, auth: { accountEnabled: false, authenticated: false, user: null } }
   if (publicData) return (await catalog(mode, a, route === 'refresh')).catalog
   if (guide) {
     const { getGuide } = await import('./wiki.ts')

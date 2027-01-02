@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { MapPinned } from '@lucide/vue'
 import type { Style } from '../types'
 import SearchBox from '../ui/SearchBox.vue'
@@ -29,7 +30,8 @@ function enter(event: KeyboardEvent) {
       class="map-results map-float absolute top-[calc(100%+6px)] w-320px max-w-82vw max-h-[min(40vh,390px)] overflow-auto p-6px"
     >
       <div v-if="!matches.length" class="muted p-12px" role="status">本地图未找到匹配的点位或地标</div>
-      <button
+      <UiButton
+        variant="raw"
         v-for="(result, i) in matches"
         :key="i"
         class="align-row gap-10px w-full text-left text-13px py-9px px-8px hover:bg-hover focus-visible:bg-hover rounded-4px"
@@ -59,7 +61,7 @@ function enter(event: KeyboardEvent) {
           <span v-if="styleId !== result.style" class="text-amber">{{ styleNames[result.style] }} · </span>
           {{ result.layerName }}
         </small>
-      </button>
+      </UiButton>
     </div>
   </div>
 </template>

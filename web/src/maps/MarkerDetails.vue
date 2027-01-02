@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
+import { confirmDialog } from '../ui/confirm'
 import { ChevronRight, Pencil, Trash2 } from '@lucide/vue'
 import { useSession } from '../session'
 import type { Marker, Pin } from '../types'
@@ -9,7 +11,15 @@ defineProps<{ items: Marker[] }>()
 const emit = defineEmits<{ close: []; edit: [pin: Pin] }>()
 const { busy, mutate } = useSession()
 async function remove(pin: Pin) {
-  if (window.confirm('删除这条地图标记？') && (await mutate('pins/' + encodeURIComponent(pin.id), 'DELETE')))
+  if (
+    (await confirmDialog({
+      title: '删除地图标记',
+      message: '删除这条地图标记？',
+      danger: true,
+      confirmText: '删除',
+    })) &&
+    (await mutate('pins/' + encodeURIComponent(pin.id), 'DELETE'))
+  )
     emit('close')
 }
 </script>
@@ -33,14 +43,14 @@ async function remove(pin: Pin) {
         <ChevronRight :size="14" />
       </a>
       <div v-if="m.pin" class="align-row mt-14px flex-wrap">
-        <button class="btn" :disabled="busy" @click="emit('edit', m.pin)">
+        <UiButton :disabled="busy" @click="emit('edit', m.pin)">
           <Pencil :size="15" />
           编辑标记
-        </button>
-        <button class="btn-danger" :disabled="busy" @click="remove(m.pin)">
+        </UiButton>
+        <UiButton variant="danger" :disabled="busy" @click="remove(m.pin)">
           <Trash2 :size="15" />
           删除标记
-        </button>
+        </UiButton>
       </div>
     </article>
   </Drawer>

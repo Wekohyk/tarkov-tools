@@ -11,6 +11,7 @@ import { roundToEven } from '../src/static/wire.ts'
 import { checklist } from '../src/static/checklist.ts'
 import { statusChanges } from '../src/static/store.ts'
 import { staticRequest as request } from '../src/static/index.ts'
+import { put as cache } from '../src/static/idb.ts'
 import { extract, getGuide } from '../src/static/wiki.ts'
 
 const origin = 'https://tarkov.wekohyk.com'
@@ -384,12 +385,18 @@ test('Wiki rebuilds safe sections and rejects stubs, hidden content and foreign 
  <aside>bad</aside><div hidden>bad</div><a href="javascript:bad()">文本</a>
  <h3>路线</h3><img onerror="bad()" data-src="//static.wikia.nocookie.net/map.png/revision/latest/scale-to-width-down/300?cb=1" alt="&quot;test" width="300" height="200">
  <img src="https://bad.example/a"><img src="https://images.fandom.com/bad.svg"><img src="https://user@images.fandom.com/bad.png">
- <h2>奖励</h2>bad`,
+ <table><tr><th>任务相关物品</th></tr><tr><td>钥匙</td></tr></table><h2>奖励</h2>bad`,
     'zh',
   )
   assert.equal(sections.length, 1)
   assert.deepEqual(images, ['https://static.wikia.nocookie.net/map.png/revision/latest?cb=1'])
   assert.doesNotMatch(sections[0].html, /bad|script|onerror|onclick|iframe|svg|scale-to/)
+  assert.match(sections[0].html, /class="wiki-image" role="button" tabindex="0"/)
+  assert.match(
+    sections[0].html,
+    /data-wiki-collapse.*aria-expanded="false">任务相关物品.*class="wiki-collapse-body" hidden>.*钥匙/,
+  )
+  assert.doesNotMatch(sections[0].html, /<(?:button|details|summary)\b|\stitle=/)
   assert.match(sections[0].html, /referrerpolicy="no-referrer"/)
   assert.match(sections[0].html, /<h5>路线<\/h5>/)
   assert.match(sections[0].html, /fandom.com\/zh\/wiki\/Room/)
@@ -470,4 +477,19 @@ test('Wiki falls back to English when Chinese is only a stub', async (t) => {
   const guide = await getGuide('pve', 'q', false, async () => ({ name: '中文', english: 'Quest', wiki: '' }))
   assert.equal(guide.fallbackUsed, true)
   assert.equal(guide.language, 'en')
+})
+
+test('legacy offline Wiki controls are upgraded before rendering', async () => {
+  const html =
+    '<details><summary>任务相关物品</summary><button type="button" class="wiki-image" aria-label="放大"><img alt="地图"></button></details>'
+  await cache('guide:v1:regular/legacy', {
+    guide: { expiresAt: Date.now() / 1000 + 60, sections: [{ html }] },
+  })
+  const guide = await getGuide('regular', 'legacy', false, () => assert.fail('unexpected lookup'))
+  const body = guide.sections[0].html
+  assert.match(
+    body,
+    /data-wiki-collapse.*aria-expanded="false">任务相关物品.*wiki-collapse-body" hidden>.*wiki-image" role="button" tabindex="0" aria-label="放大"/,
+  )
+  assert.doesNotMatch(body, /<\/?(?:button|details|summary)\b/)
 })

@@ -1,6 +1,16 @@
 export const modes = { regular: 'PVP', pve: 'PVE', 'pvp-season': '赛季服' } as const
 export type Mode = keyof typeof modes
-export type Page = 'maps' | 'market' | 'tasks' | 'checklist' | 'hideout' | 'cultist' | 'memo' | 'settings'
+export const pageLabels = {
+  maps: '地图',
+  market: '市场',
+  tasks: '任务',
+  checklist: '清单',
+  hideout: '藏身处利润',
+  cultist: '邪教圈',
+  memo: '备忘录',
+  settings: '设置与数据',
+} as const
+export type Page = keyof typeof pageLabels
 export type Style = '2d' | 'satellite' | '3d'
 export type FocusBounds = { minU: number; minV: number; maxU: number; maxV: number }
 export type MapAttribution = {
@@ -58,7 +68,50 @@ export type Landmark = {
   u: number
   v: number
 }
+export type RecentRecordKind = 'page' | 'map' | 'task' | 'item'
+export type RecentRecord = {
+  kind: RecentRecordKind
+  id: string
+  label: string
+  sublabel?: string
+  hash: string
+  mode?: Mode
+  at: number
+  device?: string
+}
+export type LastActivity = {
+  page?: Page
+  hash?: string
+  mapId?: string
+  taskId?: string
+  taskName?: string
+  mode?: Mode
+  at: number
+  device?: string
+}
+export type AccountUser = {
+  id: string
+  username: string
+  displayName: string
+  createdAt: number
+}
+export type DeviceSession = {
+  id: string
+  deviceName: string
+  createdAt: number
+  lastSeenAt: number
+  expiresAt: number
+  current: boolean
+}
+export type AuthInfo = {
+  accountEnabled: boolean
+  authenticated: boolean
+  user: AccountUser | null
+  currentSessionId?: string
+  hasLegacyData?: boolean
+}
 export type Config = {
+  auth?: AuthInfo
   storage?: 'd1'
   maps: MapSpec[]
   protected: boolean
@@ -100,6 +153,11 @@ export type MapView = {
   taskId?: string
 }
 export type Settings = {
+  lastPage?: Page
+  lastHash?: string
+  completePrerequisites?: boolean
+  lastActivity?: LastActivity
+  recentRecords?: RecentRecord[]
   mode?: Mode
   mapId?: string
   panelHidden?: boolean

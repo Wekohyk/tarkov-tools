@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Checkbox from './ui/Checkbox.vue'
+import UiButton from './ui/UiButton.vue'
 import { computed, ref, watch } from 'vue'
 import { ChevronDown, House, Layers, ListChecks } from '@lucide/vue'
 import { request } from './api'
@@ -83,23 +85,24 @@ function toggle(id: string) {
 
 <template>
   <Heading title="物品清单" :detail="rows.length + ' 种物品'">
-    <button class="btn" @click="levels = true">
+    <UiButton @click="levels = true">
       <House :size="16" />
       设施等级
-    </button>
+    </UiButton>
   </Heading>
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索物品、任务或设施" />
     <Segments v-model="filter" :options="filters" label="清单来源" />
-    <SelectBox v-if="filter !== 'hideout'" v-model="stage" label="清单阶段" class="max-w-full">
-      <option v-for="(name, key) in stages" :key="key" :value="key">{{ name }}</option>
-    </SelectBox>
-    <label class="check lg:ml-auto lt-sm:ml-auto">
-      <input v-model="shortOnly" type="checkbox" />
-      仅看缺口
-    </label>
+    <SelectBox
+      v-if="filter !== 'hideout'"
+      v-model="stage"
+      label="清单阶段"
+      class="max-w-full"
+      :options="Object.entries(stages).map(([value, label]) => ({ value, label }))"
+    />
+    <Checkbox class="check lg:ml-auto lt-sm:ml-auto" v-model="shortOnly" label="仅看缺口" />
   </div>
-  <EmptyState v-if="error" :text="error"><button class="btn" @click="reload()">重试</button></EmptyState>
+  <EmptyState v-if="error" :text="error"><UiButton @click="reload()">重试</UiButton></EmptyState>
   <EmptyState v-else-if="!list" loading text="正在整理需求…" />
   <template v-else>
     <div class="subtools">
@@ -123,7 +126,8 @@ function toggle(id: string) {
           class="check-grid relative py-15px lg:py-13px lt-lg:gap-12px"
           :class="{ 'bg-[#242c2e]': expanded === r.id }"
         >
-          <button
+          <UiButton
+            variant="raw"
             class="row-title group lt-md:col-span-full md:lt-lg:col-span-2 lt-lg:row-start-1 lt-lg:pr-24px"
             :aria-expanded="expanded === r.id"
             @click="toggle(r.id)"
@@ -137,7 +141,7 @@ function toggle(id: string) {
               {{ r.sources.length }} 条来源 ·
               {{ r.choices ? r.choices.length + ' 种可选物品' : items[r.id]?.shortEN || r.sources[0]?.title }}
             </small>
-          </button>
+          </UiButton>
           <span class="numeric">
             <small class="numeric-label">需求</small>
             {{ number(r.required) }}
@@ -158,31 +162,30 @@ function toggle(id: string) {
             <small class="numeric-label">估算费用</small>
             {{ money(r.estimate) }}
           </span>
-          <button
-            class="icon-btn lt-lg:absolute lt-lg:top-6px lt-lg:right-7px"
+          <UiButton
+            variant="icon"
+            class="lt-lg:absolute lt-lg:top-6px lt-lg:right-7px"
             :aria-label="r.name + '来源明细'"
             :aria-expanded="expanded === r.id"
             @click="toggle(r.id)"
           >
             <ChevronDown class="chev" :class="{ 'rotate-180 text-amber': expanded === r.id }" />
-          </button>
+          </UiButton>
         </div>
         <div v-if="expanded === r.id" class="expanded">
           <div v-if="r.choices" class="mb-15px">
             <h2 class="expanded-title">以下物品任选，合计满足需求即可</h2>
             <p class="muted">{{ r.choices.map((id) => items[id]?.name || id).join(' / ') }}</p>
           </div>
-          <label
+          <Checkbox
+            controlled
+            :checked="s.done"
+            :disabled="busy || pending"
+            @toggle="setValue('done', s.key, Number(!s.done))"
             v-for="s in r.sources"
             :key="s.key"
             class="source-row align-row sm:gap-12px py-12px cursor-pointer border-t border-edge first:border-0 lt-sm:text-12px"
           >
-            <input
-              type="checkbox"
-              :checked="s.done"
-              :disabled="busy || pending"
-              @click.prevent="setValue('done', s.key, Number(!s.done))"
-            />
             <component
               :is="s.kind === 'task' ? ListChecks : Layers"
               :size="15"
@@ -194,7 +197,7 @@ function toggle(id: string) {
             </span>
             <span v-if="s.fir" class="fir">FIR</span>
             <b class="digits whitespace-nowrap">× {{ number(s.count) }}</b>
-          </label>
+          </Checkbox>
           <p class="muted mt-12px">勾选后该来源不再计入需求。FIR 表示需要战局中获得，估价仅供参考。</p>
         </div>
       </article>

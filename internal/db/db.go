@@ -102,10 +102,54 @@ func initialize(db *sql.DB) error {
 	if err = migrateTaskProgressStatus(tx); err != nil {
 		return err
 	}
+	if err = migrateUserScoping(tx); err != nil {
+		return err
+	}
 	if err = tx.Commit(); err != nil {
 		return err
 	}
 	_, err = conn.ExecContext(ctx, "PRAGMA foreign_keys=ON")
+	return err
+}
+
+func migrateUserScoping(tx *sql.Tx) error {
+	for _, table := range []struct{ name, columns string }{
+		{"task_progress", "mode,task_id,status,updated_at"},
+		{"player_profile", "mode,level,faction,edition,prestige,rep_overrides,updated_at"},
+		{"hideout_levels", "mode,station_id,level,updated_at"},
+		{"item_inventory", "mode,item_id,owned_count,updated_at"},
+		{"checklist_done", "mode,source_key,completed,updated_at"},
+		{"memo_text", "content,updated_at"},
+		{"memo_items", "mode,item_id,count,updated_at"},
+		{"settings", "key,value"},
+		{"custom_map_pins", ""},
+	} {
+		name := table.name
+		var exists bool
+		if err := tx.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info(?) WHERE name='user_id')", name).Scan(&exists); err != nil {
+			return err
+		}
+		if exists {
+			continue
+		}
+		if name == "custom_map_pins" {
+			if _, err := tx.Exec("ALTER TABLE custom_map_pins ADD COLUMN user_id TEXT NOT NULL DEFAULT ''"); err != nil {
+				return err
+			}
+			continue
+		}
+		// Reuse the canonical DDL and preserve custom indexes and triggers.
+		start := strings.Index(schema, "CREATE TABLE IF NOT EXISTS "+name+" (")
+		if start < 0 {
+			return fmt.Errorf("missing schema for %s", name)
+		}
+		ddl, _, _ := strings.Cut(schema[start:], ";")
+		create := strings.Replace(ddl, name+" (", name+"_next (", 1)
+		if err := rebuildTable(tx, name, name, create, "SELECT '',"+table.columns+" FROM "+name); err != nil {
+			return err
+		}
+	}
+	_, err := tx.Exec("CREATE INDEX IF NOT EXISTS custom_map_pins_user ON custom_map_pins(user_id)")
 	return err
 }
 
@@ -130,6 +174,12 @@ func rebuildCheck(tx *sql.Tx, name, label string, legacy *regexp.Regexp, replace
 	if !legacy.MatchString(ddl) {
 		return nil
 	}
+	columns := ddl[strings.IndexByte(ddl, '('):]
+	create := "CREATE TABLE " + name + "_next " + legacy.ReplaceAllString(columns, replacement)
+	return rebuildTable(tx, name, label, create, "SELECT * FROM "+name)
+}
+
+func rebuildTable(tx *sql.Tx, name, label, create, source string) error {
 	// Rebuild from the original column definitions so additional columns and
 	// implicit constraints survive. Explicit indexes and triggers are separate
 	// schema entries and must be recreated after the old table is dropped.
@@ -150,11 +200,9 @@ func rebuildCheck(tx *sql.Tx, name, label string, legacy *regexp.Regexp, replace
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	columns := ddl[strings.IndexByte(ddl, '('):]
-	create := "CREATE TABLE " + name + "_next " + legacy.ReplaceAllString(columns, replacement)
 	steps := []string{
 		create,
-		"INSERT INTO " + name + "_next SELECT * FROM " + name,
+		"INSERT INTO " + name + "_next " + source,
 		"DROP TABLE " + name,
 		"ALTER TABLE " + name + "_next RENAME TO " + name,
 	}
@@ -289,44 +337,46 @@ func (s *Store) transaction(ctx context.Context, fn func(*sql.Tx) error) error {
 	return tx.Commit()
 }
 
-func (f field) upsert(tx *sql.Tx, mode, key string, v int) error {
+func (f field) upsert(tx *sql.Tx, uid string, mode, key string, v int) error {
 	if !f.valid(key, v) {
 		return ErrInvalid
 	}
-	query := fmt.Sprintf("INSERT INTO %s(mode,%s,%s,updated_at) VALUES(?,?,?,?) ON CONFLICT(mode,%s) DO UPDATE SET %s=excluded.%s,updated_at=excluded.updated_at", f.table, f.key, f.column, f.key, f.column, f.column)
-	_, err := tx.Exec(query, mode, key, v, time.Now().Unix())
+	query := fmt.Sprintf("INSERT INTO %s(user_id,mode,%s,%s,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,mode,%s) DO UPDATE SET %s=excluded.%s,updated_at=excluded.updated_at", f.table, f.key, f.column, f.key, f.column, f.column)
+	_, err := tx.Exec(query, uid, mode, key, v, time.Now().Unix())
 	return err
 }
 
 // Set applies a group of related changes atomically, e.g. all prerequisites.
 func (s *Store) Set(ctx context.Context, mode, kind string, changes map[string]int) error {
+	uid := UserID(ctx)
 	f, ok := fields[kind]
 	if !ok || kind == "memoItems" || !ValidMode(mode) || len(changes) == 0 {
 		return ErrInvalid
 	}
 	return s.transaction(ctx, func(tx *sql.Tx) error {
-		return f.apply(tx, mode, changes)
+		return f.apply(tx, uid, mode, changes)
 	})
 }
 
 // UpdateTasks keeps the status snapshot and all derived changes in one transaction.
 func (s *Store) UpdateTasks(ctx context.Context, mode string, derive func(map[string]int) map[string]int) error {
+	uid := UserID(ctx)
 	if !ValidMode(mode) {
 		return ErrInvalid
 	}
 	f := fields["tasks"]
 	return s.transaction(ctx, func(tx *sql.Tx) error {
-		current, err := f.read(tx, mode)
+		current, err := f.read(tx, uid, mode)
 		if err != nil {
 			return err
 		}
-		return f.apply(tx, mode, derive(current))
+		return f.apply(tx, uid, mode, derive(current))
 	})
 }
 
-func (f field) apply(tx *sql.Tx, mode string, changes map[string]int) error {
+func (f field) apply(tx *sql.Tx, uid string, mode string, changes map[string]int) error {
 	for k, v := range changes {
-		if err := f.upsert(tx, mode, k, v); err != nil {
+		if err := f.upsert(tx, uid, mode, k, v); err != nil {
 			return err
 		}
 	}
@@ -334,16 +384,17 @@ func (f field) apply(tx *sql.Tx, mode string, changes map[string]int) error {
 }
 
 func (s *Store) MemoItem(ctx context.Context, mode, id string, count int, add bool) error {
+	uid := UserID(ctx)
 	if !ValidMode(mode) || !validID.MatchString(id) || count < 0 || count > 9999 || add && count == 0 {
 		return ErrInvalid
 	}
 	return s.transaction(ctx, func(tx *sql.Tx) error {
 		if count == 0 {
-			_, err := tx.Exec("DELETE FROM memo_items WHERE mode=? AND item_id=?", mode, id)
+			_, err := tx.Exec("DELETE FROM memo_items WHERE user_id=? AND mode=? AND item_id=?", uid, mode, id)
 			return err
 		}
 		var current, distinct int
-		if err := tx.QueryRow("SELECT COALESCE(MAX(CASE WHEN item_id=? THEN count END),0),count(*) FROM memo_items WHERE mode=?", id, mode).Scan(&current, &distinct); err != nil {
+		if err := tx.QueryRow("SELECT COALESCE(MAX(CASE WHEN item_id=? THEN count END),0),count(*) FROM memo_items WHERE user_id=? AND mode=?", id, uid, mode).Scan(&current, &distinct); err != nil {
 			return err
 		}
 		if add {
@@ -352,37 +403,39 @@ func (s *Store) MemoItem(ctx context.Context, mode, id string, count int, add bo
 		if count > 9999 || current == 0 && distinct >= 100 {
 			return ErrLimit
 		}
-		return fields["memoItems"].upsert(tx, mode, id, count)
+		return fields["memoItems"].upsert(tx, uid, mode, id, count)
 	})
 }
 
-const memoSQL = "INSERT INTO memo_text(id,content,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET content=excluded.content,updated_at=excluded.updated_at"
+const memoSQL = "INSERT INTO memo_text(user_id,content,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET content=excluded.content,updated_at=excluded.updated_at"
 
 func (s *Store) SaveMemo(ctx context.Context, content string) error {
+	uid := UserID(ctx)
 	if !validText(content, 4000) {
 		return ErrInvalid
 	}
-	_, err := s.conn.ExecContext(ctx, memoSQL, content, time.Now().Unix())
+	_, err := s.conn.ExecContext(ctx, memoSQL, uid, content, time.Now().Unix())
 	return err
 }
 
-func insertPin(tx *sql.Tx, p Pin) error {
+func insertPin(tx *sql.Tx, uid string, p Pin) error {
 	if !p.Valid() {
 		return ErrInvalid
 	}
-	_, err := tx.Exec(`INSERT INTO custom_map_pins(id,map_id,layer_id,map_style,u,v,label,note,color,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`, p.ID, p.MapID, p.LayerID, p.MapStyle, p.U, p.V, p.Label, p.Note, p.Color, p.CreatedAt)
+	_, err := tx.Exec(`INSERT INTO custom_map_pins(user_id,id,map_id,layer_id,map_style,u,v,label,note,color,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, uid, p.ID, p.MapID, p.LayerID, p.MapStyle, p.U, p.V, p.Label, p.Note, p.Color, p.CreatedAt)
 	return err
 }
 
 func (s *Store) AddPin(ctx context.Context, p Pin) error {
-	return s.transaction(ctx, func(tx *sql.Tx) error { return insertPin(tx, p) })
+	uid := UserID(ctx)
+	return s.transaction(ctx, func(tx *sql.Tx) error { return insertPin(tx, uid, p) })
 }
 
 func (s *Store) EditPin(ctx context.Context, id, label, note, color string) (bool, error) {
 	if !validID.MatchString(id) || !validPinDetails(label, note, color) {
 		return false, ErrInvalid
 	}
-	res, err := s.conn.ExecContext(ctx, "UPDATE custom_map_pins SET label=?,note=?,color=? WHERE id=?", label, note, color, id)
+	res, err := s.conn.ExecContext(ctx, "UPDATE custom_map_pins SET label=?,note=?,color=? WHERE id=? AND user_id=?", label, note, color, id, UserID(ctx))
 	if err != nil {
 		return false, err
 	}
@@ -394,6 +447,6 @@ func (s *Store) DeletePin(ctx context.Context, id string) error {
 	if !validID.MatchString(id) {
 		return ErrInvalid
 	}
-	_, err := s.conn.ExecContext(ctx, "DELETE FROM custom_map_pins WHERE id=?", id)
+	_, err := s.conn.ExecContext(ctx, "DELETE FROM custom_map_pins WHERE id=? AND user_id=?", id, UserID(ctx))
 	return err
 }

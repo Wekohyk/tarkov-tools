@@ -27,21 +27,14 @@ li,
 button,
 input,
 select,
-textarea,
-dialog {
+textarea {
   margin: 0;
   padding: 0;
 }
 body {
   overflow: hidden;
 }
-:where(
-  button,
-  a,
-  select,
-  textarea,
-  input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'])
-) {
+:where(button, a, select, textarea, input:not([type='radio'], [type='color'], [type='range'])) {
   -webkit-appearance: none;
   appearance: none;
   border-radius: 0;
@@ -99,13 +92,6 @@ input[type='number']::-webkit-inner-spin-button {
 input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
-}
-input[type='checkbox'] {
-  accent-color: var(--amber);
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  flex: none;
 }
 textarea {
   display: block;

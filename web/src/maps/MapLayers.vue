@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed } from 'vue'
-import { Check, Clock3, Eye, EyeOff, MapPinPlus, Users, X } from '@lucide/vue'
+import Checkbox from '../ui/Checkbox.vue'
+import { Clock3, Eye, EyeOff, MapPinPlus, Users, X } from '@lucide/vue'
 import { useSession } from '../session'
 import type { BaseMap, FocusBounds, MapSpec, Marker, Style, Visibility } from '../types'
 import SelectBox from '../ui/SelectBox.vue'
@@ -50,9 +52,13 @@ function toggleAll() {
 
 <template>
   <div class="map-chunk" :class="{ '!px-0': mobile }">
-    <SelectBox title-style label="选择地图" :model-value="map.id" @update:model-value="emit('map', $event)">
-      <option v-for="m in config.maps" :key="m.id" class="text-15px" :value="m.id">{{ m.name }}</option>
-    </SelectBox>
+    <SelectBox
+      title-style
+      label="选择地图"
+      :model-value="map.id"
+      @update:model-value="emit('map', $event)"
+      :options="config.maps.map(({ id: value, name: label }) => ({ value, label }))"
+    />
     <p class="muted mt-3px">{{ map.subtitle }}</p>
     <div class="align-row gap-17px mt-13px compact:mt-8px text-12px text-[#cbcfcb]">
       <span class="align-row gap-6px">
@@ -95,31 +101,21 @@ function toggleAll() {
       <p v-if="credit.licenseNote">{{ credit.licenseNote }}</p>
     </div>
     <div v-if="styleId !== '3d'" class="flex flex-wrap gap-x-12px mt-9px -mb-6px text-12px">
-      <button
+      <Checkbox
         v-if="base.supportsLandmarks !== false"
-        class="align-row gap-5px min-h-34px focus-visible:underline"
-        :aria-pressed="showLandmarks"
-        @click="showLandmarks = !showLandmarks"
-      >
-        <span class="map-check"><Check v-if="showLandmarks" :size="13" /></span>
-        中文地标
-      </button>
-      <button
-        class="align-row gap-5px min-h-34px focus-visible:underline"
-        :aria-pressed="enhanceMap"
-        @click="enhanceMap = !enhanceMap"
-      >
-        <span class="map-check"><Check v-if="enhanceMap" :size="13" /></span>
-        清晰增强
-      </button>
+        v-model="showLandmarks"
+        class="gap-5px min-h-34px"
+        label="中文地标"
+      />
+      <Checkbox v-model="enhanceMap" class="gap-5px min-h-34px" label="清晰增强" />
     </div>
   </div>
   <div class="map-chunk border-0 !pb-10px" :class="{ '!px-0': mobile }">
     <div class="between mb-9px">
       <h2 class="section-name">点位图层</h2>
-      <button v-if="layers.length > 1" class="link" @click="toggleAll">
+      <UiButton variant="link" v-if="layers.length > 1" @click="toggleAll">
         {{ any ? '全部隐藏' : '全部显示' }}
-      </button>
+      </UiButton>
     </div>
     <div v-if="!publicMarkers" class="muted mb-10px">
       <p>
@@ -127,11 +123,12 @@ function toggleAll() {
           map.styles.satellite ? '或卫星图' : ''
         }}。
       </p>
-      <button class="action-link mt-6px focus-visible:underline" @click="emit('style', '2d')">
+      <UiButton variant="raw" class="action-link mt-6px focus-visible:underline" @click="emit('style', '2d')">
         切回二维图
-      </button>
+      </UiButton>
     </div>
-    <button
+    <UiButton
+      variant="raw"
       v-for="layer in layers"
       :key="layer.key"
       :aria-pressed="visible[layer.key]"
@@ -151,32 +148,16 @@ function toggleAll() {
       </b>
       <Eye v-if="visible[layer.key]" class="text-amber" :size="16" />
       <EyeOff v-else class="text-faint" :size="16" />
-    </button>
+    </UiButton>
   </div>
   <div
     v-if="base.supportsPins !== false"
     class="map-chunk mt-auto border-0 !pt-14px"
     :class="{ '!px-0 !pb-8px': mobile }"
   >
-    <button class="w-full h-41px" :class="adding ? 'btn' : 'btn-primary'" @click="emit('add')">
+    <UiButton :variant="adding ? 'default' : 'primary'" class="w-full h-41px" @click="emit('add')">
       <component :is="adding ? X : MapPinPlus" :size="16" />
       {{ adding ? '取消添加' : '添加标记' }}
-    </button>
+    </UiButton>
   </div>
 </template>
-
-<style scoped>
-.map-check {
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border: 1px solid var(--faint);
-  border-radius: 3px;
-}
-[aria-pressed='true'] .map-check {
-  border-color: var(--amber);
-  background: var(--amber);
-  color: var(--well);
-}
-</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from './ui/UiButton.vue'
 import { computed, ref } from 'vue'
 import { ChevronDown, Coins } from '@lucide/vue'
 import { comparePrice, matchesItem, money, number } from './format'
@@ -61,9 +62,8 @@ function sort(key: Order) {
         class="text-13px min-w-140px"
         :model-value="order"
         @update:model-value="sort($event as Order)"
-      >
-        <option v-for="(label, key) in columns" :key="key" :value="key">{{ label }}</option>
-      </SelectBox>
+        :options="Object.entries(columns).map(([value, label]) => ({ value, label }))"
+      />
       <SortLabel active :desc="desc" @click="sort(order)">{{ desc ? '降序' : '升序' }}</SortLabel>
     </div>
   </div>
@@ -81,7 +81,8 @@ function sort(key: Order) {
       </SortLabel>
     </div>
     <article v-for="item in visible" :key="item.id" class="row">
-      <button
+      <UiButton
+        variant="raw"
         class="market-grid row-trigger"
         :class="{ 'bg-[#242c2e]': expanded === item.id }"
         :aria-expanded="expanded === item.id"
@@ -101,7 +102,7 @@ function sort(key: Order) {
           {{ money(priceOf(item, key)) }}
         </span>
         <ChevronDown class="row-chevron" :class="{ 'rotate-180 text-amber': expanded === item.id }" />
-      </button>
+      </UiButton>
       <div v-if="expanded === item.id" class="expanded grid md:grid-cols-3 gap-14px md:gap-24px xl:gap-36px">
         <div v-for="(title, side) in quotes" :key="side">
           <h2 class="expanded-title">{{ title }}</h2>

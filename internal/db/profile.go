@@ -74,10 +74,10 @@ func (p PlayerProfile) fromBackup() PlayerProfile {
 	return p
 }
 
-func readProfile(tx *sql.Tx, mode string) (PlayerProfile, error) {
+func readProfile(tx *sql.Tx, uid string, mode string) (PlayerProfile, error) {
 	var p PlayerProfile
 	var reps string
-	err := tx.QueryRow("SELECT level,faction,edition,prestige,rep_overrides FROM player_profile WHERE mode=?", mode).Scan(&p.Level, &p.Faction, &p.Edition, &p.Prestige, &reps)
+	err := tx.QueryRow("SELECT level,faction,edition,prestige,rep_overrides FROM player_profile WHERE user_id=? AND mode=?", uid, mode).Scan(&p.Level, &p.Faction, &p.Edition, &p.Prestige, &reps)
 	if errors.Is(err, sql.ErrNoRows) {
 		return DefaultProfile(), nil
 	}
@@ -88,7 +88,7 @@ func readProfile(tx *sql.Tx, mode string) (PlayerProfile, error) {
 	return p, err
 }
 
-func writeProfile(tx *sql.Tx, mode string, p PlayerProfile) error {
+func writeProfile(tx *sql.Tx, uid string, mode string, p PlayerProfile) error {
 	if p.RepOverrides == nil {
 		p.RepOverrides = map[string]float64{}
 	}
@@ -96,16 +96,17 @@ func writeProfile(tx *sql.Tx, mode string, p PlayerProfile) error {
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(`INSERT INTO player_profile(mode,level,faction,edition,prestige,rep_overrides,updated_at)
- VALUES(?,?,?,?,?,?,?) ON CONFLICT(mode) DO UPDATE SET level=excluded.level,faction=excluded.faction,
+	_, err = tx.Exec(`INSERT INTO player_profile(user_id,mode,level,faction,edition,prestige,rep_overrides,updated_at)
+ VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id,mode) DO UPDATE SET level=excluded.level,faction=excluded.faction,
  edition=excluded.edition,prestige=excluded.prestige,rep_overrides=excluded.rep_overrides,updated_at=excluded.updated_at`,
-		mode, p.Level, p.Faction, p.Edition, p.Prestige, string(reps), time.Now().Unix())
+		uid, mode, p.Level, p.Faction, p.Edition, p.Prestige, string(reps), time.Now().Unix())
 	return err
 }
 
 func (s *Store) SaveProfile(ctx context.Context, mode string, p PlayerProfile) error {
+	uid := UserID(ctx)
 	if !ValidMode(mode) || !p.valid() {
 		return ErrInvalid
 	}
-	return s.transaction(ctx, func(tx *sql.Tx) error { return writeProfile(tx, mode, p) })
+	return s.transaction(ctx, func(tx *sql.Tx) error { return writeProfile(tx, uid, mode, p) })
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from './ui/UiButton.vue'
 import { computed, ref, watch } from 'vue'
 import { ChevronDown, Clock3, PackageOpen } from '@lucide/vue'
 import { amount, comparePrice, duration, match, matchesItem, money } from './format'
@@ -55,14 +56,24 @@ function sort(key: Order) {
   <Heading title="藏身处利润" :detail="results.length + ' 条配方'"><CacheControl /></Heading>
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索产物、原料或设施" />
-    <SelectBox v-model="station" label="筛选设施" class="filter-select">
-      <option value="">全部设施</option>
-      <option v-for="id in available" :key="id" :value="id">{{ stationName(id) }}</option>
-    </SelectBox>
-    <SelectBox v-model="level" label="筛选等级" class="filter-select">
-      <option value="">全部等级</option>
-      <option v-for="n in levels" :key="n" :value="String(n)">{{ n }} 级</option>
-    </SelectBox>
+    <SelectBox
+      v-model="station"
+      label="筛选设施"
+      class="filter-select"
+      :options="[
+        { value: '', label: '全部设施' },
+        ...available.map((value) => ({ value, label: stationName(value) })),
+      ]"
+    />
+    <SelectBox
+      v-model="level"
+      label="筛选等级"
+      class="filter-select"
+      :options="[
+        { value: '', label: '全部等级' },
+        ...levels.map((n) => ({ value: String(n), label: n + ' 级' })),
+      ]"
+    />
     <div class="mobile-sort">
       <SortLabel
         v-for="(title, key) in columns"
@@ -92,7 +103,8 @@ function sort(key: Order) {
       </SortLabel>
     </div>
     <article v-for="craft in results" :key="craft.id" class="row">
-      <button
+      <UiButton
+        variant="raw"
         class="craft-grid row-trigger"
         :class="{ 'bg-[#242c2e]': expanded === craft.id }"
         :aria-expanded="expanded === craft.id"
@@ -128,7 +140,7 @@ function sort(key: Order) {
           {{ amount(craft[key]) }}
         </span>
         <ChevronDown class="row-chevron" :class="{ 'rotate-180 text-amber': expanded === craft.id }" />
-      </button>
+      </UiButton>
       <CraftDetails v-if="expanded === craft.id" :craft="craft" :items="items" />
     </article>
     <EmptyState v-if="!results.length" />

@@ -297,7 +297,11 @@ test('only a fresh database can migrate legacy local choices, then re-read the w
   const vite = await testVite(t, false)
   const { loadState } = await vite.ssrLoadModule('/src/loadState.ts')
   const first = { settings: {}, tasks: {} }
-  const persisted = { profile: defaultProfile, settings: { mode: 'pvp-season', mapId: 'customs' }, tasks: { correct: 1 } }
+  const persisted = {
+    profile: defaultProfile,
+    settings: { mode: 'pvp-season', mapId: 'customs' },
+    tasks: { correct: 1 },
+  }
   const { signal } = new AbortController()
   const calls = []
   t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -525,4 +529,113 @@ test('task navigation from 3D always resolves the public 2D floor and resets the
     visible: { task: true },
     viewport: safeViewport(),
   })
+})
+
+test('activity and recent records enforce exact keys, safe timestamps, text and map limits', async () => {
+  const { validateSettings, ValidationError } = await import('../src/personal.ts')
+  const atlas = { byId: new Set(['reserve']) }
+  const record = { kind: 'task', id: 'x', label: '任务', hash: '#tasks', at: 1 }
+  const validate = (s) => validateSettings(s, atlas)
+  validate({})
+  for (const lastPage of ['maps', 'market', 'tasks', 'checklist', 'hideout', 'cultist', 'memo', 'settings'])
+    validate({ lastPage })
+  validate({
+    lastHash: '#' + '🍄'.repeat(299),
+    completePrerequisites: false,
+    lastActivity: { at: Number.MAX_SAFE_INTEGER, mapId: 'reserve' },
+    recentRecords: Array(20).fill(record),
+  })
+  for (const patch of [
+    { lastPage: 'map' },
+    { lastHash: '' },
+    { lastHash: '#' + 'x'.repeat(300) },
+    { completePrerequisites: 1 },
+    { recentRecords: null },
+    { recentRecords: Array(21).fill(record) },
+    ...[
+      { at: 0 },
+      { at: 1.5 },
+      { at: 2 ** 53 },
+      { mapId: 'no' },
+      { mode: 'bad' },
+      { page: 'bad' },
+      { taskId: 'bad id' },
+      { hash: 'bad' },
+      { taskName: 'x'.repeat(121) },
+      { device: 'x'.repeat(81) },
+      { extra: true },
+    ].map((x) => ({ lastActivity: { at: 1, ...x } })),
+    ...[
+      { kind: 'bad' },
+      { id: '' },
+      { id: 'x'.repeat(301) },
+      { label: ' ' },
+      { sublabel: 'x'.repeat(121) },
+      { hash: 'bad' },
+      { mode: 'bad' },
+      { at: 0 },
+      { device: '\0' },
+      { extra: true },
+    ].map((x) => ({ recentRecords: [{ ...record, ...x }] })),
+  ])
+    assert.throws(() => validate(patch), ValidationError)
+})
+
+test('activity is bounded and account refresh respects dirty edits and visibility duration', async (t) => {
+  const vite = await testVite(t, false)
+  const { createSession } = await vite.ssrLoadModule('/src/session.ts')
+  const scope = effectScope()
+  t.after(() => {
+    scope.stop()
+    delete globalThis.document
+  })
+  mockWindow(t)
+  globalThis.document = new EventTarget()
+  const auth = { accountEnabled: true, authenticated: true, user: { id: 'u' } }
+  let now = 100000
+  t.mock.method(Date, 'now', () => now)
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    requests.push(url)
+    if (url.includes('/state'))
+      return Response.json({ memo: '远端', settings: { completePrerequisites: true, recentRecords: [] } })
+    if (url.includes('auth/me')) return Response.json(auth)
+    return Response.json({})
+  })
+  const session = scope.run(() =>
+    createSession({ mode: 'regular', config: { maps, auth }, initial: { memo: '', settings: {} } }),
+  )
+  for (let i = 0; i < 23; i++)
+    session.recordActivity({
+      kind: 'task',
+      id: String(i % 21),
+      label: '任务',
+      hash: '#tasks?task=' + (i % 21),
+      page: 'tasks',
+    })
+  const prefs = session.mapSettings.settings.value
+  assert.equal(prefs.recentRecords.length, 20)
+  assert.equal(new Set(prefs.recentRecords.map((r) => r.id)).size, 20)
+  assert.equal(prefs.lastHash, '#tasks?task=1')
+  await session.syncAccount(true)
+  assert.equal(requests.length, 1)
+  await session.saveChanges()
+  function hideFor(ms) {
+    document.visibilityState = 'hidden'
+    document.dispatchEvent(new Event('visibilitychange'))
+    now += ms
+    document.visibilityState = 'visible'
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+  hideFor(19999)
+  assert.equal(requests.length, 2)
+  hideFor(20000)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(requests.slice(2), ['/api/state?mode=regular', '/api/auth/me'])
+  assert.equal(session.note.value, '远端')
+  assert.equal(session.completePrerequisites.value, true)
+  assert.deepEqual(session.mapSettings.settings.value.recentRecords, [])
+  session.editNote('未保存')
+  hideFor(25000)
+  assert.equal(requests.length, 4)
 })

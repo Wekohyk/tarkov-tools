@@ -42,6 +42,7 @@ func (a *auth) protect(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if a.enabled && !(r.Method == http.MethodPost && r.URL.Path == "/api/auth/login") && !a.matches(r.Header.Get("X-Access-Token")) && !a.validSession(r) {
+			w.Header().Set("X-Toolbox-Gate", "required")
 			problem(w, 401, "请先输入访问令牌")
 			return
 		}

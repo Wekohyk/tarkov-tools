@@ -1,8 +1,11 @@
 package app
 
 import (
+	"bytes"
+	"encoding/json"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,7 +27,7 @@ type settingsOrder struct {
 
 var pageID = regexp.MustCompile(`^[a-f0-9]{24}$`)
 
-func (o *settingsOrder) apply(header string, save func() error) error {
+func (o *settingsOrder) apply(uid, header string, save func() error) error {
 	if header == "" {
 		return save()
 	}
@@ -33,6 +36,7 @@ func (o *settingsOrder) apply(header string, save func() error) error {
 	if err != nil || revision == 0 || !pageID.MatchString(page) {
 		return db.ErrInvalid
 	}
+	page = uid + ":" + page
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	index := -1
@@ -60,6 +64,12 @@ func (o *settingsOrder) apply(header string, save func() error) error {
 // The same contract is used for partial settings updates and backup imports.
 // Keep zero offsets and explicit false values distinct from missing data.
 type settingsInput struct {
+	LastPage              string            `json:"lastPage,omitempty"`
+	LastHash              string            `json:"lastHash,omitempty"`
+	CompletePrerequisites *bool             `json:"completePrerequisites,omitempty"`
+	LastActivity          *db.LastActivity  `json:"lastActivity,omitempty"`
+	RecentRecords         []db.RecentRecord `json:"recentRecords,omitzero"`
+
 	Mode        *string `json:"mode"`
 	MapID       *string `json:"mapId"`
 	PanelHidden *bool   `json:"panelHidden"`
@@ -78,8 +88,67 @@ type settingsInput struct {
 	} `json:"maps"`
 }
 
+// JSON null and empty identifiers must not be mistaken for omitted fields.
+func (i *settingsInput) UnmarshalJSON(data []byte) error {
+	type input settingsInput
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode((*input)(i)); err != nil {
+		return err
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	for k, v := range raw {
+		switch k {
+		case "lastPage", "lastHash":
+			if v == nil || v == "" {
+				return db.ErrInvalid
+			}
+		case "completePrerequisites", "lastActivity", "recentRecords":
+			if v == nil {
+				return db.ErrInvalid
+			}
+		case "mode", "mapId", "panelHidden", "maps":
+		default:
+			return db.ErrInvalid
+		}
+	}
+	check := func(obj any, allowed ...string) error {
+		m, ok := obj.(map[string]any)
+		if !ok {
+			return db.ErrInvalid
+		}
+		for k, v := range m {
+			if v == nil || !slices.Contains(allowed, k) {
+				return db.ErrInvalid
+			}
+			switch k {
+			case "page", "hash", "mapId", "taskId", "mode":
+				if v == "" {
+					return db.ErrInvalid
+				}
+			}
+		}
+		return nil
+	}
+	if i.LastActivity != nil {
+		if err := check(raw["lastActivity"], "page", "hash", "mapId", "taskId", "taskName", "mode", "at", "device"); err != nil {
+			return err
+		}
+	}
+	records, _ := raw["recentRecords"].([]any)
+	for _, r := range records {
+		if err := check(r, "kind", "id", "label", "sublabel", "hash", "mode", "at", "device"); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s *Server) settingsFrom(input settingsInput) (db.Settings, error) {
-	p := db.Settings{PanelHidden: input.PanelHidden}
+	p := db.Settings{PanelHidden: input.PanelHidden, LastPage: input.LastPage, LastHash: input.LastHash, CompletePrerequisites: input.CompletePrerequisites, LastActivity: input.LastActivity, RecentRecords: input.RecentRecords}
 	if input.Mode != nil {
 		if !db.ValidMode(*input.Mode) {
 			return p, db.ErrInvalid
@@ -137,7 +206,7 @@ func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
 		saved(w, s.store.InitializeSettings(r.Context(), changes))
 		return
 	}
-	saved(w, s.settingsOrder.apply(r.Header.Get("X-Settings-Revision"), func() error {
+	saved(w, s.settingsOrder.apply(db.UserID(r.Context()), r.Header.Get("X-Settings-Revision"), func() error {
 		return s.store.UpdateSettings(r.Context(), changes)
 	}))
 }

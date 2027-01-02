@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed, ref } from 'vue'
 import { Circle, CircleCheck, CircleDot, CircleX } from '@lucide/vue'
 import { useSession } from '../session'
@@ -33,7 +34,8 @@ async function set(value: number, failMutex?: boolean) {
 
 <template>
   <div v-if="full" class="segments flex-wrap mt-20px" role="group" aria-label="任务状态">
-    <button
+    <UiButton
+      variant="raw"
       v-for="(label, i) in labels"
       :key="label"
       :aria-pressed="state === i"
@@ -43,30 +45,31 @@ async function set(value: number, failMutex?: boolean) {
       @click="set(i)"
     >
       {{ label }}
-    </button>
+    </UiButton>
   </div>
-  <button
+  <UiButton
+    variant="raw"
     v-else
     class="status align-row justify-center whitespace-nowrap text-12px border rounded-4px min-h-31px py-5px px-6px md:px-10px gap-5px md:gap-6px hover:border-current"
     :class="tones[state]"
-    :title="'切换到' + labels[next]"
+    :tooltip="'切换到' + labels[next]"
     :disabled="busy"
     @click="set(next)"
   >
     <component :is="icons[state]" :size="14" />
     {{ labels[state] }}
-  </button>
+  </UiButton>
   <Drawer v-if="confirming" title="确认互斥任务" @close="confirming = false">
     <p class="my-16px">完成「{{ task.name }}」会影响以下任务</p>
     <ul class="pl-18px text-negative">
       <li v-for="t in targets" :key="t.id">{{ t.name }}</li>
     </ul>
     <div class="grid gap-10px mt-20px">
-      <button class="btn-danger whitespace-normal" :disabled="busy" @click="set(2, true)">
+      <UiButton variant="danger" class="whitespace-normal" :disabled="busy" @click="set(2, true)">
         完成并标互斥为失败
-      </button>
-      <button class="btn" :disabled="busy" @click="set(2, false)">仅标当前完成</button>
-      <button class="btn" @click="confirming = false">取消</button>
+      </UiButton>
+      <UiButton :disabled="busy" @click="set(2, false)">仅标当前完成</UiButton>
+      <UiButton @click="confirming = false">取消</UiButton>
     </div>
   </Drawer>
 </template>

@@ -1,4 +1,4 @@
-import { onScopeDispose, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { message, request } from './api'
 
 type SaveStatus = '已保存' | '保存中…' | '等待保存' | '保存失败'
@@ -48,5 +48,9 @@ export function useNote(initial: string, notify: (text: string) => void) {
     window.removeEventListener('pagehide', flush)
     window.clearTimeout(timer)
   })
-  return { note, editNote, saveStatus, saveNote }
+  const dirty = computed(() => saveStatus.value !== '已保存')
+  function applyRemoteNote(content: string) {
+    if (!dirty.value) note.value = saved = content
+  }
+  return { note, editNote, saveStatus, saveNote, dirty, applyRemoteNote }
 }

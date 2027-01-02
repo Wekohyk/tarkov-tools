@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed, ref, watch } from 'vue'
 import { Focus, Minus, Plus } from '@lucide/vue'
 import type { FocusBounds, Landmark, Marker, Style, Viewport } from '../types'
@@ -132,14 +133,22 @@ watch(
   <div
     class="zoom-controls map-float absolute right-13px md:right-21px bottom-36px lt-md:landscape:bottom-13px lt-md:landscape:max-h-[calc(100%-26px)] md:bottom-54px flex flex-col items-center w-44px overflow-hidden"
   >
-    <button class="zoom-btn" title="放大" aria-label="放大" @click="zoomBy(1.35)"><Plus :size="17" /></button>
+    <UiButton variant="raw" class="zoom-btn" tooltip="放大" aria-label="放大" @click="zoomBy(1.35)"
+      ><Plus :size="17"
+    /></UiButton>
     <span class="digits text-amber text-11px">{{ Math.round(camera.zoom * 100) }}%</span>
-    <button class="zoom-btn" title="缩小" aria-label="缩小" @click="zoomBy(1 / 1.35)">
+    <UiButton variant="raw" class="zoom-btn" tooltip="缩小" aria-label="缩小" @click="zoomBy(1 / 1.35)">
       <Minus :size="17" />
-    </button>
-    <button class="zoom-btn border-t border-line" title="重置视图" aria-label="重置视图" @click="resetView">
+    </UiButton>
+    <UiButton
+      variant="raw"
+      class="zoom-btn border-t border-line"
+      tooltip="重置视图"
+      aria-label="重置视图"
+      @click="resetView"
+    >
       <Focus :size="17" />
-    </button>
+    </UiButton>
   </div>
 </template>
 

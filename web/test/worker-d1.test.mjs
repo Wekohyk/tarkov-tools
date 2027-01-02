@@ -18,6 +18,7 @@ import { defaultProfile, mockWindow, testVite } from './fixtures.mjs'
 const origin = 'https://tarkov.wekohyk.com'
 const root = new URL('../../', import.meta.url)
 const migration = await readFile(new URL('migrations/0001_init.sql', root), 'utf8')
+const accountsMigration = await readFile(new URL('migrations/0002_accounts.sql', root), 'utf8')
 const pin = {
   mapId: 'reserve',
   mapStyle: '3d',
@@ -114,11 +115,16 @@ test('D1 initializes once per binding, matches the migration, and retries failed
       .map((row) => row.sql.replace(/\s+/g, ''))
   const migrated = database(t)
   migrated.sql.exec(migration)
-  migrated.sql.exec(migration)
+  migrated.sql.exec(accountsMigration)
   const api = client(db)
-  assert.deepEqual(await api.get('config'), { protected: false, storage: 'd1', urls: [origin] })
+  assert.deepEqual(await api.get('config'), {
+    protected: false,
+    storage: 'd1',
+    urls: [origin],
+    auth: { accountEnabled: true, authenticated: false, user: null, hasLegacyData: false },
+  })
   assert.deepEqual(schema(db.sql), schema(migrated.sql))
-  assert.equal(schema(db.sql).length, 4)
+  assert.equal(schema(db.sql).length, 6)
   await api.put('memo', { content: 'keep' })
   await api.get('state')
   assert.equal(db.batches.filter(([q]) => q.startsWith('CREATE')).length, 1)
@@ -585,6 +591,7 @@ test('D1 v1 JSON round-trips through the real Go SQLite HTTP API and the static 
   }
   const api = client(database(t))
   const fromD1 = await seed(api)
+  Object.assign(fromD1.settings, extendedSettings)
   await go('backup/import', 'POST', fromD1)
   assert.deepEqual(await go('backup/export'), fromD1)
   await go('inventory/from-go?mode=pvp-season', 'PUT', { value: 99 })
@@ -604,6 +611,22 @@ test('D1 v1 JSON round-trips through the real Go SQLite HTTP API and the static 
   t.mock.method(globalThis, 'fetch', offline)
   await staticRequest('backup/import', { method: 'POST', body: fromGo })
   assert.deepEqual(await staticRequest('backup/export'), fromGo)
+  assert.deepEqual((await staticRequest('config')).auth, {
+    accountEnabled: false,
+    authenticated: false,
+    user: null,
+  })
+  await staticRequest('settings', {
+    method: 'PUT',
+    body: { lastActivity: { at: 1234 }, recentRecords: [], completePrerequisites: true },
+  })
+  const localSettings = (await staticRequest('backup/export')).settings
+  assert.deepEqual(localSettings, {
+    ...fromGo.settings,
+    lastActivity: { at: 1234 },
+    recentRecords: [],
+    completePrerequisites: true,
+  })
   await staticRequest('memo', { method: 'PUT', body: { content: '旧静态版' } })
   await api.post('backup/import', JSON.parse(local.get('tarkov-toolbox:v1')))
   assert.deepEqual(await api.get('backup/export'), await staticRequest('backup/export'))
@@ -674,6 +697,11 @@ test('Vite cf mode gates atlas loading, routes personal data to D1 and computes 
   await assert.rejects(request('auth/login', { method: 'POST', body: { token: 'wrong' } }), /令牌不正确/)
   assert.equal(expired, 1)
   await request('auth/login', { method: 'POST', body: { token: 'local' } })
+  await assert.rejects(
+    request('auth/account-login', { method: 'POST', body: { username: 'absent', password: 'secret' } }),
+    /用户名或密码不正确/,
+  )
+  assert.equal(expired, 1)
   const config = await request('config')
   assert.equal(config.storage, 'd1')
   assert.equal(config.protected, true)
@@ -801,4 +829,176 @@ test('Settings renders cloud sync, token status and legacy import only in the re
       }
     }
   }
+})
+
+const extendedSettings = {
+  lastPage: 'tasks',
+  lastHash: '#tasks/123',
+  completePrerequisites: false,
+  lastActivity: {
+    page: 'tasks',
+    hash: '#tasks/123',
+    mapId: 'reserve',
+    taskId: '123',
+    taskName: '任务',
+    mode: 'pve',
+    at: 123,
+    device: 'Mac',
+  },
+  recentRecords: [
+    {
+      kind: 'task',
+      id: '123',
+      label: '任务',
+      sublabel: '详情',
+      hash: '#tasks/123',
+      mode: 'pve',
+      at: 123,
+      device: 'Mac',
+    },
+  ],
+}
+
+test('D1 upgrades populated v1 data on cold start and preserves account scopes on migration replay', async (t) => {
+  const db = database(t)
+  db.sql.exec(migration)
+  db.sql.exec(`INSERT INTO user_values VALUES('regular','inventory','a',12);
+ INSERT INTO user_profiles VALUES('regular','${JSON.stringify({ ...defaultProfile, level: 21 })}');
+ INSERT INTO user_pins VALUES('p','reserve','3d','3d-zh',0,1,'pin','','#aaaaaa',1);
+ INSERT INTO user_kv VALUES('memo','legacy');`)
+  const api = client(db)
+  const st = await api.get('state')
+  assert.equal(st.inventory.a, 12)
+  assert.equal(st.memo, 'legacy')
+  assert.equal(st.profile.level, 21)
+  assert.equal(st.pins[0].id, 'p')
+  db.sql.exec("INSERT INTO user_kv VALUES('signed-in','memo','mine')")
+  db.sql.exec(accountsMigration)
+  assert.equal(db.sql.prepare("SELECT value FROM user_kv WHERE user_id='signed-in'").get().value, 'mine')
+  assert.deepEqual(await client({ DB: db.binding() }).get('state'), st)
+})
+
+test('D1 account cookies, password changes, ownership, expiry and explicit logout', async (t) => {
+  const db = database(t),
+    api = client(db)
+  const credentials = { username: ' Alice ', password: 'secret', deviceName: 'Mac' }
+  for (const [route, method] of [
+    ['auth/password', 'PUT'],
+    ['auth/claim-legacy', 'POST'],
+    ['auth/sessions/x', 'DELETE'],
+  ])
+    await api.fails(401, route, method)
+  for (const bad of [
+    { username: 'aa' },
+    { password: 'short' },
+    { password: 'bad\0pwd' },
+    { displayName: ' ' },
+    { deviceName: 'a'.repeat(81) },
+  ])
+    await api.fails(400, 'auth/register', 'POST', { ...credentials, ...bad })
+  const r = await api.send('auth/register', 'POST', credentials)
+  const cookie = r.headers.get('Set-Cookie')
+  assert.match(
+    cookie,
+    /^toolbox_user=[a-f0-9]+; Path=\/api\/; HttpOnly; SameSite=Strict; Max-Age=2592000; Secure$/,
+  )
+  const first = { Cookie: cookie.split(';')[0] }
+  const { user, session } = await r.json()
+  assert.equal(user.username, 'alice')
+  assert.equal(user.displayName, 'Alice')
+  assert.equal(session.current, true)
+  assert.equal(session.expiresAt - session.createdAt, 2592000000)
+  assert.match(
+    db.sql.prepare('SELECT password_hash FROM users').get().password_hash,
+    /^pbkdf2_sha256\$100000\$[a-f0-9]{32}\$[a-f0-9]{64}$/,
+  )
+  assert.notEqual(
+    db.sql.prepare('SELECT token_hash FROM user_sessions').get().token_hash,
+    first.Cookie.split('=')[1],
+  )
+  await api.fails(409, 'auth/register', 'POST', { ...credentials, username: 'ALICE' })
+  await api.fails(401, 'auth/account-login', 'POST', { ...credentials, password: 'not it' })
+  const login = async () => ({
+    Cookie: (await api.send('auth/account-login', 'POST', { ...credentials, deviceName: 'phone' })).headers
+      .get('Set-Cookie')
+      .split(';')[0],
+  })
+  const second = await login()
+  db.sql.exec('UPDATE user_sessions SET last_seen_at=1')
+  const me = await client({ DB: db.binding() }).get('auth/me', first)
+  assert.equal(me.currentSessionId, session.id)
+  assert.deepEqual(me.user, user)
+  assert.equal(me.sessions.length, 2)
+  assert.ok(me.sessions.find((s) => s.current).lastSeenAt > 1)
+  const revoke = 'auth/sessions/' + me.sessions.find((s) => !s.current).id
+  assert.equal((await api.send(revoke, 'DELETE', undefined, first)).status, 204)
+  await api.fails(404, revoke, 'DELETE', undefined, first)
+  assert.equal((await api.get('config', second)).auth.authenticated, false)
+  const third = await login()
+  await api.fails(401, 'auth/password', 'PUT', { currentPassword: 'wrong!', newPassword: 'changed' }, first)
+  await api.put('auth/password', { currentPassword: 'secret', newPassword: 'changed' }, first)
+  assert.equal((await api.get('auth/me', third)).authenticated, false)
+  assert.equal((await api.get('auth/me', first)).sessions.length, 1)
+  await api.fails(401, 'auth/account-login', 'POST', credentials)
+  credentials.password = 'changed'
+  const fourth = await login()
+  await api.post('auth/account-logout', undefined, first)
+  assert.equal((await api.get('auth/me', first)).authenticated, false)
+  db.sql.exec('UPDATE user_sessions SET expires_at=1')
+  assert.equal((await api.get('auth/me', fourth)).authenticated, false)
+})
+
+test('D1 copies legacy data and isolates all personal writes, pins, settings revisions and backup replacement', async (t) => {
+  const db = database(t),
+    api = client(db)
+  const guest = await seed(api)
+  async function register(username, claimLocalData) {
+    const res = await api.send('auth/register', 'POST', { username, password: 'secret', claimLocalData })
+    assert.equal(res.status, 200)
+    assert.equal((await res.json()).hasLegacyData, true)
+    return { Cookie: res.headers.get('Set-Cookie').split(';')[0] }
+  }
+  const alice = await register('alice', true),
+    bob = await register('bob', false)
+  const a = await api.get('backup/export', alice)
+  assert.notEqual(a.pins[0].id, guest.pins[0].id)
+  assert.deepEqual({ ...a, pins: a.pins.map((p) => ({ ...p, id: guest.pins[0].id })) }, guest)
+  const empty = await api.get('backup/export', bob)
+  assert.deepEqual(empty.modes.pve.inventory, {})
+  assert.equal(empty.memo, '')
+  assert.deepEqual(empty.pins, [])
+  await api.fails(
+    404,
+    'auth/sessions/' + (await api.get('auth/me', alice)).currentSessionId,
+    'DELETE',
+    undefined,
+    bob,
+  )
+  const path = 'pins/' + a.pins[0].id
+  await api.fails(404, path, 'PUT', { label: 'no', note: '', color: '#aaaaaa' }, bob)
+  await api.send(path, 'DELETE', undefined, bob)
+  await api.post('auth/claim-legacy', undefined, bob)
+  assert.equal((await api.get('state', bob)).memo, guest.memo)
+  await api.post('backup/import', empty, bob)
+  for (const key of ['levels', 'tasks', 'done', 'inventory'])
+    await api.put(key + '/item?mode=pve', { value: 1 }, bob)
+  await api.put('profile?mode=pve', { ...defaultProfile, level: 5 }, bob)
+  await api.post('memo/items/i', { count: 7 }, bob)
+  await api.put('memo', { content: 'bob' }, bob)
+  await api.post('pins', pin, bob)
+  assert.deepEqual(await api.get('backup/export', alice), a)
+  const rev = { 'X-Settings-Revision': '0123456789abcdef01234567:1' }
+  for (const h of [alice, bob]) {
+    await api.put('settings', extendedSettings, { ...h, ...rev })
+    assert.deepEqual((await api.get('state', h)).settings.lastActivity, extendedSettings.lastActivity)
+  }
+  await api.put('settings', { lastActivity: { at: 2 }, recentRecords: [] }, bob)
+  const updated = (await api.get('state', bob)).settings
+  assert.deepEqual(updated.lastActivity, { at: 2 })
+  assert.deepEqual(updated.recentRecords, [])
+  assert.deepEqual((await api.get('state', alice)).settings.recentRecords, extendedSettings.recentRecords)
+  assert.deepEqual(await api.get('backup/export'), guest)
+  db.sql.exec("CREATE TRIGGER reject_claim BEFORE INSERT ON user_pins BEGIN SELECT RAISE(ABORT,'no'); END")
+  await api.fails(500, 'auth/claim-legacy', 'POST', undefined, bob)
+  assert.equal((await api.get('state', bob)).memo, 'bob')
 })

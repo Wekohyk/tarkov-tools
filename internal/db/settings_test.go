@@ -170,7 +170,7 @@ func TestMapPreferenceDefaultsAndSparseEdits(t *testing.T) {
 	s := testStore(t)
 	// These are the fields actually present in a pre-upgrade database.
 	const old = `{"mode":"pve","mapId":"customs","maps":{"customs":{"style":"2d","layerId":"underground","visible":{"lock":true}}}}`
-	if _, err := s.conn.Exec("INSERT INTO settings VALUES('map_preferences',?)", old); err != nil {
+	if _, err := s.conn.Exec("INSERT INTO settings(key,value) VALUES('map_preferences',?)", old); err != nil {
 		t.Fatal(err)
 	}
 	check := func(style, layer string, labels, enhance bool) {
@@ -222,4 +222,29 @@ func TestMapPreferenceDefaultsAndSparseEdits(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("2d", "underground", true, false)
+}
+
+func TestActivityMergeAndValidation(t *testing.T) {
+	s := testStore(t)
+	ctx := t.Context()
+	p := Settings{Mode: "regular", LastPage: "tasks", LastHash: "#tasks", CompletePrerequisites: new(true), LastActivity: &LastActivity{At: 1, MapID: "reserve", TaskID: "x"}, RecentRecords: []RecentRecord{{At: 1, Kind: "task", ID: "x", Label: "任务", Hash: "#x"}}}
+	if err := s.UpdateSettings(ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Export(ctx)
+	if err != nil || !reflect.DeepEqual(*got.Settings, p) {
+		t.Fatal(got.Settings, err)
+	}
+	if err := s.UpdateSettings(ctx, Settings{CompletePrerequisites: new(false), LastActivity: &LastActivity{At: 2}, RecentRecords: []RecentRecord{}}); err != nil {
+		t.Fatal(err)
+	}
+	st, err := s.State(ctx, "")
+	if err != nil || st.Settings.LastPage != "tasks" || st.Settings.LastActivity.TaskID != "" || *st.Settings.CompletePrerequisites || st.Settings.RecentRecords == nil || len(st.Settings.RecentRecords) > 0 {
+		t.Fatal(st.Settings, err)
+	}
+	for _, bad := range []Settings{{LastHash: "bad"}, {LastPage: "unknown"}, {LastActivity: &LastActivity{At: 1 << 53}}, {LastActivity: &LastActivity{At: 1, MapID: "invalid"}}, {RecentRecords: make([]RecentRecord, 21)}} {
+		if err := s.UpdateSettings(ctx, bad); err != ErrInvalid {
+			t.Fatal(bad, err)
+		}
+	}
 }

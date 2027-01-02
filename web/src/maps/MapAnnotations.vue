@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed } from 'vue'
 import type { Landmark, Marker } from '../types'
 import { markerSummary } from './categories'
@@ -60,10 +61,12 @@ function position(box: LabelBox) {
       :style="{ ...position(tag), color }"
       >{{ items[0].label }}</span
     >
-    <button
-      class="marker group absolute grid place-items-center size-25px -translate-x-1/2 -translate-y-1/2 border-[1.4px] border-current rounded-full z-1 hover:z-4 focus-visible:z-4 shadow-[0_1px_5px_#000b]"
+    <UiButton
+      variant="raw"
+      class="marker absolute grid place-items-center size-25px -translate-x-1/2 -translate-y-1/2 border-[1.4px] border-current rounded-full z-1 hover:z-4 focus-visible:z-4 shadow-[0_1px_5px_#000b]"
       :class="{ 'marker-active z-3': active }"
       :aria-label="title"
+      :tooltip="title"
       :style="{ left: x + 'px', top: y + 'px', '--marker': color }"
       @pointerdown.stop
       @click="emit('select', items)"
@@ -76,13 +79,7 @@ function position(box: LabelBox) {
         <span v-if="mix" class="size-9px border border-well rounded-full" :style="{ background: mix }" />
         {{ items.length }}
       </sup>
-      <span
-        aria-hidden="true"
-        class="hidden group-hover:block group-focus-visible:block absolute bottom-[calc(100%+10px)] w-max max-w-250px text-12px font-500 bg-[#111719] text-ink px-9px py-6px rounded-4px pointer-events-none shadow-[0_2px_8px_#0008] [overflow-wrap:anywhere]"
-      >
-        {{ title }}
-      </span>
-    </button>
+    </UiButton>
   </template>
 </template>
 
@@ -102,13 +99,13 @@ function position(box: LabelBox) {
   border-radius: 4px;
   line-height: 1.3;
 }
-.marker {
+:global(.plan .marker) {
   color: var(--marker);
   background: #131b1c;
 }
-.marker:hover,
-.marker:focus-visible,
-.marker-active {
+:global(.plan .marker:hover),
+:global(.plan .marker:focus-visible),
+:global(.plan .marker-active) {
   background: var(--marker);
   border-color: var(--ink);
   color: var(--well);

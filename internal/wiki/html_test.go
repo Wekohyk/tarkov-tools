@@ -29,7 +29,7 @@ func TestSanitizeWalkthrough(t *testing.T) {
 		t.Fatalf("unexpected sections: %#v", sections)
 	}
 	body := sections[0].HTML
-	for _, bad := range []string{"unrelated", "[edit]", "javascript:", "data:", "bad", "<svg", "<math", "<script", "<style", "<iframe", "onerror", "onclick", "style=", "data-src", "navbox", "scale-to-width", "tiny.gif", "<img src=x>", "src=\"https:"} {
+	for _, bad := range []string{"unrelated", "[edit]", "javascript:", "data:", "bad", "<button", "<details", "<summary", " title=", "<svg", "<math", "<script", "<style", "<iframe", "onerror", "onclick", "style=", "data-src", "navbox", "scale-to-width", "tiny.gif", "<img src=x>", "src=\"https:"} {
 		if strings.Contains(body, bad) {
 			t.Errorf("%q survived sanitization: %s", bad, body)
 		}
@@ -38,7 +38,7 @@ func TestSanitizeWalkthrough(t *testing.T) {
 	if len(images) != 2 || images[0] != first || images[1] != "https://images.fandom.com/full.png" {
 		t.Fatalf("wrong image URLs: %v", images)
 	}
-	for _, want := range []string{`href="https://escapefromtarkov.fandom.com/wiki/Customs#Dorms" target="_blank" rel="noopener noreferrer"`, `<h5>Route &amp; map</h5>`, `<ul class="wiki-gallery">`, `src="/api/wiki/image?url=` + url.QueryEscape(first), `alt="Dorms &amp; truck"`, `<small>Dorms location</small>`, `&lt;img src=x&gt;`} {
+	for _, want := range []string{`href="https://escapefromtarkov.fandom.com/wiki/Customs#Dorms" target="_blank" rel="noopener noreferrer"`, `<h5>Route &amp; map</h5>`, `<ul class="wiki-gallery">`, `<div class="wiki-image" role="button" tabindex="0"`, `src="/api/wiki/image?url=` + url.QueryEscape(first), `alt="Dorms &amp; truck"`, `<small>Dorms location</small>`, `&lt;img src=x&gt;`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q in %s", want, body)
 		}
@@ -77,5 +77,20 @@ func TestEnglishTitle(t *testing.T) {
 		if title := englishTitle(Task{English: "From name", Wiki: raw}); title != want {
 			t.Errorf("%s => %s", raw, title)
 		}
+	}
+}
+
+func TestRelatedItemsCollapse(t *testing.T) {
+	sections, _ := extract(`<h2>Guide</h2><p>Visit the checkpoint and retrieve the key.</p><table><tr><th>Related Quest Items</th></tr><tr><td>Key</td></tr></table>`, "en")
+	if len(sections) != 1 || !strings.Contains(sections[0].HTML, `<div class="wiki-collapse" data-wiki-collapse><div class="wiki-collapse-trigger" role="button" tabindex="0" aria-expanded="false">Related Quest Items</div><div class="wiki-collapse-body" hidden>`) || !strings.Contains(sections[0].HTML, "<td>Key</td>") {
+		t.Fatalf("unexpected collapse: %+v", sections)
+	}
+}
+
+func TestLegacyWikiControls(t *testing.T) {
+	old := `<details><summary>任务相关物品</summary><button type="button" class="wiki-image" aria-label="放大"><img alt="地图"></button></details>`
+	want := collapseStart + "任务相关物品" + collapseBody + imageStart + ` aria-label="放大"><img alt="地图"></div></div></div>`
+	if got := legacyControls.Replace(old); got != want || legacyControls.Replace(got) != want {
+		t.Fatalf("unexpected upgraded markup: %s", got)
 	}
 }

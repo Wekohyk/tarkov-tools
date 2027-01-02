@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import NumberInput from '../ui/NumberInput.vue'
+import UiButton from '../ui/UiButton.vue'
 import { computed, ref } from 'vue'
 import { ChevronDown } from '@lucide/vue'
 import { useSession } from '../session'
@@ -10,7 +12,7 @@ import { calibration, traderKey, type Traders, type TraderState } from './engine
 
 const props = defineProps<{ states: Traders }>()
 const emit = defineEmits<{ filter: [id: string] }>()
-const { mode, progress, busy, saveProfile, notify } = useSession()
+const { mode, progress, busy, saveProfile } = useSession()
 const profile = computed(() => playerProfile(progress.value))
 const editions: Record<Edition, string> = {
   standard: '标准版',
@@ -21,14 +23,16 @@ const editions: Record<Edition, string> = {
 }
 const expanded = ref(true)
 const selected = ref('')
-const target = ref('')
+const target = ref(0)
+const error = ref('')
 const cards = computed(() =>
   Object.values(props.states).filter((s) => s.trader.levels?.length || traderKey(s.trader)),
 )
 const current = computed(() => props.states[selected.value])
 function select(s: TraderState) {
   selected.value = selected.value === s.trader.id ? '' : s.trader.id
-  target.value = s.rep.toFixed(2)
+  error.value = ''
+  target.value = Number(s.rep.toFixed(2))
 }
 function update(change: Partial<PlayerProfile>) {
   return saveProfile({ ...profile.value, ...change })
@@ -39,9 +43,12 @@ async function calibrate(reset = false) {
   const repOverrides = { ...profile.value.repOverrides }
   if (reset) delete repOverrides[id]
   else {
-    const delta = calibration(Number(target.value), state)
-    if (!String(target.value).trim() || !Number.isFinite(delta) || Math.abs(delta) > 50)
-      return notify('请输入有效好感度，校准差值不能超过 50')
+    if (error.value) return
+    const delta = calibration(target.value, state)
+    if (!String(target.value).trim() || !Number.isFinite(delta) || Math.abs(delta) > 50) {
+      error.value = '请输入有效好感度，校准差值不能超过 50'
+      return
+    }
     repOverrides[id] = delta
   }
   if (await update({ repOverrides })) selected.value = ''
@@ -78,22 +85,28 @@ function percent(s: TraderState) {
         :model-value="profile.edition"
         :disabled="busy"
         @update:model-value="update({ edition: $event as Edition })"
-        ><option v-for="(name, id) in editions" :key="id" :value="id">{{ name }}</option></SelectBox
-      >
+        :options="Object.entries(editions).map(([value, label]) => ({ value, label }))"
+      />
       <SelectBox
         label="转生"
         :model-value="String(profile.prestige)"
         :disabled="busy"
         @update:model-value="update({ prestige: Number($event) })"
-        ><option v-for="n in [0, 1, 2, 3]" :key="n" :value="String(n)">转生 {{ n }}</option></SelectBox
+        :options="[0, 1, 2, 3].map((n) => ({ value: String(n), label: '转生 ' + n }))"
+      />
+      <UiButton
+        variant="raw"
+        class="action-link ml-auto"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
       >
-      <button class="action-link ml-auto" :aria-expanded="expanded" @click="expanded = !expanded">
         商人声望 <ChevronDown :size="15" :class="{ 'rotate-180': expanded }" />
-      </button>
+      </UiButton>
     </div>
     <template v-if="expanded">
       <div class="grid gap-6px mt-10px grid-cols-[repeat(auto-fit,minmax(min(100%,132px),1fr))]">
-        <button
+        <UiButton
+          variant="raw"
           v-for="s in cards"
           :key="s.trader.id"
           class="bg-well border rounded-5px p-8px text-left hover:border-amber"
@@ -118,20 +131,31 @@ function percent(s: TraderState) {
           <span class="block h-3px bg-line rounded-full overflow-hidden"
             ><span class="block h-full bg-positive" :style="{ width: percent(s) + '%' }"
           /></span>
-        </button>
+        </UiButton>
       </div>
-      <form v-if="current" class="align-row flex-wrap mt-10px text-13px" @submit.prevent="calibrate()">
+      <form
+        novalidate
+        v-if="current"
+        class="align-row flex-wrap mt-10px text-13px"
+        @submit.prevent="calibrate()"
+      >
         <label class="align-row flex-wrap"
-          >{{ current.trader.name }} · 游戏内当前好感度<input
-            class="field w-94px"
-            type="number"
-            step="0.01"
-            required
+          >{{ current.trader.name }} · 游戏内当前好感度<NumberInput
+            keep-invalid
+            :key="selected"
+            class="!w-94px"
+            aria-label="游戏内当前好感度"
+            :step="0.01"
             v-model="target"
+            @invalid="error = '请输入有效好感度'"
+            @valid="error = ''"
         /></label>
-        <button class="btn-primary" :disabled="busy">保存校准</button>
-        <button type="button" class="btn" :disabled="busy" @click="calibrate(true)">重置校准</button>
-        <button type="button" class="action-link" @click="emit('filter', selected)">只看该商人任务</button>
+        <UiButton variant="primary" type="submit" :disabled="busy">保存校准</UiButton>
+        <UiButton type="button" :disabled="busy" @click="calibrate(true)">重置校准</UiButton>
+        <UiButton variant="raw" type="button" class="action-link" @click="emit('filter', selected)"
+          >只看该商人任务</UiButton
+        >
+        <span v-if="error" role="alert" class="text-negative">{{ error }}</span>
       </form>
       <p class="muted mt-7px">LL 按等级和声望估算，未计交易额。点击商人可校准好感度。</p>
     </template>

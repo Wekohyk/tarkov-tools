@@ -86,6 +86,9 @@ func (c *Client) cached(ctx context.Context, mode, id string) (record, error) {
 	if json.Unmarshal(b, &r) != nil || len(r.Guide.Sections) == 0 {
 		return record{}, nil
 	}
+	for i, section := range r.Guide.Sections {
+		r.Guide.Sections[i].HTML = legacyControls.Replace(section.HTML)
+	}
 	r.Guide.UpdatedAt = updated
 	r.Guide.ExpiresAt = time.Unix(updated, 0).Add(TTL).Unix()
 	r.Guide.Cached = true

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed, shallowRef, useTemplateRef } from 'vue'
 import { ExternalLink, RefreshCw } from '@lucide/vue'
 import { request } from '../api'
@@ -57,9 +58,24 @@ defineExpose({ jump })
 function imageFailed(event: Event) {
   if (event.target instanceof HTMLImageElement) event.target.closest('.wiki-image')?.classList.add('failed')
 }
-function openPicture(event: MouseEvent) {
+function activate(event: MouseEvent | KeyboardEvent) {
   if (!(event.target instanceof Element)) return
-  const img = event.target.closest('.wiki-image')?.querySelector('img')
+  const control = event.target.closest<HTMLElement>('.wiki-image,.wiki-collapse-trigger')
+  if (!control) return
+  if (event instanceof KeyboardEvent) {
+    if (!['Enter', ' '].includes(event.key)) return
+    event.preventDefault()
+    if (event.repeat) return
+  }
+  if (control.classList.contains('wiki-collapse-trigger')) {
+    const body = control.nextElementSibling
+    if (body instanceof HTMLElement && body.classList.contains('wiki-collapse-body')) {
+      body.hidden = !body.hidden
+      control.setAttribute('aria-expanded', String(!body.hidden))
+    }
+    return
+  }
+  const img = control.querySelector('img')
   if (img) picture.value = img
 }
 </script>
@@ -68,10 +84,10 @@ function openPicture(event: MouseEvent) {
   <section class="section-block" aria-labelledby="task-guide-title">
     <div class="between mb-12px">
       <h3 id="task-guide-title" ref="heading" tabindex="-1" class="scroll-mt-84px">任务攻略（Wiki）</h3>
-      <button class="btn py-7px px-11px" :disabled="pending" @click="reload(true)">
+      <UiButton class="py-7px px-11px" :disabled="pending" @click="reload(true)">
         <RefreshCw :size="15" :class="{ 'animate-spin': pending }" />
         {{ pending && guide ? '刷新中…' : '刷新攻略' }}
-      </button>
+      </UiButton>
     </div>
     <div role="status">
       <p v-if="pending && !guide" class="muted">正在读取 Wiki 攻略…</p>
@@ -109,13 +125,14 @@ function openPicture(event: MouseEvent) {
         class="wiki-content"
         :lang="guide.language === 'zh' ? 'zh-CN' : 'en'"
         @error.capture="imageFailed"
-        @click="openPicture"
+        @click="activate"
+        @keydown="activate"
       >
         <div v-for="(part, i) in guide.sections" :key="i">
           <h4 v-if="guide.sections.length > 1 || !/^(任务攻略|攻略|Guide)$/i.test(part.title)">
             {{ part.title }}
           </h4>
-          <!-- Only the Go allowlist renderer supplies this markup and same-origin image buttons. -->
+          <!-- Only allowlisted Wiki renderer output is inserted here. -->
           <div v-html="part.html" />
         </div>
       </div>

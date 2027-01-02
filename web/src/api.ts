@@ -40,7 +40,13 @@ async function httpRequest<T>(path: string, options: RequestOptions): Promise<T>
     throw new Error(`无法连接工具箱，请确认服务已启动且地址正确（${endpoint}）`)
   })
   if (!response.ok) {
-    if (response.status === 401 && path !== 'auth/login') window.dispatchEvent(new Event('session-expired'))
+    // Account credential errors must leave the independent server gate unlocked.
+    const gate = response.headers.get('X-Toolbox-Gate') === 'required'
+    const form = ['auth/login', 'auth/account-login', 'auth/register', 'auth/password'].includes(
+      path.split('?')[0],
+    )
+    if (response.status === 401 && !form && (gate || !path.startsWith('auth/') || path === 'auth/logout'))
+      window.dispatchEvent(new Event('session-expired'))
     const message = await response.json().catch(() => null)
     const hint = response.status === 403 ? '请从工具箱服务地址重新打开页面' : '请检查工具箱服务和代理端口'
     throw new Error(`${message?.error || hint}（HTTP ${response.status} · ${endpoint}）`)

@@ -233,11 +233,11 @@ func (b *sectionBuilder) image(n *html.Node) {
 	}
 	b.images = append(b.images, src)
 	b.hasScreenshot = b.hasScreenshot || w >= 180 || h >= 140
-	fmt.Fprintf(&b.markup, `<button type="button" class="wiki-image" aria-label="放大%s"><img loading="lazy" decoding="async" src="/api/wiki/image?url=%s" alt="%s"`, html.EscapeString(alt), url.QueryEscape(src), html.EscapeString(alt))
+	fmt.Fprintf(&b.markup, imageStart+` aria-label="放大%s"><img loading="lazy" decoding="async" src="/api/wiki/image?url=%s" alt="%s"`, html.EscapeString(alt), url.QueryEscape(src), html.EscapeString(alt))
 	if w > 1 && h > 1 {
 		fmt.Fprintf(&b.markup, ` width="%d" height="%d"`, w, h)
 	}
-	b.markup.WriteString("></button>")
+	b.markup.WriteString("></div>")
 }
 
 // Rebuild from a small set of inert tags. Never serialize upstream attributes,
@@ -296,7 +296,7 @@ func (b *sectionBuilder) write(n *html.Node) {
 						table.write(row)
 					}
 					b.images = append(b.images, table.images...)
-					b.markup.WriteString("<details><summary>" + t + "</summary>" + start + table.markup.String() + end + "</details>")
+					b.markup.WriteString(collapseStart + t + collapseBody + start + table.markup.String() + end + "</div></div>")
 					return
 				}
 				break
@@ -313,3 +313,18 @@ func (b *sectionBuilder) write(n *html.Node) {
 	}
 	b.markup.WriteString(end)
 }
+
+const (
+	collapseStart = `<div class="wiki-collapse" data-wiki-collapse><div class="wiki-collapse-trigger" role="button" tabindex="0" aria-expanded="false">`
+	collapseBody  = `</div><div class="wiki-collapse-body" hidden>`
+	imageStart    = `<div class="wiki-image" role="button" tabindex="0"`
+)
+
+// Upgrade existing allowlisted guide rows even when the Wiki is offline.
+var legacyControls = strings.NewReplacer(
+	`<details><summary>`, collapseStart,
+	`</summary>`, collapseBody,
+	`</details>`, "</div></div>",
+	`<button type="button" class="wiki-image"`, imageStart,
+	`</button>`, "</div>",
+)

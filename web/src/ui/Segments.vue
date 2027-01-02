@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string">
+import UiButton from './UiButton.vue'
 const props = defineProps<{
   options: Record<T, string>
   label: string
@@ -10,7 +11,8 @@ const selected = defineModel<T>({ required: true })
 
 <template>
   <div role="group" :aria-label="label" class="segments">
-    <button
+    <UiButton
+      variant="raw"
       v-for="key in Object.keys(props.options) as T[]"
       :key="key"
       type="button"
@@ -26,6 +28,6 @@ const selected = defineModel<T>({ required: true })
       @click="selected = key"
     >
       {{ options[key] }}
-    </button>
+    </UiButton>
   </div>
 </template>

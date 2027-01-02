@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from './UiButton.vue'
 import { BookmarkPlus } from '@lucide/vue'
 import { useSession } from '../session'
 import type { Item } from '../types'
@@ -12,8 +13,8 @@ async function add() {
 </script>
 
 <template>
-  <button class="btn mt-16px min-h-33px text-12px" :disabled="busy" @click="add">
+  <UiButton class="mt-16px min-h-33px text-12px" :disabled="busy" @click="add">
     <BookmarkPlus :size="15" />
     加入备忘录
-  </button>
+  </UiButton>
 </template>

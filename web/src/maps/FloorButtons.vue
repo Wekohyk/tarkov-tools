@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from '../ui/UiButton.vue'
 import { computed, onMounted, onScopeDispose, useTemplateRef, watch } from 'vue'
 import { Scan } from '@lucide/vue'
 import type { BaseMap, FocusBounds, Style } from '../types'
@@ -45,11 +46,11 @@ if (props.toolbar) {
       class="flex min-w-0 gap-6px"
       :class="toolbar ? 'overflow-x-auto flex-1' : 'flex-wrap'"
     >
-      <button
+      <UiButton
         v-for="{ id, name } in floors"
         :key="id"
         type="button"
-        class="btn grow shrink-0 max-w-full min-h-34px py-5px focus-visible:underline"
+        class="grow shrink-0 max-w-full min-h-34px py-5px focus-visible:underline"
         :class="[
           buttonSize,
           !toolbar && 'whitespace-normal [overflow-wrap:anywhere]',
@@ -59,16 +60,16 @@ if (props.toolbar) {
         @click="floor !== id && emit('choose', id)"
       >
         {{ name }}
-      </button>
+      </UiButton>
     </div>
-    <button
+    <UiButton
       v-if="bounds"
       type="button"
-      class="btn flex-none text-amber min-h-34px px-9px py-5px focus-visible:underline"
+      class="flex-none text-amber min-h-34px px-9px py-5px focus-visible:underline"
       @click="emit('focusFloor', bounds)"
     >
       <Scan :size="15" />
       聚焦楼层
-    </button>
+    </UiButton>
   </div>
 </template>

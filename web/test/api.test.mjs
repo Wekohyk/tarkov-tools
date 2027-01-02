@@ -92,7 +92,9 @@ test('only an expired session returns the app to the login gate', async (t) => {
   const { mock } = t.mock.method(globalThis, 'fetch', async () =>
     Response.json({ error: '令牌错误' }, { status: 401 }),
   )
-  await assert.rejects(request('auth/login', { method: 'POST' }), /令牌错误/)
+  for (const path of ['auth/login', 'auth/account-login', 'auth/register', 'auth/password']) {
+    await assert.rejects(request(path, { method: path === 'auth/password' ? 'PUT' : 'POST' }), /令牌错误/)
+  }
   assert.equal(expired, 0)
   await assert.rejects(request('state?mode=pve'), /令牌错误.*HTTP 401/)
   assert.equal(expired, 1)

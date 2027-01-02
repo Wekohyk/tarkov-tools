@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiButton from './UiButton.vue'
 import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { number } from '../format'
@@ -19,17 +20,24 @@ function to(value: number) {
     class="align-row digits justify-end gap-10px sm:gap-16px text-13px mt-18px text-muted"
   >
     <span class="mr-auto">共 {{ number(total) }} 条</span>
-    <button class="icon-btn border-line" :disabled="page === 0" aria-label="上一页" @click="to(page - 1)">
+    <UiButton
+      variant="icon"
+      class="border-line"
+      :disabled="page === 0"
+      aria-label="上一页"
+      @click="to(page - 1)"
+    >
       <ChevronLeft :size="17" />
-    </button>
+    </UiButton>
     <span>{{ page + 1 }} / {{ count }}</span>
-    <button
-      class="icon-btn border-line"
+    <UiButton
+      variant="icon"
+      class="border-line"
       :disabled="page + 1 >= count"
       aria-label="下一页"
       @click="to(page + 1)"
     >
       <ChevronRight :size="17" />
-    </button>
+    </UiButton>
   </nav>
 </template>

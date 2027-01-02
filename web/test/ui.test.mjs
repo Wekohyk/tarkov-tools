@@ -1,7 +1,8 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import vue from '@vitejs/plugin-vue'
-import { h } from 'vue'
+import { createRenderer, h, nextTick, ssrContextKey } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { amount, comparePrice, duration, matchesItem, money } from '../src/format.ts'
 import {
@@ -21,7 +22,7 @@ import { mapImages, selection, viewOptions } from '../src/maps/atlas.ts'
 import { markerSummary } from '../src/maps/categories.ts'
 import { mapMarkers, searchMap } from '../src/maps/search.ts'
 import { condition, followUps, mapLink, names } from '../src/tasks/tasks.ts'
-import { mockWindow, testVite } from './fixtures.mjs'
+import { mockWindow, taskFixture, testVite } from './fixtures.mjs'
 
 test('floor buttons keep the surface first and mark only the current floor as pressed', async (t) => {
   const vite = await testVite(t, false, [vue()])
@@ -33,7 +34,7 @@ test('floor buttons keep the surface first and mark only the current floor as pr
     assert.doesNotMatch(html, /<select\b/)
     return Array.from(
       html.matchAll(/<button\b[^>]*aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g),
-      ([, pressed, name]) => [name.trim(), pressed === 'true'],
+      ([, pressed, name]) => [name.replace(/<!--.*?-->/g, '').trim(), pressed === 'true'],
     )
   }
   assert.deepEqual(await render('', [], 'surface'), [['地面', true]])
@@ -165,7 +166,7 @@ test('independent reference views use one full image and never synthesize a grou
     const html = await renderToString(h(FloorButtons, { base, floor: 'dorms' }))
     assert.equal((html.match(/中文主图/g) ?? []).length, 1)
     assert.match(html, /aria-label="选择视图"/)
-    assert.match(html, /aria-pressed="true"[^>]*>\s*宿舍楼详图/)
+    assert.match(html.replace(/<!--.*?-->/g, ''), /aria-pressed="true"[^>]*>\s*宿舍楼详图/)
     assert.doesNotMatch(html, /地面|聚焦楼层/)
     assert.equal(mapImages(base, '3d', 'dorms').image, '3d/dorms.webp')
     assert.equal(mapImages(base, '3d', 'dorms').overlay, undefined)
@@ -426,4 +427,237 @@ test('map tags render without pointer targets or focus outlines and show mixed c
   assert.match(html, /撤离点、钥匙与门锁/)
   assert.match(html, /大红厂/)
   assert.doesNotMatch(html, /outline-solid/)
+})
+
+const nativeWidgets =
+  /<(?:select|option|dialog|details|summary)\b|\btype\s*=\s*["'](?:checkbox|number)["']|window\s*\.\s*(?:confirm|alert|prompt)\s*\(|\.showModal\s*\(/i
+test('business views use only custom controls and never expose browser tooltips', () => {
+  const root = new URL('../src/', import.meta.url)
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (!/\.(vue|ts|html|js)$/.test(path)) continue
+    const source = readFileSync(new URL(path, root), 'utf8')
+    assert.doesNotMatch(source, nativeWidgets, path)
+    for (const [tag, name] of source.matchAll(/<([a-z][\w-]*)(?=\s|>)(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+      assert.doesNotMatch(tag, /\s(?:v-bind:|:)?title\s*=/i, path)
+      if (name === 'form') assert.match(tag, /\snovalidate\b/, path)
+    }
+    if (path !== 'ui/UiButton.vue') assert.doesNotMatch(source, /<button\b/i, path)
+    if (path !== 'ui/TextArea.vue') assert.doesNotMatch(source, /<textarea\b/, path)
+    if (!['ui/TextInput.vue', 'ui/NumberInput.vue', 'ui/FilePicker.vue'].includes(path))
+      assert.doesNotMatch(source, /<input\b/i, path)
+    if (path !== 'ui/FilePicker.vue') assert.doesNotMatch(source, /\btype=["']file["']/i, path)
+    else assert.match(source, /<input\b[^>]*\bhidden\b/)
+  }
+})
+
+test('custom controls render accessible SSR markup without native widgets', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { confirmDialog, alertDialog, answer } = await vite.ssrLoadModule('/src/ui/confirm.ts')
+  const pending = confirmDialog({ title: '删除', message: '确认删除？', danger: true })
+  const alert = alertDialog({ title: '完成', message: '已保存' })
+  const cases = [
+    [
+      'SelectBox',
+      { modelValue: 'a', options: [{ value: 'a', label: '选项甲' }], label: '筛选' },
+      /role="combobox".*aria-expanded="false".*选项甲/,
+    ],
+    ['Checkbox', { controlled: true, checked: true, label: '清单' }, /role="checkbox".*aria-checked="true"/],
+    ['Modal', { title: '配图' }, /role="dialog".*配图/],
+    ['Drawer', { title: '工具' }, /role="dialog".*工具/],
+    ['Collapse', { title: '更多' }, /aria-expanded="false".*更多/],
+    ['Tooltip', { text: '提示' }, /触发/],
+    ['TextInput', { type: 'password', error: '无效' }, /显示密码.*无效/],
+    [
+      'NumberInput',
+      { modelValue: 0.25, step: 0.01, controls: true },
+      /role="spinbutton".*inputmode="decimal".*0\.25/,
+    ],
+    ['TextArea', { modelValue: '内容', maxlength: 20, showCount: true }, /内容.*2.*\/ 20/],
+    ['ConfirmDialog', {}, /确认删除？.*取消.*确定/],
+    [
+      'UiButton',
+      { tooltip: '操作提示', disabled: true, variant: 'primary' },
+      /btn-primary.*disabled.*操作提示/,
+    ],
+  ]
+  for (const [name, props, expected] of cases) {
+    const { default: component } = await vite.ssrLoadModule('/src/ui/' + name + '.vue')
+    const html = await renderToString(h(component, props, { default: () => '触发' }))
+    assert.doesNotMatch(html, nativeWidgets, name)
+    assert.doesNotMatch(html, /\stitle\s*=/i, name)
+    assert.match(html, expected, name + ' ' + html)
+  }
+  answer(false)
+  assert.equal(await pending, false)
+  const { default: Dialog } = await vite.ssrLoadModule('/src/ui/ConfirmDialog.vue')
+  const html = await renderToString(h(Dialog))
+  assert.match(html, /已保存/)
+  assert.doesNotMatch(html, /取消/)
+  answer(true)
+  await alert
+})
+
+test('account forms, history and settings render custom controls for guests and users', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { provideSession } = await vite.ssrLoadModule('/src/session.ts')
+  mockWindow(t)
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ missing: [], stale: [] }))
+  async function render(name, loggedIn = false, mode = 'login', enabled = true) {
+    const { default: view } = await vite.ssrLoadModule('/src/' + name + '.vue')
+    const user = loggedIn ? { id: 'u1', username: 'forest', displayName: '林地' } : null
+    const auth = { accountEnabled: enabled, user, authenticated: loggedIn, hasLegacyData: true }
+    const lastActivity = {
+      at: Date.now(),
+      mode: 'pve',
+      device: 'iPhone · Safari',
+      hash: '#tasks?task=a',
+      taskName: '旧任务',
+    }
+    const settings = {
+      lastActivity,
+      recentRecords: [{ ...lastActivity, kind: 'task', id: 'a', label: '旧任务' }],
+    }
+    const html = await renderToString(
+      h({
+        setup() {
+          const session = provideSession({
+            mode: 'regular',
+            config: { maps: [], urls: [], auth },
+            initial: { memo: '', settings },
+          })
+          session.authModalMode.value = mode
+          return () => h(view)
+        },
+      }),
+    )
+    assert.doesNotMatch(html, nativeWidgets, name)
+    assert.doesNotMatch(html, /\stitle\s*=/i, name)
+    return html
+  }
+  assert.match(await render('AuthModal'), /novalidate.*current-password.*登录并同步记录/)
+  assert.match(
+    await render('AuthModal', false, 'register'),
+    /确认密码.*aria-checked="true".*同时导入.*创建账号并登录/,
+  )
+  assert.match(
+    await render('AccountDrawer', true),
+    /林地.*立即同步.*PVE.*旧任务.*iPhone · Safari.*继续上次查看.*最近记录.*账号与设备管理/,
+  )
+  assert.match(await render('AccountDrawer', false, 'login', false), /记录仅保存在当前浏览器/)
+  assert.match(await render('SettingsPage'), /账号与多设备同步.*当前为游客模式.*登录账号.*注册新账号/)
+  assert.match(
+    await render('SettingsPage', true),
+    /林地.*@forest.*立即同步.*退出账号.*导入原有未登录数据.*已登录设备.*修改密码.*novalidate.*更新密码/,
+  )
+})
+
+test('device labels distinguish mobile browsers and time uses local calendar dates', async (t) => {
+  const { detectDeviceName, relativeTime } = await import('../src/device.ts')
+  const now = new Date(2026, 10, 25, 13, 5).getTime()
+  t.mock.method(Date, 'now', () => now)
+  assert.deepEqual(
+    [0, 3, 120, 4320, 14400].map((m) => relativeTime(now - m * 60000)),
+    ['刚刚', '3 分钟前', '2 小时前', '3 天前', '2026/11/15 13:05'],
+  )
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  t.after(() => Object.defineProperty(globalThis, 'navigator', original))
+  for (const [userAgent, label] of [
+    ['iPhone Mac OS X Safari/1', 'iPhone · Safari'],
+    ['Windows Chrome/1 Safari/2 Edg/3', 'Windows · Edge'],
+    ['Android Linux Firefox/1', 'Android · Firefox'],
+    ['Macintosh Chrome/1 Safari/2', 'macOS · Chrome'],
+  ]) {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent } })
+    assert.equal(detectDeviceName(), label)
+  }
+  delete globalThis.navigator
+  assert.equal(detectDeviceName(), '当前设备')
+})
+
+test('workspace restores a saved hash only when no explicit route was provided', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { default: Workspace } = await vite.ssrLoadModule('/src/Workspace.vue')
+  mockWindow(t)
+  t.mock.method(window, 'setTimeout', () => 1)
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ missing: [], stale: [] }))
+  globalThis.document = new EventTarget()
+  globalThis.location = { hash: '' }
+  const targets = []
+  globalThis.history = { replaceState: (_, __, hash) => targets.push(location.hash = hash) }
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.location
+    delete globalThis.history
+  })
+  const render = (lastHash) => renderToString(h(Workspace, {
+    mode: 'regular',
+    config: { maps: [], urls: [] },
+    initial: { memo: '', memoItems: {}, settings: { lastHash } },
+  }))
+  assert.match(await render('#settings'), /账号与多设备同步/)
+  assert.deepEqual(targets, ['#settings'])
+  assert.match(await render('#memo'), /账号与多设备同步/)
+  assert.deepEqual(targets, ['#settings'])
+})
+
+test('restoring another device’s map or task preserves activity until interaction', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { default: Workspace } = await vite.ssrLoadModule('/src/Workspace.vue')
+  const { useSession } = await vite.ssrLoadModule('/src/session.ts')
+  mockWindow(t)
+  globalThis.document = new EventTarget()
+  globalThis.location = { hash: '' }
+  globalThis.history = { replaceState: (_, __, hash) => { location.hash = hash } }
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.location
+    delete globalThis.history
+  })
+  const writes = []
+  const catalog = { missing: [], stale: [], tasks: { a: taskFixture('a'), b: taskFixture('b') } }
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url === '/api/settings' && options.method === 'PUT') writes.push(JSON.parse(options.body))
+    return Response.json(catalog)
+  })
+  // Mount the real setup functions and watchers without the canvas or drawer DOM.
+  const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {} })
+  for (const page of ['maps', 'tasks']) {
+    location.hash = ''
+    writes.length = 0
+    const maps = page === 'maps'
+    const hash = maps ? '#maps?map=customs' : '#tasks?task=a'
+    const lastActivity = { device: '设备 A', at: 123, page, hash, ...(maps ? { mapId: 'customs' } : { taskId: 'a' }) }
+    const settings = { lastHash: hash, lastActivity, mapId: 'customs' }
+    const { default: Page } = await vite.ssrLoadModule(maps ? '/src/maps/MapPage.vue' : '/src/tasks/Tasks.vue')
+    let session, controls
+    const child = {
+      setup(props, context) {
+        session = useSession()
+        session.catalog.value = catalog
+        controls = Page.setup(props, context)
+        return () => null
+      },
+    }
+    const app = renderer.createApp({ ...Workspace, render: () => h(child) }, {
+      mode: 'regular',
+      config: { maps: [{ ...atlas, name: '海关' }], urls: [] },
+      initial: { memo: '', settings, tasks: {}, pins: [] },
+    })
+    app.provide(ssrContextKey, {})
+    app.mount({})
+    await nextTick()
+    await session.mapSettings.saveSettings()
+    assert.deepEqual(writes, [])
+    assert.deepEqual(session.mapSettings.settings.value.lastActivity, lastActivity)
+    if (maps) controls.chooseStyle('3d')
+    else controls.detail.value = 'b'
+    await nextTick()
+    await session.mapSettings.saveSettings()
+    assert.equal(writes.length, 1)
+    assert.equal(writes[0].lastActivity.hash, maps ? hash : '#tasks?task=b')
+    assert.notEqual(writes[0].lastActivity.device, lastActivity.device)
+    app.unmount()
+  }
 })

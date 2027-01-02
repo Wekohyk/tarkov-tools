@@ -40,7 +40,48 @@ export const text = (s: string, n: number) =>
   typeof s === 'string' && s.length <= 2 * n && !/[\0\p{Cs}]/u.test(s) && [...s].length <= n
 export const boolean = (b: unknown) => b === undefined || typeof b === 'boolean'
 export function validateSettings(s: Settings, a: MapRules) {
-  object(s, ['mode', 'mapId', 'panelHidden', 'maps'])
+  object(s, [
+    'mode',
+    'mapId',
+    'panelHidden',
+    'maps',
+    'lastPage',
+    'lastHash',
+    'completePrerequisites',
+    'lastActivity',
+    'recentRecords',
+  ])
+  const page = (p: string) =>
+    ['maps', 'market', 'tasks', 'checklist', 'hideout', 'cultist', 'memo', 'settings'].includes(p)
+  const hash = (h: string) => text(h, 300) && h.startsWith('#')
+  function activity(v: { at: number; device?: string; mode?: Mode }) {
+    check(Number.isSafeInteger(v.at) && v.at > 0)
+    check(v.device === undefined || text(v.device, 80))
+    check(v.mode === undefined || (typeof v.mode === 'string' && Object.hasOwn(modes, v.mode)))
+  }
+  check(s.lastPage === undefined || page(s.lastPage))
+  check(s.lastHash === undefined || hash(s.lastHash))
+  check(boolean(s.completePrerequisites))
+  const v = s.lastActivity
+  if (v !== undefined) {
+    object(v, ['page', 'hash', 'mapId', 'taskId', 'taskName', 'mode', 'at', 'device'])
+    activity(v)
+    check(v.page === undefined || page(v.page))
+    check(v.hash === undefined || hash(v.hash))
+    check(v.mapId === undefined || a.byId.has(v.mapId))
+    check(v.taskId === undefined || validId(v.taskId))
+    check(v.taskName === undefined || text(v.taskName, 120))
+  }
+  if (s.recentRecords !== undefined) {
+    check(Array.isArray(s.recentRecords) && s.recentRecords.length <= 20)
+    for (const r of s.recentRecords) {
+      object(r, ['kind', 'id', 'label', 'sublabel', 'hash', 'mode', 'at', 'device'])
+      activity(r)
+      check(['page', 'map', 'task', 'item'].includes(r.kind) && hash(r.hash))
+      check(text(r.id, 300) && r.id.trim() && text(r.label, 120) && r.label.trim())
+      check(r.sublabel === undefined || text(r.sublabel, 120))
+    }
+  }
   check(s.mode === undefined || (typeof s.mode === 'string' && Object.hasOwn(modes, s.mode)))
   check((s.mapId === undefined || a.byId.has(s.mapId)) && boolean(s.panelHidden))
   if (s.maps === undefined) return
@@ -88,6 +129,7 @@ export function validateBackup(b: Backup, a: MapRules) {
     ids.add(p.id)
   }
   b.pins.sort((x, y) => x.createdAt - y.createdAt || (x.id < y.id ? -1 : 1))
+  if (b.settings === undefined) b.settings = {}
   validateSettings(b.settings, a)
   return b
 }

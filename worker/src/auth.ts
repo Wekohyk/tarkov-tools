@@ -53,3 +53,47 @@ export async function sessionCookie(url: URL, token?: string) {
     (url.protocol === 'https:' ? '; Secure' : '')
   )
 }
+
+export const accountTTL = 2592000
+export function accountCookie(url: URL, raw = '') {
+  return (
+    'toolbox_user=' +
+    raw +
+    '; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=' +
+    (raw ? accountTTL : 0) +
+    (url.protocol === 'https:' ? '; Secure' : '')
+  )
+}
+export function accountToken(request: Request) {
+  return request.headers.get('Cookie')?.match(/(?:^|;\s*)toolbox_user=([^;]+)/)?.[1]
+}
+function hex(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+export async function tokenHash(raw: string) {
+  return hex(await digest(raw))
+}
+export function randomToken() {
+  return hex(crypto.getRandomValues(new Uint8Array(32)).buffer)
+}
+export async function passwordHash(
+  password: string,
+  salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer),
+) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      hash: 'SHA-256',
+      iterations: 100000,
+      salt: Uint8Array.from(salt.match(/../g)!, (b) => parseInt(b, 16)),
+    },
+    key,
+    256,
+  )
+  return ['pbkdf2_sha256', '100000', salt, hex(bits)].join('$')
+}
+export async function verifyPassword(password: string, stored = '') {
+  const salt = stored.split('$')[2]
+  return matches(stored, await passwordHash(password, /^[a-f0-9]{32}$/.test(salt) ? salt : '0'.repeat(32)))
+}

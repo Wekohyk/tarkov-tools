@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import Modal from '../ui/Modal.vue'
+import Tooltip from '../ui/Tooltip.vue'
+import UiButton from '../ui/UiButton.vue'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { X, ZoomIn, ZoomOut } from '@lucide/vue'
-import { useDialog } from '../ui/useDialog'
 
 const props = defineProps<{ picture: HTMLImageElement }>()
 const emit = defineEmits<{ close: [] }>()
-useDialog()
+
 const viewport = useTemplateRef<HTMLDivElement>('viewport')
 const zoom = ref(false)
 const failed = ref(false)
@@ -39,26 +41,29 @@ function loaded(event: Event) {
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
+  <Modal
+    bare
     aria-label="攻略配图"
     class="wiki-lightbox bg-canvas text-ink m-0 p-0 w-full max-w-none h-dvh max-h-none grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)]"
-    @cancel.stop.prevent="emit('close')"
+    @close="emit('close')"
   >
     <header class="align-row bg-panel pt-[max(12px,env(safe-area-inset-top))] px-16px pb-12px">
-      <span class="flex-1 min-w-0 truncate" :title="picture.alt">{{ picture.alt }}</span>
-      <button class="btn flex-none" :disabled="!ready" @click="toggle()">
+      <Tooltip :text="picture.alt"
+        ><span class="flex-1 min-w-0 truncate">{{ picture.alt }}</span></Tooltip
+      >
+      <UiButton class="flex-none" :disabled="!ready" @click="toggle()">
         <component :is="zoom ? ZoomOut : ZoomIn" :size="16" />
         {{ label }}
-      </button>
-      <button class="icon-btn" aria-label="关闭配图" @click="emit('close')"><X :size="17" /></button>
+      </UiButton>
+      <UiButton variant="icon" aria-label="关闭配图" @click="emit('close')"><X :size="17" /></UiButton>
     </header>
     <div ref="viewport" class="flex overflow-auto overscroll-contain" @click.self="emit('close')">
       <div v-if="failed" role="alert" class="flex-none m-auto p-16px max-w-full">
         <p>配图加载失败，请检查网络或查看 Wiki 原文。</p>
-        <button class="btn mt-12px" @click="failed = false">重新加载</button>
+        <UiButton class="mt-12px" @click="failed = false">重新加载</UiButton>
       </div>
-      <button
+      <UiButton
+        variant="raw"
         v-else
         class="flex-none m-auto"
         :class="zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'"
@@ -80,7 +85,7 @@ function loaded(event: Event) {
           @load="loaded"
           @error="failed = true"
         />
-      </button>
+      </UiButton>
     </div>
-  </dialog>
+  </Modal>
 </template>

@@ -126,6 +126,7 @@ function update(b: Backup, a: Atlas, s: Settings, initial: boolean, header?: str
   }
   check(initial || Object.keys(s).length)
   const { maps, ...patch } = s
+  // Activity and history replace the previous snapshot, including an empty history.
   Object.assign(b.settings, patch)
   b.settings.mode ??= 'regular'
   for (const [id, v] of Object.entries(maps ?? {})) {

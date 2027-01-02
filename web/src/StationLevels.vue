@@ -26,10 +26,13 @@ const stations = computed(() =>
         :label="station.name + '等级'"
         :model-value="String(progress.levels[station.id] || 0)"
         @update:model-value="setValue('levels', station.id, +$event)"
-      >
-        <option value="0">未建造</option>
-        <option v-for="n in station.maxLevel" :key="n" :value="String(n)">{{ n }} 级</option>
-      </SelectBox>
+        :options="
+          Array.from({ length: station.maxLevel + 1 }, (_, n) => ({
+            value: String(n),
+            label: n ? n + ' 级' : '未建造',
+          }))
+        "
+      />
     </div>
     <EmptyState v-if="!stations.length" text="暂无设施数据" />
   </Drawer>

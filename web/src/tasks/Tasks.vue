@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Checkbox from '../ui/Checkbox.vue'
+import Tooltip from '../ui/Tooltip.vue'
+import UiButton from '../ui/UiButton.vue'
 import { computed, ref, watch } from 'vue'
 import { ArrowUpRight, GitFork, ChevronDown } from '@lucide/vue'
 import { match } from '../format'
@@ -28,13 +31,11 @@ import TaskTreeNode from './TaskTreeNode.vue'
 import TaskDrawer from './TaskDrawer.vue'
 import TaskStatus from './TaskStatus.vue'
 
-const { catalog, progress } = useSession()
+const { catalog, progress, recordActivity, completePrerequisites: auto } = useSession()
 const query = ref('')
 const trader = ref('')
 const map = ref('')
 const status = ref('')
-const auto = ref(localStorage.getItem('complete-prerequisites') === 'true')
-watch(auto, (value) => localStorage.setItem('complete-prerequisites', String(value)), { flush: 'sync' })
 const views = { route: '推进路线', list: '列表', tree: '任务树' }
 const view = ref<keyof typeof views>('route')
 const presets = {
@@ -75,6 +76,22 @@ const tasks = computed(() => catalog.value!.tasks)
 const selected = computed(() =>
   Object.hasOwn(tasks.value, detail.value) ? tasks.value[detail.value] : undefined,
 )
+watch(detail, () => {
+  const task = selected.value
+  if (!task) return
+  const hash = '#tasks?task=' + encodeURIComponent(task.id)
+  if (location.hash !== hash) history.replaceState(null, '', hash)
+  recordActivity({
+    kind: 'task',
+    id: task.id,
+    label: task.name,
+    sublabel: task.trader.name,
+    hash,
+    page: 'tasks',
+    taskId: task.id,
+    taskName: task.name,
+  })
+})
 const all = computed(() => Object.values(tasks.value).sort(byOrder))
 const traders = computed(() => names(Object.values(states.value).map((s) => s.trader)))
 const maps = computed(() => names(all.value.flatMap((t) => t.maps)))
@@ -147,7 +164,8 @@ function viewTree(task: Task) {
   </Heading>
   <PlayerProfileBar :states="states" @filter="filterTrader" />
   <div class="align-row flex-wrap mb-12px" role="group" aria-label="快捷筛选">
-    <button
+    <UiButton
+      variant="raw"
       v-for="(title, id) in presets"
       :key="id"
       class="segment !flex-none rounded-full border !text-12px"
@@ -156,40 +174,58 @@ function viewTree(task: Task) {
       @click="preset = id"
     >
       {{ title }}
-    </button>
+    </UiButton>
   </div>
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索任务、目标或商人" />
-    <SelectBox v-model="trader" class="filter-select" label="筛选商人">
-      <option value="">全部商人</option>
-      <option v-for="t in traders" :key="t.id" :value="t.id">{{ t.name }}</option>
-    </SelectBox>
-    <SelectBox v-model="map" class="filter-select" label="筛选地图">
-      <option value="">全部地图</option>
-      <option v-for="m in maps" :key="m.id" :value="m.id">{{ m.name }}</option>
-    </SelectBox>
-    <SelectBox v-model="status" class="filter-select" label="筛选状态">
-      <option value="">全部状态</option>
-      <option v-for="(label, i) in labels" :key="label" :value="String(i)">{{ label }}</option>
-    </SelectBox>
+    <SelectBox
+      v-model="trader"
+      class="filter-select"
+      label="筛选商人"
+      :options="[
+        { value: '', label: '全部商人' },
+        ...traders.map(({ id: value, name: label }) => ({ value, label })),
+      ]"
+    />
+    <SelectBox
+      v-model="map"
+      class="filter-select"
+      label="筛选地图"
+      :options="[
+        { value: '', label: '全部地图' },
+        ...maps.map(({ id: value, name: label }) => ({ value, label })),
+      ]"
+    />
+    <SelectBox
+      v-model="status"
+      class="filter-select"
+      label="筛选状态"
+      :options="[
+        { value: '', label: '全部状态' },
+        ...Object.entries(labels).map(([value, label]) => ({ value, label })),
+      ]"
+    />
   </div>
   <div class="subtools">
     <span>匹配 {{ filtered.length }} 项</span>
-    <label v-if="view === 'route'" class="check"
-      ><input v-model="hideDone" type="checkbox" />隐藏已完成</label
-    >
-    <label class="check">
-      <input v-model="auto" type="checkbox" />
-      自动补全前置任务
-    </label>
+    <Checkbox v-if="view === 'route'" class="check" v-model="hideDone" label="隐藏已完成" /><Checkbox
+      class="check"
+      v-model="auto"
+      label="自动补全前置任务"
+    />
   </div>
   <EmptyState v-if="!filtered.length" />
   <template v-else-if="view === 'route'">
     <section v-if="recommendations.picks.length" class="surface mb-14px">
-      <button class="between w-full p-14px" :aria-expanded="showPicks" @click="showPicks = !showPicks">
+      <UiButton
+        variant="raw"
+        class="between w-full p-14px"
+        :aria-expanded="showPicks"
+        @click="showPicks = !showPicks"
+      >
         <strong class="text-amber">下一步优先推荐</strong
         ><ChevronDown :size="16" :class="{ 'rotate-180': showPicks }" />
-      </button>
+      </UiButton>
       <template v-if="showPicks">
         <div
           v-for="({ task, reasons }, i) in recommendations.picks"
@@ -197,32 +233,34 @@ function viewTree(task: Task) {
           class="align-row border-t border-edge px-12px py-8px"
         >
           <span class="digits text-amber text-12px">0{{ i + 1 }}</span>
-          <button
+          <UiButton
+            variant="raw"
             class="align-row flex-wrap flex-1 text-left hover:text-amber [overflow-wrap:anywhere]"
             @click="detail = task.id"
           >
-            <strong>{{ task.name }}</strong
-            ><span class="muted">{{ task.trader.name }}</span
+            <strong>{{ task.name }}</strong><span class="muted">{{ task.trader.name }}</span
             ><span v-for="r in reasons" :key="r" class="badge">{{ r }}</span>
-          </button>
+          </UiButton>
           <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
         </div>
         <div v-if="recommendations.maps.length" class="caption flex-wrap p-12px border-t border-line">
           同图打包
-          <button
+          <UiButton
+            variant="raw"
             v-for="m in recommendations.maps"
             :key="m.map.id"
             class="badge py-5px hover:text-amber"
             @click="bundle(m.map.id)"
           >
             {{ m.map.name }} · {{ m.count }}
-          </button>
+          </UiButton>
         </div>
       </template>
     </section>
     <EmptyState v-if="!groups.length" text="当前筛选下的任务均已完成" />
     <section v-for="g in groups" :key="g.stage.id" class="surface mb-10px">
-      <button
+      <UiButton
+        variant="raw"
         class="w-full text-left p-14px hover:bg-raised"
         :aria-expanded="g.open"
         @click="toggled[g.stage.id] = !g.open"
@@ -238,14 +276,18 @@ function viewTree(task: Task) {
         <span class="block h-3px bg-line mt-10px"
           ><span class="block h-full bg-positive" :style="{ width: (g.done / g.total) * 100 + '%' }"
         /></span>
-      </button>
+      </UiButton>
       <template v-if="g.open">
         <article
           v-for="task in g.rows"
           :key="task.id"
           class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-8px items-center border-t border-line p-12px hover:bg-raised"
         >
-          <button class="text-left [overflow-wrap:anywhere] lt-sm:col-span-full" @click="detail = task.id">
+          <UiButton
+            variant="raw"
+            class="text-left [overflow-wrap:anywhere] lt-sm:col-span-full"
+            @click="detail = task.id"
+          >
             <span class="align-row flex-wrap"
               ><small class="digits text-amber">#{{ task.stageOrder || '—' }}</small
               ><strong class="hover:text-amber">{{ task.name }}</strong
@@ -281,14 +323,15 @@ function viewTree(task: Task) {
                 >{{ r.trader.name }} {{ r.standing > 0 ? '+' : '' }}{{ r.standing.toFixed(2) }}</span
               >
             </span>
-          </button>
-          <button
-            class="icon-btn col-start-2"
+          </UiButton>
+          <UiButton
+            variant="icon"
+            class="col-start-2"
             :aria-label="'查看' + task.name + '任务树'"
             @click="viewTree(task)"
           >
             <GitFork :size="16" />
-          </button>
+          </UiButton>
           <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
         </article>
       </template>
@@ -302,9 +345,8 @@ function viewTree(task: Task) {
         label="选择起点任务"
         :model-value="current.id"
         @update:model-value="focus = $event"
-      >
-        <option v-for="t in filtered" :key="t.id" :value="t.id">{{ t.name }}</option>
-      </SelectBox>
+        :options="filtered.map(({ id: value, name: label }) => ({ value, label }))"
+      />
     </div>
     <ul class="max-w-full overflow-x-auto pt-12px pb-18px list-none">
       <TaskTreeNode
@@ -318,15 +360,15 @@ function viewTree(task: Task) {
     <p v-if="!current.prerequisites.length" class="muted">此任务没有前置任务。</p>
     <h2 class="text-14px mt-24px mb-12px">后续任务</h2>
     <div class="flex flex-wrap gap-8px">
-      <button
+      <UiButton
         v-for="task in next"
         :key="task.id"
-        class="btn max-w-full whitespace-normal [overflow-wrap:anywhere]"
+        class="max-w-full whitespace-normal [overflow-wrap:anywhere]"
         @click="viewTree(task)"
       >
         {{ task.name }}
         <ArrowUpRight :size="14" />
-      </button>
+      </UiButton>
       <span v-if="!next.length" class="muted">暂无后续任务</span>
     </div>
   </section>
@@ -345,7 +387,8 @@ function viewTree(task: Task) {
         :key="task.id"
         class="task-grid row py-12px lt-lg:px-15px lt-md:gap-9px"
       >
-        <button
+        <UiButton
+          variant="raw"
           class="task-link group grid items-center text-left text-12px text-muted gap-y-6px gap-x-12px grid-cols-[auto_minmax(0,1fr)] lg:gap-10px wide:gap-14px lg:col-span-4 lg:grid-cols-[subgrid] lg:text-13px lg:text-[#bfcbc9]"
           @click="detail = task.id"
         >
@@ -354,19 +397,22 @@ function viewTree(task: Task) {
             <small class="row-detail">{{ task.english }}</small>
           </span>
           <span>{{ task.trader.name }}</span>
-          <span class="truncate" :title="task.maps.map((m) => m.name).join('、')">
-            {{ task.maps.map((m) => m.name).join('、') || '不限' }}
-          </span>
+          <Tooltip :text="task.maps.map((m) => m.name).join('、')"
+            ><span class="truncate">
+              {{ task.maps.map((m) => m.name).join('、') || '不限' }}
+            </span></Tooltip
+          >
           <span class="lt-lg:hidden">{{ task.level > 0 ? 'Lv. ' + task.level : '—' }}</span>
-        </button>
-        <button
-          class="link lt-lg:justify-center lt-lg:min-h-36px"
+        </UiButton>
+        <UiButton
+          variant="link"
+          class="lt-lg:justify-center lt-lg:min-h-36px"
           :aria-label="'查看' + task.name + '任务树'"
           @click="viewTree(task)"
         >
           <GitFork :size="14" />
           {{ task.prerequisites.length }}
-        </button>
+        </UiButton>
         <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
       </article>
     </div>
