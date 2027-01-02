@@ -59,6 +59,9 @@ async function calibrate(reset = false) {
   }
   if (await update({ repOverrides })) selected.value = ''
 }
+function compactMoney(value: number) {
+  return value >= 10000 ? value / 10000 + '万 ₽' : value.toLocaleString('zh-CN') + ' ₽'
+}
 function percent(s: TraderState) {
   if (s.lockedByTask) return 0
   const goal = s.nextLevel?.requiredReputation
@@ -134,6 +137,9 @@ function percent(s: TraderState) {
               }}</template
             ><template v-else-if="s.currentLL">· 已满 LL{{ s.currentLL }}</template></span
           >
+          <span v-if="s.nextLevel && s.nextLevel.requiredCommerce > 0" class="block text-11px mb-6px"
+            >交易额 {{ compactMoney(s.nextLevel.requiredCommerce) }}</span
+          >
           <span class="block h-3px bg-line rounded-full overflow-hidden"
             ><span class="block h-full bg-positive" :style="{ width: percent(s) + '%' }"
           /></span>
@@ -163,7 +169,9 @@ function percent(s: TraderState) {
         >
         <span v-if="error" role="alert" class="text-negative">{{ error }}</span>
       </form>
-      <p class="muted mt-7px">LL 按等级和声望估算，未计交易额。点击商人可校准好感度。</p>
+      <p class="muted mt-7px">
+        LL 需同时满足等级、声望与游戏内交易额（未统计当前交易额）。点击商人可校准好感度。
+      </p>
     </template>
   </section>
 </template>

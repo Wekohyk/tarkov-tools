@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddMemo from './ui/AddMemo.vue'
 import Checkbox from './ui/Checkbox.vue'
 import UiButton from './ui/UiButton.vue'
 import { computed, ref, watch } from 'vue'
@@ -34,6 +35,7 @@ const stages = {
   s4: '阶段 4（Lv45–55）',
   track: '专题线',
 }
+const nextHideoutOnly = ref(false)
 const shortOnly = ref(true)
 const expanded = ref('')
 const levels = ref(false)
@@ -50,7 +52,7 @@ watch([progress, catalog, filter], ([, , next], [, , previous]) => {
   if (next !== previous) list.value = undefined
   void reload()
 })
-watch([filter, stage, shortOnly], () => {
+watch([filter, stage, shortOnly, nextHideoutOnly], () => {
   expanded.value = ''
 })
 const rows = computed(() =>
@@ -59,6 +61,7 @@ const rows = computed(() =>
     filter.value === 'hideout' ? '' : stage.value,
     progress.value.profile?.level ?? 1,
     items.value,
+    { nextHideoutOnly: filter.value !== 'task' && nextHideoutOnly.value, levels: progress.value.levels },
   )
     .filter(
       (r) =>
@@ -77,7 +80,7 @@ const estimate = computed(() =>
     ? null
     : rows.value.reduce((total, r) => total + (r.estimate ?? 0), 0),
 )
-const { page, size, visible } = usePaging(rows, 40, [query, filter, stage, shortOnly])
+const { page, size, visible } = usePaging(rows, 40, [query, filter, stage, shortOnly, nextHideoutOnly])
 function toggle(id: string) {
   expanded.value = expanded.value === id ? '' : id
 }
@@ -100,6 +103,7 @@ function toggle(id: string) {
       class="max-w-full"
       :options="Object.entries(stages).map(([value, label]) => ({ value, label }))"
     />
+    <Checkbox v-if="filter !== 'task'" class="check" v-model="nextHideoutOnly" label="仅看藏身处下一级" />
     <Checkbox class="check lg:ml-auto lt-sm:ml-auto" v-model="shortOnly" label="仅看缺口" />
   </div>
   <EmptyState v-if="error" :text="error"><UiButton @click="reload()">重试</UiButton></EmptyState>
@@ -177,27 +181,34 @@ function toggle(id: string) {
             <h2 class="expanded-title">以下物品任选，合计满足需求即可</h2>
             <p class="muted">{{ r.choices.map((id) => items[id]?.name || id).join(' / ') }}</p>
           </div>
-          <Checkbox
-            controlled
-            :checked="s.done"
-            :disabled="busy || pending"
-            @toggle="setValue('done', s.key, Number(!s.done))"
-            v-for="s in r.sources"
-            :key="s.key"
-            class="source-row align-row sm:gap-12px py-12px cursor-pointer border-t border-edge first:border-0 lt-sm:text-12px"
-          >
-            <component
-              :is="s.kind === 'task' ? ListChecks : Layers"
-              :size="15"
-              class="text-muted lt-sm:hidden"
-            />
-            <span class="flex-1" :class="{ 'text-muted line-through': s.done }">
-              {{ s.title }}
-              <small class="block mt-4px">{{ s.detail }}</small>
-            </span>
-            <span v-if="s.fir" class="fir">FIR</span>
-            <b class="digits whitespace-nowrap">× {{ number(s.count) }}</b>
-          </Checkbox>
+          <div v-for="s in r.sources" :key="s.key" class="align-row border-t border-edge first:border-0">
+            <Checkbox
+              controlled
+              :checked="s.done"
+              :disabled="busy || pending"
+              @toggle="setValue('done', s.key, Number(!s.done))"
+              class="source-row align-row sm:gap-12px py-12px cursor-pointer flex-1 min-w-0 lt-sm:text-12px"
+            >
+              <component
+                :is="s.kind === 'task' ? ListChecks : Layers"
+                :size="15"
+                class="text-muted lt-sm:hidden"
+              />
+              <span class="flex-1" :class="{ 'text-muted line-through': s.done }">
+                {{ s.title }}
+                <small class="block mt-4px">{{ s.detail }}</small>
+              </span>
+              <span v-if="s.fir" class="fir">FIR</span>
+              <b class="digits whitespace-nowrap">× {{ number(s.count) }}</b>
+            </Checkbox>
+            <a
+              v-if="s.kind === 'task'"
+              class="action-link flex-none"
+              :href="'#tasks?task=' + encodeURIComponent(s.id)"
+              >查看任务</a
+            >
+          </div>
+          <AddMemo v-if="!r.choices && items[r.id]" :item="items[r.id]" class="mt-10px" />
           <p class="muted mt-12px">勾选后该来源不再计入需求。FIR 表示需要战局中获得，估价仅供参考。</p>
         </div>
       </article>

@@ -436,6 +436,11 @@ const nativeWidgets =
   /<(?:select|option|dialog|details|summary)\b|\btype\s*=\s*["'](?:checkbox|number)["']|window\s*\.\s*(?:confirm|alert|prompt)\s*\(|\.showModal\s*\(/i
 test('business views use only custom controls and never expose browser tooltips', () => {
   const root = new URL('../src/', import.meta.url)
+  const css = readFileSync(new URL('base.css', root), 'utf8')
+  assert.match(
+    css,
+    /:focus,\s*:focus-visible,\s*:focus-within\s*\{\s*outline: none !important;\s*box-shadow: none !important;/,
+  )
   for (const path of readdirSync(root, { recursive: true })) {
     if (!/\.(vue|ts|html|js)$/.test(path)) continue
     const source = readFileSync(new URL(path, root), 'utf8')
@@ -724,4 +729,166 @@ test('profile select resolves every prestige from zero through six', async (t) =
     assert.match(html, new RegExp('转生 ' + prestige))
     assert.doesNotMatch(html, nativeWidgets)
   }
+})
+
+test('planning views SSR show retention, task links, raid tools, commerce and branch penalties', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { provideSession } = await vite.ssrLoadModule('/src/session.ts')
+  mockWindow(t)
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  const item = {
+    id: 'm',
+    name: '标记器',
+    english: 'Marker',
+    short: '标记',
+    shortEN: 'MS2000',
+    width: 1,
+    height: 1,
+    flea: 150,
+    sell: [{ trader: '医生', price: 100 }],
+    buy: [],
+    average: null,
+    base: null,
+    perSlot: 150,
+  }
+  const source = {
+    kind: 'task',
+    id: 'a b',
+    key: 'task-a',
+    title: '标记车队',
+    stage: 's0a',
+    count: 2,
+    fir: true,
+    done: false,
+  }
+  const rows = [
+    {
+      id: 'm',
+      name: item.name,
+      required: 2,
+      owned: 0,
+      shortage: 2,
+      estimate: 300,
+      fir: true,
+      sources: [source],
+    },
+  ]
+  t.mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(
+      url.startsWith('/api/checklist?')
+        ? rows
+        : url.startsWith('/api/catalog')
+          ? catalog
+          : { missing: [], stale: [] },
+    ),
+  )
+  const task = taskFixture('a b', {
+    name: source.title,
+    experience: 500,
+    rewards: ['经验 +500', '医生 声望 +0.01', '物品一', '物品二', '物品三', '物品四'],
+    standingRewards: [{ trader: taskFixture('x').trader, standing: 0.01 }],
+  })
+  const alt = taskFixture('alt', { kappa: true, standingRewards: [{ trader: task.trader, standing: -0.25 }] })
+  const catalog = {
+    mode: 'regular',
+    tasks: { [task.id]: task, alt },
+    traders: {},
+    items: { m: item },
+    markers: {},
+  }
+  async function render(path, props = {}, init) {
+    const { default: View } = await vite.ssrLoadModule('/src/' + path + '.vue')
+    // Seed interaction state after the mocked request resolves, before rendering the original template.
+    const Component = init
+      ? {
+          ...View,
+          async setup(props, ctx) {
+            const state = View.setup(props, ctx)
+            await new Promise((resolve) => setImmediate(resolve))
+            init(state)
+            return state
+          },
+        }
+      : View
+    const html = await renderToString(
+      h({
+        setup() {
+          const session = provideSession({
+            mode: 'regular',
+            config: { maps: [], urls: [] },
+            initial: { tasks: {}, levels: {}, settings: {}, memo: '' },
+          })
+          session.catalog.value = catalog
+          return () => h(Component, props)
+        },
+      }),
+    )
+    assert.doesNotMatch(html, nativeWidgets)
+    return html
+  }
+  const expand = (state) => {
+    state.expanded.value = 'm'
+  }
+  const market = await render('Market', {}, expand)
+  for (const text of [
+    '必留 FIR ×2',
+    '近期急需',
+    '推荐挂跳蚤',
+    '留存与出售建议',
+    '#tasks?task=a%20b',
+    '#checklist',
+  ])
+    assert.ok(market.includes(text), text)
+  const sale = await render('Market', {}, (state) => {
+    expand(state)
+    state.list.value = []
+  })
+  assert.match(sale, /未完成任务与藏身处均不需要/)
+  assert.match(sale, /推荐挂跳蚤/)
+  const checklist = await render('Checklist', {}, expand)
+  for (const text of ['仅看藏身处下一级', '查看任务', '#tasks?task=a%20b', '加入备忘录'])
+    assert.ok(checklist.includes(text), text)
+  assert.match(checklist, /role="checkbox"[^>]*>[\s\S]*?<\/span>\s*<a class="action-link flex-none"/)
+  const prep = {
+    mapName: '海关',
+    tasks: [task],
+    activeCount: 1,
+    availableCount: 0,
+    mapHref: '#maps?map=customs',
+    keys: [{ text: '宿舍钥匙', tasks: [task] }],
+    gearItems: [{ ...item, count: 2, tasks: [task.name] }],
+  }
+  const raid = await render('tasks/RaidPrepCard', { prep, evals: { [task.id]: { availability: 'active' } } })
+  for (const text of ['出击准备 · 海关', '标记车队', '宿舍钥匙', '标记器', '×2', '#maps?map=customs'])
+    assert.ok(raid.includes(text), text)
+  const bar = await render('tasks/PlayerProfileBar', {
+    states: {
+      doctor: {
+        trader: task.trader,
+        currentLL: 1,
+        rep: 0,
+        nextLevel: { requiredReputation: 0.1, requiredPlayerLevel: 10, requiredCommerce: 750000 },
+      },
+    },
+  })
+  assert.match(bar, /交易额 75万 ₽/)
+  assert.match(bar, /未统计当前交易额/)
+  const drawer = await render('tasks/TaskDrawer', {
+    task,
+    all: [task, alt],
+    evaluation: {
+      availability: 'active',
+      checks: [],
+      triggers: [],
+      blockers: [],
+      mutexTargets: [alt],
+      conflictsWith: [alt],
+    },
+  })
+  const comparison = drawer.split('分支收益对比')[1].split('</section>')[0]
+  for (const text of ['当前任务', 'Kappa', '医生 +0.01', '医生 -0.25', '经验 +500', '物品三'])
+    assert.ok(comparison.includes(text), text)
+  assert.equal(comparison.match(/含负声望惩罚/g)?.length, 1)
+  assert.doesNotMatch(comparison, /物品四|医生 声望/)
 })

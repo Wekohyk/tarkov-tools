@@ -14,10 +14,17 @@ import {
   formatPrestigeBadge,
   planPrestige,
 } from './prestige'
+import RaidPrepCard from './RaidPrepCard.vue'
+import { buildRaidPrep } from './raidPrep'
 import PlayerProfileBar from './PlayerProfileBar.vue'
 import Segments from '../ui/Segments.vue'
 import {
   STAGES,
+  isStarterTask,
+  hasPvpKillObjective,
+  regular,
+  traderKey,
+  unlocksJaeger,
   actionable,
   byOrder,
   computeTraders,
@@ -49,6 +56,7 @@ const view = ref<keyof typeof views>('route')
 const presets = {
   normal: '全部可做',
   now: '现在可接',
+  starter: '新手开荒',
   ll: '冲商人 LL',
   kappa: 'Kappa 主干',
   prestige: '转生规划',
@@ -95,6 +103,10 @@ watch(
     includeKappa.value = true
   },
 )
+const hidePvp = ref(false)
+function showPvp(t: Task) {
+  return (preset.value === 'starter' || profile.value.level < 15) && hasPvpKillObjective(t)
+}
 const hideDone = ref(false)
 const showPicks = ref(true)
 const toggled = ref<Record<string, boolean>>({})
@@ -104,6 +116,8 @@ function matchesPreset(t: Task) {
   if (t.faction && t.faction !== 'Any' && t.faction !== profile.value.faction) return false
   if (t.stage === 'track-fence-repair') return preset.value === 'tracks'
   switch (preset.value) {
+    case 'starter':
+      return isStarterTask(t) && (!hidePvp.value || !hasPvpKillObjective(t))
     case 'now':
       return actionable(evals.value[t.id])
     case 'll':
@@ -141,6 +155,24 @@ watch(detail, () => {
 const all = computed(() => Object.values(tasks.value).sort(byOrder))
 const traders = computed(() => names(Object.values(states.value).map((s) => s.trader)))
 const maps = computed(() => names(all.value.flatMap((t) => t.maps)))
+const starter = computed(() => {
+  const ground = all.value.filter(
+    (t) => t.stage === 's0a' && evals.value[t.id].availability !== 'wrong-faction',
+  )
+  const roster = Object.values(states.value)
+  const hunter = roster.find((s) => traderKey(s.trader) === 'jaeger' || s.trader.name === '猎人')
+  const intro =
+    all.value.find(unlocksJaeger) ?? all.value.find((t) => t.english === 'Introduction' || t.name === '初见')
+  return {
+    total: ground.length,
+    done: ground.filter((t) => progress.value.tasks[t.id] === 2).length,
+    intro,
+    unlocked: hunter ? !hunter.lockedByTask : !!intro && progress.value.tasks[intro.id] === 2,
+    ll2: roster.filter(
+      (s) => regular.includes(traderKey(s.trader) ?? '') && !s.lockedByTask && s.currentLL >= 2,
+    ).length,
+  }
+})
 const filtered = computed(() =>
   all.value.filter(
     (t) =>
@@ -153,6 +185,12 @@ const filtered = computed(() =>
         t.objectives.some((o) => match(query.value, o.description, o.english))),
   ),
 )
+const raidPrep = computed(() => {
+  const selected = maps.value.find((m) => m.id === map.value)
+  return (
+    selected && buildRaidPrep(selected.id, selected.name, filtered.value, evals.value, catalog.value!.items)
+  )
+})
 const count = computed(() => all.value.filter((t) => progress.value.tasks[t.id] === 2).length)
 const { page, size, visible } = usePaging(filtered, 40, [
   query,
@@ -160,6 +198,7 @@ const { page, size, visible } = usePaging(filtered, 40, [
   map,
   status,
   preset,
+  hidePvp,
   targetPrestige,
   includeKappa,
 ])
@@ -174,7 +213,7 @@ const recommendations = computed(() =>
   ),
 )
 const activeStage = computed(() => currentMainStage(profile.value.level))
-watch([activeStage, query, trader, map, status, preset, targetPrestige, includeKappa], () => {
+watch([activeStage, query, trader, map, status, preset, hidePvp, targetPrestige, includeKappa], () => {
   toggled.value = {}
 })
 const groups = computed(() => {
@@ -237,6 +276,32 @@ function viewTree(task: Task) {
       {{ title }}
     </UiButton>
   </div>
+  <section v-if="preset === 'starter'" class="surface p-14px mb-14px text-13px">
+    <strong class="text-amber">新手开荒路线（冲 Lv15 跳蚤市场）</strong>
+    <div class="grid gap-10px my-12px sm:grid-cols-2 lg:grid-cols-4 items-center">
+      <div>
+        {{ profile.level >= 15 ? '✓ 已解锁跳蚤市场' : '当前 Lv' + profile.level + ' / 15' }}
+        <div class="h-3px bg-line mt-6px">
+          <div
+            class="h-full bg-positive"
+            :style="{ width: Math.min(100, (profile.level / 15) * 100) + '%' }"
+          />
+        </div>
+      </div>
+      <span>零地带起步 {{ starter.done }} / {{ starter.total }}</span>
+      <span
+        >猎人 Jaeger · {{ starter.unlocked ? '已解锁' : '未解锁' }}
+        <UiButton
+          v-if="!starter.unlocked && starter.intro"
+          variant="link"
+          @click="detail = starter.intro.id"
+          >{{ starter.intro.name }}</UiButton
+        >
+      </span>
+      <span>核心商人 LL2（估算） {{ starter.ll2 }} / {{ regular.length }}</span>
+    </div>
+    <Checkbox class="check" v-model="hidePvp" label="隐藏含 PvP 击杀的任务（适合纯跑图/搜集）" />
+  </section>
   <PrestigePlanner
     v-if="prestigePlan"
     :mode="catalog!.mode"
@@ -285,6 +350,13 @@ function viewTree(task: Task) {
       label="自动补全前置任务"
     />
   </div>
+  <RaidPrepCard
+    v-if="raidPrep?.tasks.length"
+    :key="raidPrep.mapId"
+    :prep="raidPrep"
+    :evals="evals"
+    @open-task="detail = $event"
+  />
   <EmptyState v-if="preset === 'prestige' && !prestigePlan" text="当前模式暂无转生数据，请稍后刷新目录" />
   <EmptyState
     v-else-if="prestigePlan && !prestigePlan.hasTaskRequirements"
@@ -318,6 +390,7 @@ function viewTree(task: Task) {
             class="align-row flex-wrap flex-1 text-left hover:text-amber [overflow-wrap:anywhere]"
             @click="detail = task.id"
           >
+            <span v-if="showPvp(task)" class="badge !text-amber">含 PvP</span>
             <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><strong>{{
               task.name
             }}</strong
@@ -397,6 +470,7 @@ function viewTree(task: Task) {
                 class="badge max-w-full"
                 >{{ evals[task.id].blockers[0] || evals[task.id].triggers[0] }}</span
               >
+              <span v-if="showPvp(task)" class="badge !text-amber">含 PvP</span>
               <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><span
                 v-if="task.kappa"
                 class="badge !text-amber"
@@ -481,6 +555,7 @@ function viewTree(task: Task) {
         >
           <span class="row-title lt-lg:col-span-full text-ink">
             <strong class="row-name group-hover:text-amber">{{ task.name }}</strong>
+            <span v-if="showPvp(task)" class="badge !text-amber">含 PvP</span>
             <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><small
               class="row-detail"
               >{{ task.english }}</small

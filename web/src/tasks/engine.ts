@@ -53,7 +53,7 @@ export function byOrder(a: Task, b: Task) {
     a.name.localeCompare(b.name, 'zh-CN')
   )
 }
-const regular = ['prapor', 'therapist', 'skier', 'peacekeeper', 'mechanic', 'ragman', 'jaeger']
+export const regular = ['prapor', 'therapist', 'skier', 'peacekeeper', 'mechanic', 'ragman', 'jaeger']
 const core = [...regular, 'fence', 'ref']
 const traderIds: Record<string, string> = {
   '54cb50c76803fa8b248b4571': 'prapor',
@@ -66,7 +66,7 @@ const traderIds: Record<string, string> = {
   '579dc571d53a0658a154fbec': 'fence',
   '6617beeaa9cfa777ca915b7c': 'ref',
 }
-export function traderKey(t: Trader) {
+export function traderKey(t: Identity & { normalizedName?: string }) {
   return (
     traderIds[t.id] ??
     [t.normalizedName, t.english, t.id].map((x) => x?.toLowerCase()).find((x) => x && core.includes(x))
@@ -315,6 +315,16 @@ export function actionable(e: TaskEval) {
 export function llRewards(task: Task, states: Traders) {
   return (task.standingRewards ?? []).filter((r) => r.standing > 0 && states[r.trader.id]?.currentLL < 4)
 }
+export function hasPvpKillObjective(task: Task) {
+  const kill = /击杀.*PMC|消灭.*PMC|淘汰.*PMC|\b(?:eliminate|kill)\b.*\bPMC/i
+  return task.objectives.some((o) => kill.test(o.description) || kill.test(o.english))
+}
+export function unlocksJaeger(task: Task) {
+  return !!task.unlocksTraders?.some((t) => traderKey(t) === 'jaeger' || t.name === '猎人')
+}
+export function isStarterTask(task: Task) {
+  return (['s0a', 's0b', 's0c', 's1'].includes(task.stage) && task.level <= 15) || unlocksJaeger(task)
+}
 export function recommendNext(
   tasks: Task[],
   evals: Record<string, TaskEval>,
@@ -342,6 +352,10 @@ export function recommendNext(
       else if (prerequisiteIds?.has(task.id)) add(25, '转生前置')
       if (task.unlocksTraders?.some((u) => states[u.id]?.lockedByTask)) add(100, '解锁商人')
       if (evals[task.id].availability === 'active') add(40, '进行中')
+      if (profile.level < 15 && task.level <= 15) {
+        if (task.experience >= 2500) add(22, '冲 15 级跳蚤')
+        if (!hasPvpKillObjective(task)) add(10, '跑图/搜集友好')
+      }
       if (task.kappa) add(30, 'Kappa 主干')
       if (task.stage === currentMainStage(profile.level))
         add(20, task.stage === 's0a' ? '开局起步' : '当前阶段')
@@ -361,21 +375,46 @@ export function recommendNext(
   return { picks, maps: [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 4) }
 }
 
+export const BEGINNER_STATIONS = [
+  ['workbench', '工作台', 'Lv1 解锁武器改装与弹药制作'],
+  ['medstation', '医疗站', 'Lv1 制作开荒任务医疗包（如 Salewa）'],
+  ['lavatory', '卫生间', 'Lv1 制作前期任务物资（无须耗电）'],
+  ['generator', '发电机', '基础供电，解锁多数制作设施'],
+  ['nutrition unit', '营养部', '制作补给并满足前期任务与转生条件'],
+  ['intelligence center', '情报中心', '降低 Scav 冷却并关联高阶转生'],
+  ['rest space', '休息区', '加快状态恢复，转生必备设施'],
+] as const
+
+export function beginnerStationNote(station: Identity): string {
+  const english = station.english?.toLowerCase().replace(/[\s_-]+/g, '')
+  return (
+    BEGINNER_STATIONS.find(
+      ([en, zh]) => english === en.replaceAll(' ', '') || station.name.includes(zh),
+    )?.[2] ?? ''
+  )
+}
+
+export function nearStage(stage: string, level: number) {
+  const current = Number(currentMainStage(level)[1])
+  return stage.slice(0, 2) === 's' + current || stage.slice(0, 2) === 's' + (current + 1)
+}
+
 export function filterChecklist(
   rows: Requirement[],
   filter: string,
   level: number,
   items: Record<string, Item>,
+  opts?: { nextHideoutOnly?: boolean; levels?: Record<string, number> },
 ) {
-  if (!filter) return rows
-  const current = Number(currentMainStage(level)[1])
+  if (!filter && !opts?.nextHideoutOnly) return rows
   return rows.flatMap((row) => {
     const sources = row.sources.filter((s) => {
-      if (s.kind === 'hideout') return true
+      if (s.kind === 'hideout') return !opts?.nextHideoutOnly || s.level === (opts.levels?.[s.id] ?? 0) + 1
+      if (!filter) return true
       const stage = s.stage ?? ''
       if (filter === 'track') return stage.startsWith('track-')
       const group = stage.slice(0, 2)
-      return filter === 'near' ? group === 's' + current || group === 's' + (current + 1) : group === filter
+      return filter === 'near' ? nearStage(stage, level) : group === filter
     })
     if (!sources.length) return []
     const pending = sources.filter((s) => !s.done)

@@ -21,11 +21,22 @@ const { catalog, config, progress } = useSession()
 const badge = computed(() =>
   formatPrestigeBadge(taskPrestigeTargets(prestigeTiers(catalog.value!), props.task.id)),
 )
-const rewards = computed(() =>
-  props.task.rewards.filter(
-    (r) => !props.task.standingRewards?.some((s) => r.startsWith(s.trader.name + ' 声望 ')),
-  ),
-)
+function mainRewards(task: Task) {
+  const rewards = task.rewards.filter(
+    (r) => !task.standingRewards?.some((s) => r.startsWith(s.trader.name + ' 声望 ')),
+  )
+  if (task.experience && !rewards.some((r) => r.startsWith('经验 ')))
+    rewards.unshift('经验 +' + task.experience)
+  return rewards
+}
+const rewards = computed(() => mainRewards(props.task))
+const branches = computed(() => {
+  const alternatives = [...props.evaluation.mutexTargets, ...props.evaluation.conflictsWith]
+  return [...new Map([props.task, ...alternatives].map((t) => [t.id, t])).values()].map((branch) => ({
+    branch,
+    highlights: mainRewards(branch).slice(0, 4),
+  }))
+})
 const items = computed(() => catalog.value!.items)
 const tasks = computed(() => catalog.value!.tasks)
 const next = computed(() => followUps(props.all, props.task.id))
@@ -130,6 +141,39 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
           时本任务失败</span
         ><ChevronRight :size="14" />
       </UiButton>
+      <h4 class="mt-14px">分支收益对比</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-10px mt-10px">
+        <UiButton
+          v-for="{ branch, highlights } in branches"
+          :key="branch.id"
+          variant="raw"
+          class="p-10px text-left text-12px border rounded-5px bg-well self-stretch"
+          :class="branch.id === task.id ? 'border-amber cursor-default' : 'border-line hover:border-amber'"
+          :aria-current="branch.id === task.id"
+          @click="branch.id !== task.id && emit('choose', branch.id)"
+        >
+          <span class="block muted"
+            >{{ branch.id === task.id ? '当前任务' : '查看分支 ↗' }} · {{ branch.trader.name }}</span
+          >
+          <strong>{{ branch.name }}</strong> <span v-if="branch.kappa" class="badge !text-amber">Kappa</span>
+          <span class="block mt-8px muted">声望变动</span>
+          <span v-if="!branch.standingRewards?.length">无</span>
+          <span
+            v-for="(reward, i) in branch.standingRewards"
+            :key="i"
+            class="badge mr-4px mt-4px"
+            :class="reward.standing < 0 ? '!text-negative' : '!text-positive'"
+            >{{ reward.trader.name }} {{ reward.standing > 0 ? '+' : ''
+            }}{{ reward.standing.toFixed(2) }}</span
+          >
+          <strong v-if="branch.standingRewards?.some((r) => r.standing < 0)" class="block mt-4px text-amber"
+            >含负声望惩罚</strong
+          >
+          <span class="block mt-8px muted">主要奖励</span>
+          <span v-for="(reward, i) in highlights" :key="i" class="block mt-4px">{{ reward }}</span>
+          <span v-if="!highlights.length">暂无奖励资料</span>
+        </UiButton>
+      </div>
     </DetailSection>
     <DetailSection title="任务目标">
       <div

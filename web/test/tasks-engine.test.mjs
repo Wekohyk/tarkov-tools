@@ -4,6 +4,9 @@ import { effectScope } from 'vue'
 import { defaultProfile, taskFixture as task, mockWindow, testVite } from './fixtures.mjs'
 import {
   STAGES,
+  beginnerStationNote,
+  hasPvpKillObjective,
+  isStarterTask,
   currentMainStage,
   computeTraders,
   evaluateTasks,
@@ -12,6 +15,8 @@ import {
   calibration,
   byOrder,
 } from '../src/tasks/engine.ts'
+import { buildLootIndex, sellAdvice, keepVerdict } from '../src/lootAdvisor.ts'
+import { buildRaidPrep } from '../src/tasks/raidPrep.ts'
 import { labels } from '../src/tasks/tasks.ts'
 import { prestigeFixture, collector, fourth } from './prestige-fixture.mjs'
 import {
@@ -360,4 +365,135 @@ test('prestige priority scores and direct task badges', () => {
     ['转生目标', '转生前置'],
   )
   assert.equal(formatPrestigeBadge(taskPrestigeTargets(prestigeFixture('regular'), fourth)), '转生 4 必备')
+})
+
+test('loot index combines direct and shared shortages without duplicating choice inventory', () => {
+  const future = { kind: 'task', stage: 's3', count: 3, fir: true }
+  const soon = { kind: 'task', stage: 's2', count: 2 }
+  const bench = { kind: 'hideout', id: 'bench', level: 2, count: 1 }
+  const rows = [
+    { id: 'a', owned: 1, sources: [future, { ...soon, done: true }] },
+    { id: 'choice', choices: ['a', 'b', 'b'], owned: 1, sources: [soon] },
+    { id: 'c', owned: 1, sources: [bench] },
+    { id: 'd', owned: 0, sources: [future] },
+  ]
+  const { a, b, c, d } = buildLootIndex(rows, 5, { bench: 1 })
+  assert.deepEqual(a, {
+    totalRequired: 5,
+    owned: 1,
+    shortage: 3,
+    firCount: 3,
+    firNeeded: true,
+    nearNeeded: true,
+    sources: [future, soon],
+  })
+  assert.equal(b.owned, 0)
+  assert.equal(b.shortage, 1)
+  assert.equal(c.nearNeeded, true)
+  assert.equal(d.nearNeeded, false)
+  assert.equal(buildLootIndex(rows, 5, {}).c.nearNeeded, false)
+  const item = { sell: [{ trader: '医生', price: 99 }], flea: 100 }
+  assert.equal(keepVerdict(a, item).badge, '必留 FIR ×3')
+  assert.equal(keepVerdict(b, item).kind, 'keep')
+  assert.equal(keepVerdict(c, item).kind, 'owned')
+  assert.equal(keepVerdict(undefined, item).kind, 'sell')
+  assert.equal(sellAdvice(item).channel, 'flea')
+  assert.equal(sellAdvice({ ...item, flea: 99 }).channel, 'trader')
+  assert.equal(sellAdvice({ ...item, flea: null }).label, '直接卖给 医生')
+  assert.equal(sellAdvice({ sell: [], flea: 1 }).channel, 'flea')
+  assert.equal(sellAdvice({ sell: [], flea: null }).channel, 'none')
+})
+
+test('raid prep orders actionable tasks, scopes keys and counts mandatory gear', () => {
+  const maps = [{ id: 'a b', name: '工厂' }]
+  const obj = (item, description = '', count = 1) => ({ items: [item], description, count })
+  const tasks = [
+    task('next', {
+      maps,
+      keys: ['工厂  甲', '森林  乙', '丙'],
+      objectives: [obj('m'), obj('c'), obj('j'), obj('x', '藏匿'), obj('y'), { ...obj('m'), optional: true }],
+    }),
+    task('active', { maps, stageOrder: 50, keys: ['甲', '甲'], objectives: [obj('m', '', 2)] }),
+    task('wrong', { maps, faction: 'BEAR' }),
+    task('repair', { maps, stage: 'track-fence-repair' }),
+    task('other'),
+  ]
+  const items = Object.fromEntries(
+    ['MS2000', '无线摄像头', 'Jammer', '工具', '普通'].map((name, i) => ['mcjxy'[i], { name }]),
+  )
+  const prep = buildRaidPrep('a b', '工厂', tasks, evaluate(catalog(...tasks), { active: 1 }), items)
+  assert.deepEqual(
+    prep.tasks.map((t) => t.id),
+    ['active', 'next'],
+  )
+  assert.deepEqual([prep.activeCount, prep.availableCount, prep.mapHref], [1, 1, '#maps?map=a%20b'])
+  assert.deepEqual(
+    prep.keys.map((k) => [k.text, k.tasks.length]),
+    [
+      ['甲', 2],
+      ['丙', 1],
+    ],
+  )
+  assert.deepEqual(
+    prep.gearItems.map((i) => [i.id, i.count]),
+    [
+      ['m', 3],
+      ['c', 1],
+      ['j', 1],
+      ['x', 1],
+    ],
+  )
+  assert.deepEqual(prep.gearItems[0].tasks, ['active', 'next'])
+})
+
+test('next hideout level recomputes all figures and preserves matching task sources', () => {
+  const source = { kind: 'hideout', id: 'bench', level: 2, count: 3 }
+  const rows = [
+    {
+      id: 'x',
+      owned: 1,
+      sources: [
+        source,
+        { ...source, level: 3, fir: true },
+        { ...source, done: true, fir: true },
+        { kind: 'task', stage: 's2', count: 1 },
+      ],
+    },
+  ]
+  const opts = { nextHideoutOnly: true, levels: { bench: 1 } }
+  const [r] = filterChecklist(rows, 's1', 5, { x: { flea: 25 } }, opts)
+  assert.deepEqual([r.sources.length, r.required, r.shortage, r.fir, r.estimate], [2, 3, 2, false, 50])
+  assert.equal(filterChecklist(rows, '', 5, {}, opts)[0].required, 4)
+  assert.equal(filterChecklist(rows, 's1', 5, {}, { nextHideoutOnly: true }).length, 0)
+  assert.equal(filterChecklist(rows, '', 5, {}), rows)
+  assert.match(beginnerStationNote({ english: 'Nutrition-Unit', name: '' }), /补给/)
+  assert.match(beginnerStationNote({ name: '医疗站' }), /Salewa/)
+  assert.equal(beginnerStationNote({ name: '仓库' }), '')
+})
+
+test('starter route includes Jaeger and applies experience and non-PvP bonuses only below 15', () => {
+  const early = task('early', { level: 15, stage: 's1', experience: 2500 })
+  assert.ok(isStarterTask(early))
+  assert.ok(!isStarterTask({ ...early, level: 16 }))
+  assert.ok(isStarterTask({ ...early, stage: 's3', unlocksTraders: [hunter] }))
+  for (const description of ['消灭 3 名 PMC', '击杀PMC', '淘汰敌方 PMC'])
+    assert.ok(hasPvpKillObjective({ ...early, objectives: [{ description }] }))
+  const pvp = { ...early, id: 'pvp', objectives: [{ english: 'Eliminate 3 PMCs' }] }
+  assert.ok(hasPvpKillObjective(pvp))
+  const picks = (level) =>
+    recommendNext(
+      [early, pvp],
+      { early: { availability: 'available' }, pvp: { availability: 'available' } },
+      {},
+      { ...defaultProfile, level },
+    ).picks
+  assert.deepEqual(
+    picks(14).map((t) => t.score),
+    [52, 42],
+  )
+  assert.deepEqual(
+    picks(15).map((t) => t.score),
+    [20, 20],
+  )
+  assert.match(picks(1)[0].reasons.join(), /冲 15 级跳蚤.*跑图/)
 })
