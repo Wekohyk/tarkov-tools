@@ -131,7 +131,25 @@ type OtherRequirement struct {
 	Traders             []Ref
 }
 
+type PrestigeCondition struct {
+	ID, Description, Type string
+	Optional              bool
+	PlayerLevel           int
+	Task                  Ref
+	Status                []string
+	Skill                 string
+	Level                 int
+	Station               Ref
+	StationLevel          int
+	Items                 []Ref
+	Count                 Quantity
+	FoundInRaid           bool
+}
+
 type Prestige struct {
+	Name          string
+	Conditions    []PrestigeCondition
+	Rewards       Rewards
 	ID            string
 	PrestigeLevel int
 }

@@ -43,7 +43,7 @@ async function download(key: string, name: Resource, signal: AbortSignal) {
   }
 }
 async function load(mode: Mode, a: Atlas, force: boolean): Promise<Snapshot> {
-  const cacheKey = 'catalog:v1:' + mode
+  const cacheKey = 'catalog:v2:' + mode
   const old = live.get(mode) ?? (await get<Snapshot>(cacheKey))
   if (!force && old && old.expires > Date.now()) {
     live.set(mode, old)

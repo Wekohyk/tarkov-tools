@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	cacheSchemaVersion = 2
+	cacheSchemaVersion = 3
 	BaseURL            = "https://json.tarkov.dev"
 	TTL                = 12 * time.Hour
 	maxSize            = 48 << 20

@@ -206,7 +206,13 @@ func TestUpgradeLegacyTaskCache(t *testing.T) {
 			w.WriteHeader(403)
 			return
 		}
-		io.WriteString(w, `{"data":{"prestige":[{"id":"p","prestigeLevel":2}],"tasks":{"q":{
+		io.WriteString(w, `{"data":{"prestige":[{"id":"p","name":"tier","prestigeLevel":2,"conditions":[
+ {"type":"playerLevel","playerLevel":30},
+ {"type":"taskStatus","task":{"id":"q"},"count":null,"status":["complete"]},
+ {"type":"skill","skill":"Strength","level":10},
+ {"type":"hideoutStation","station":"s","stationLevel":2},
+ {"type":"haveItem","items":["r"],"count":15000000,"foundInRaid":true}
+ ],"rewards":{"items":[{"item":"r","count":1}]}}],"tasks":{"q":{
  "requiredPrestige":"p","factionName":"BEAR","kappaRequired":true,"restartable":true,"lightkeeperRequired":true,
  "availableDelaySecondsMin":10,"availableDelaySecondsMax":20,
  "traderRequirements":[{"requirementType":"reputation","compareMethod":">=","value":0.25,"trader":"f"}],
@@ -215,7 +221,7 @@ func TestUpgradeLegacyTaskCache(t *testing.T) {
  "startRewards":{"traderUnlock":["f"]}}}}}`)
 	})
 	ctx := t.Context()
-	old := db.CacheEntry{ETag: "legacy", UpdatedAt: time.Now().Unix(), Payload: []byte(`{"data":{"tasks":{"q":{"name":"old"}}}}`)}
+	old := db.CacheEntry{ETag: "legacy", UpdatedAt: time.Now().Unix(), Payload: []byte(`{"schema":2,"data":{"tasks":{"q":{"name":"old"}}}}`)}
 	if err := c.store.SaveCache(ctx, "regular/tasks", old); err != nil {
 		t.Fatal(err)
 	}
@@ -229,13 +235,18 @@ func TestUpgradeLegacyTaskCache(t *testing.T) {
 		if _, stale, err := c.loadOne(ctx, r, false); stale || err != nil {
 			t.Fatal(stale, err)
 		}
+		p := d.Prestige[0]
+		x := p.Conditions
+		if p.Name != "tier" || len(x) != 5 || x[0].PlayerLevel != 30 || x[1].Task != "q" || x[1].Count != 0 || x[1].Status[0] != "complete" || x[2].Skill != "Strength" || x[2].Level != 10 || x[3].Station != "s" || x[3].StationLevel != 2 || x[4].Items[0] != "r" || x[4].Count != 15000000 || !x[4].FoundInRaid || p.Rewards.Items[0].Count != 1 {
+			t.Fatal(p)
+		}
 		q := d.Tasks.Tasks["q"]
 		if !q.Restartable || !q.KappaRequired || !q.LightkeeperRequired || q.FactionName != "BEAR" || q.AvailableDelaySecondsMin != 10 || q.AvailableDelaySecondsMax != 20 || q.RequiredPrestige != "p" || d.Prestige[0].PrestigeLevel != 2 || q.TraderRequirements[0].Value != .25 || q.FailConditions[0].Task != "b" || q.OtherRequirements[0].VariableID != "v" || q.StartRewards.TraderUnlock[0] != "f" {
 			t.Fatal(q)
 		}
 	}
 	entry, err := c.store.Cache(ctx, r.key)
-	if err != nil || calls.Load() != 2 || !bytes.Contains(entry.Payload, []byte(`"schema":2`)) {
+	if err != nil || calls.Load() != 2 || !bytes.Contains(entry.Payload, []byte(`"schema":3`)) {
 		t.Fatal(calls.Load(), err)
 	}
 }

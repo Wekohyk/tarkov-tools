@@ -126,3 +126,41 @@ func TestTaskSources(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestPrestigeCatalog(t *testing.T) {
+	atlas, err := LoadAtlas()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d td.Data
+	d.Items.Items = map[string]td.Item{"r": {Named: td.Named{Name: "卢布"}}}
+	d.Hideout = map[string]td.Station{"s": {Named: td.Named{Name: "情报中心"}}}
+	d.TaskText = td.Translations{ZH: map[string]string{"desc": "达到等级", "one": "第一次"}, EN: map[string]string{"desc": "reach level"}}
+	for i := 6; i > 0; i-- {
+		d.Prestige = append(d.Prestige, td.Prestige{PrestigeLevel: i})
+	}
+	d.Prestige[5].Name = "one"
+	p := &d.Prestige[2]
+	p.Conditions = []td.PrestigeCondition{
+		{Type: "playerLevel", Count: 40, Description: "desc"},
+		{Type: "taskStatus", Task: "q", Status: []string{"complete"}},
+		{Type: "skill", Skill: "Strength", Level: 15},
+		{Type: "hideoutStation", Station: "s", StationLevel: 1},
+		{Type: "haveItem", Items: []td.Ref{"r"}, Count: 15000000, FoundInRaid: true},
+	}
+	p.Rewards.Items = []td.Ingredient{{Item: "r", Count: 5}}
+	c := Build("pve", &d, atlas)
+	if len(c.Prestiges) != 6 || c.Prestiges[0].Name != "第一次" {
+		t.Fatal(c.Prestiges)
+	}
+	for i, v := range c.Prestiges {
+		if v.Level != i+1 {
+			t.Fatal(v)
+		}
+	}
+	tier := c.Prestiges[3]
+	x := tier.Conditions
+	if tier.Name != "转生 4" || tier.Rewards[0] != "卢布 × 5" || len(x) != 5 || x[0].Description != "达到等级" || x[0].English != "reach level" || x[0].PlayerLevel != 40 || x[1].TaskID != "q" || x[1].TaskStatus[0] != "complete" || x[2].Skill != "Strength" || x[2].SkillLevel != 15 || x[3].StationName != "情报中心" || x[3].StationLevel != 1 || x[4].ItemName != "卢布" || x[4].Count != 15000000 || !x[4].FIR {
+		t.Fatal(tier)
+	}
+}

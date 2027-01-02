@@ -13,6 +13,14 @@ import {
   byOrder,
 } from '../src/tasks/engine.ts'
 import { labels } from '../src/tasks/tasks.ts'
+import { prestigeFixture, collector, fourth } from './prestige-fixture.mjs'
+import {
+  planPrestige,
+  defaultTargetPrestige,
+  prestigeTiers,
+  taskPrestigeTargets,
+  formatPrestigeBadge,
+} from '../src/tasks/prestige.ts'
 
 const doctor = {
   ...task('a').trader,
@@ -235,4 +243,121 @@ test('profile and status mutations use mode-specific URLs and refresh progress',
     ['/api/state?mode=pve', 'GET', undefined],
   ])
   assert.equal(session.progress.value.tasks.updated, 2)
+})
+
+for (const mode of ['regular', 'pve']) {
+  const tiers = prestigeFixture(mode)
+  for (const level of [1, 2, 3, 4, 5, 6])
+    test(mode + ' prestige ' + level + ' checks, route and manual gates', () => {
+      const ids =
+        mode === 'regular'
+          ? [
+              '6761f28a022f60bb320f3e95',
+              '6761ff17cdc36bd66102e9d0',
+              '6848100b00afffa81f09e365',
+              fourth,
+              collector,
+              collector,
+            ]
+          : [null, '6aad73ddedf6e9696e0f60d4', '6aad73e67a336545ed0657f3', null, collector, collector]
+      const required = ids[level - 1]
+      const c = catalog(
+        ...ids.filter(Boolean).map((id) => task(id)),
+        task('new-beginning-2'),
+        task('new-beginning-3'),
+        task(collector, {
+          prerequisites: [edge('a')],
+          traderRequirements: [
+            ...Array.from({ length: 7 }, (_, i) => ({
+              trader: { id: String(i), name: '商人' + i },
+              type: 'level',
+              value: 4,
+            })),
+            { trader: fence, type: 'reputation', value: 3 },
+          ],
+        }),
+        task('a', { prerequisites: [edge('b'), edge('wrong')] }),
+        task('b', { prerequisites: [edge('a')] }),
+        task('wrong', { faction: 'BEAR', kappa: true }),
+        task('extra', { kappa: true }),
+        task('repair', { kappa: true, stage: 'track-fence-repair' }),
+      )
+      c.prestiges = tiers.toReversed()
+      const progress = {
+        profile: { ...defaultProfile, level: 40, prestige: 3 },
+        tasks: { b: 2 },
+        levels: { '5d484fdf654e7600691aadf8': 1 },
+        inventory: { rub: 99999999 },
+      }
+      const states = computeTraders(c, progress),
+        evals = evaluateTasks(c, progress, states)
+      const plan = planPrestige(c, progress, states, evals, level)
+      assert.equal(defaultTargetPrestige(prestigeTiers(c), 3), 4)
+      assert.equal(defaultTargetPrestige(tiers, 6), 6)
+      assert.equal(plan.alreadyReached, level <= 3)
+      assert.equal(plan.missingPrevPrestige, level > 4 ? level - 1 : 0)
+      assert.deepEqual([...plan.directTaskIds], required ? [required] : [])
+      assert.equal(plan.hasTaskRequirements, !!required)
+      assert.equal(plan.checks.find((x) => x.task)?.task, c.tasks[required])
+      const levels = mode === 'regular' ? [25, 30, 35, 40, 47, 47] : [15, 25, 35, 40, 47, 47]
+      const cash = mode === 'regular' ? [10, 15, 15, 15, 20, 20] : [5, 10, 15, 15, 20, 20]
+      assert.equal(plan.checks[0].label, 'PMC 等级 ≥ Lv' + levels[level - 1])
+      assert.equal(plan.checks[0].status, level <= 4 ? 'done' : 'todo')
+      const labels = (kind) => plan.checks.filter((x) => x.kind === kind).map((x) => x.label)
+      assert.deepEqual(labels('haveItem'), ['卢布 × ' + cash[level - 1] + ',000,000'])
+      assert.deepEqual(
+        labels('skill'),
+        level === 1
+          ? []
+          : level <= 3
+            ? ['力量 Lv10', '耐力 Lv10', '魅力 Lv7']
+            : level === 4
+              ? ['力量 Lv15', '耐力 Lv15', '魅力 Lv12']
+              : ['力量 Lv20', '耐力 Lv20', '魅力 Lv20'],
+      )
+      assert.deepEqual(
+        labels('hideoutStation'),
+        mode === 'pve' && level === 1
+          ? []
+          : level < 5
+            ? ['情报中心 Lv1', '休息区 Lv2', '营养部 Lv2']
+            : ['情报中心 Lv2', '安保 Lv3', '休息区 Lv3'],
+      )
+      assert.equal(plan.manualCount, level === 1 ? 1 : 4)
+      for (const x of plan.checks.filter((x) => ['skill', 'haveItem'].includes(x.kind)))
+        assert.equal(x.status, 'manual')
+      assert.equal(plan.requiresCollector, level >= 5)
+      if (level < 5) {
+        assert.deepEqual(plan.plannedTaskIds, plan.directTaskIds)
+        return
+      }
+      assert.deepEqual([...plan.plannedTaskIds], [collector, 'a', 'b', 'extra'])
+      assert.equal(plan.doneTasks, 1)
+      assert.equal(plan.collectorTraderChecks.length, 8)
+      assert.match(plan.collectorTraderChecks[7].text, /黑商 声望 >= 3/)
+      assert.match(plan.collectorTraderChecks[0].text, /LL4/)
+      assert.deepEqual(
+        [...planPrestige(c, progress, states, evals, level, false).plannedTaskIds],
+        [collector, 'a', 'b'],
+      )
+      assert.equal(formatPrestigeBadge(taskPrestigeTargets(tiers, collector)), '转生 5–6 必备')
+    })
+}
+test('prestige priority scores and direct task badges', () => {
+  const c = catalog(task('x'), task('y')),
+    p = { profile: defaultProfile, tasks: {} }
+  const states = computeTraders(c, p),
+    evals = evaluateTasks(c, p, states)
+  const args = [Object.values(c.tasks), evals, states, p.profile]
+  const before = recommendNext(...args).picks
+  const after = recommendNext(...args, new Set(['x']), new Set(['y'])).picks
+  assert.deepEqual(
+    after.map((x) => x.score - before.find((b) => b.task.id === x.task.id).score),
+    [45, 25],
+  )
+  assert.deepEqual(
+    after.map((x) => x.reasons[0]),
+    ['转生目标', '转生前置'],
+  )
+  assert.equal(formatPrestigeBadge(taskPrestigeTargets(prestigeFixture('regular'), fourth)), '转生 4 必备')
 })

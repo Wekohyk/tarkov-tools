@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { prestigeTiers, taskPrestigeTargets, formatPrestigeBadge } from './prestige'
 import Collapse from '../ui/Collapse.vue'
 import Tooltip from '../ui/Tooltip.vue'
 import UiButton from '../ui/UiButton.vue'
@@ -17,6 +18,9 @@ import { condition, followUps, labels, mapLink } from './tasks'
 const props = defineProps<{ task: Task; evaluation: TaskEval; all: Task[] }>()
 const emit = defineEmits<{ choose: [id: string]; close: []; tree: [] }>()
 const { catalog, config, progress } = useSession()
+const badge = computed(() =>
+  formatPrestigeBadge(taskPrestigeTargets(prestigeTiers(catalog.value!), props.task.id)),
+)
 const rewards = computed(() =>
   props.task.rewards.filter(
     (r) => !props.task.standingRewards?.some((s) => r.startsWith(s.trader.name + ' 声望 ')),
@@ -68,6 +72,7 @@ const guide = useTemplateRef<InstanceType<typeof TaskGuide>>('guide')
       <div class="align-row flex-wrap mt-14px">
         <span class="badge !text-amber">{{ availabilityLabels[evaluation.availability] }}</span>
         <span class="badge">{{ STAGES.find((s) => s.id === task.stage)?.title || '未分阶段' }}</span>
+        <span v-if="badge" class="badge !text-amber">{{ badge }}</span>
         <span v-if="task.kappa" class="badge">Kappa</span>
         <span v-if="task.lightkeeper" class="badge">灯塔商人</span>
         <span v-if="task.restartable" class="badge">可重试</span>

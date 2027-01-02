@@ -32,6 +32,7 @@ type Catalog struct {
 	Stale        []string            `json:"stale"`
 	Issues       map[string]string   `json:"issues,omitempty"`
 	Items        map[string]Item     `json:"items"`
+	Prestiges    []PrestigeTier      `json:"prestiges,omitempty"`
 	Tasks        map[string]Task     `json:"tasks"`
 	Stations     map[string]Station  `json:"stations"`
 	Crafts       []Profit            `json:"crafts"`
@@ -91,6 +92,10 @@ func Build(mode string, d *td.Data, atlas *Atlas) *Catalog {
 		task := c.makeTask(k, t, d, traders, maps)
 		c.Tasks[task.ID] = task
 	}
+	for _, p := range d.Prestige {
+		c.Prestiges = append(c.Prestiges, c.makePrestige(p, d, traders))
+	}
+	slices.SortFunc(c.Prestiges, func(a, b PrestigeTier) int { return cmp.Compare(a.Level, b.Level) })
 	c.assignStages(d)
 	for _, task := range c.Tasks {
 		c.addTask(task)

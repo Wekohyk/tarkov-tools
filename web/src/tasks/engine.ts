@@ -156,7 +156,7 @@ export type TaskEval = {
   triggers: string[]
   mutexTargets: Task[]
   conflictsWith: Task[]
-  checks: { ok: boolean; text: string }[]
+  checks: { ok: boolean; text: string; traderRequirement?: boolean }[]
 }
 function compare(n: number, op: string, v: number) {
   switch (op) {
@@ -177,8 +177,11 @@ function compare(n: number, op: string, v: number) {
   }
 }
 function accepts(edge: Dependency, status: number) {
-  return edge.conditions?.length
-    ? edge.conditions.includes(['inactive', 'active', 'complete', 'failed'][status])
+  return acceptsStatus(edge.conditions, status)
+}
+export function acceptsStatus(conditions: string[] | null | undefined, status: number) {
+  return conditions?.length
+    ? conditions.includes(['inactive', 'active', 'complete', 'failed'][status])
     : status === 2
 }
 export function evaluateTasks(
@@ -203,8 +206,8 @@ export function evaluateTasks(
   for (const t of tasks) {
     const checks: TaskEval['checks'] = [],
       triggers: string[] = []
-    function check(ok: boolean, text: string) {
-      checks.push({ ok, text })
+    function check(ok: boolean, text: string, traderRequirement = false) {
+      checks.push({ ok, text, ...(traderRequirement && { traderRequirement }) })
     }
     const wrong = !!t.faction && t.faction !== 'Any' && t.faction !== p.faction
     if (t.faction && t.faction !== 'Any') check(!wrong, wrong ? '阵营不符 · 仅限 ' + t.faction : t.faction)
@@ -231,6 +234,8 @@ export function evaluateTasks(
       const ok = value !== undefined && compare(value, op, r.value)
       const level = s?.trader.levels?.find((l) => l.level === r.value)
       const gaps = []
+      if (isRep && !ok && value !== undefined && op === '>=')
+        gaps.push('差声望 ' + (r.value - value).toFixed(2))
       if (!isRep && !ok && level) {
         if (level.requiredPlayerLevel > p.level)
           gaps.push('差 ' + (level.requiredPlayerLevel - p.level) + ' 级')
@@ -244,6 +249,7 @@ export function evaluateTasks(
           ' · 当前 ' +
           (value ?? '未知') +
           (gaps.length ? ' · ' + gaps.join(' / ') : ''),
+        true,
       )
     }
     for (const edge of t.prerequisites ?? []) {
@@ -314,6 +320,8 @@ export function recommendNext(
   evals: Record<string, TaskEval>,
   states: Traders,
   profile: PlayerProfile,
+  priorityTaskIds?: Set<string>,
+  prerequisiteIds?: Set<string>,
 ) {
   const counts = new Map<string, { map: Identity; count: number }>()
   const picks = tasks
@@ -330,6 +338,8 @@ export function recommendNext(
         score += points
         reasons.push(label)
       }
+      if (priorityTaskIds?.has(task.id)) add(45, '转生目标')
+      else if (prerequisiteIds?.has(task.id)) add(25, '转生前置')
       if (task.unlocksTraders?.some((u) => states[u.id]?.lockedByTask)) add(100, '解锁商人')
       if (evals[task.id].availability === 'active') add(40, '进行中')
       if (task.kappa) add(30, 'Kappa 主干')

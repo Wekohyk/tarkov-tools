@@ -6,6 +6,14 @@ import { computed, ref, watch } from 'vue'
 import { ArrowUpRight, GitFork, ChevronDown } from '@lucide/vue'
 import { match } from '../format'
 import { useSession } from '../session'
+import PrestigePlanner from './PrestigePlanner.vue'
+import {
+  defaultTargetPrestige,
+  prestigeTiers,
+  taskPrestigeTargets,
+  formatPrestigeBadge,
+  planPrestige,
+} from './prestige'
 import PlayerProfileBar from './PlayerProfileBar.vue'
 import Segments from '../ui/Segments.vue'
 import {
@@ -43,6 +51,7 @@ const presets = {
   now: '现在可接',
   ll: '冲商人 LL',
   kappa: 'Kappa 主干',
+  prestige: '转生规划',
   tracks: '专题线',
   all: '全量含对立阵营',
 }
@@ -50,10 +59,47 @@ const preset = ref<keyof typeof presets>('normal')
 const profile = computed(() => playerProfile(progress.value))
 const states = computed(() => computeTraders(catalog.value!, progress.value))
 const evals = computed(() => evaluateTasks(catalog.value!, progress.value, states.value))
+const tiers = computed(() => prestigeTiers(catalog.value!))
+const pinned = ref<number>()
+const targetPrestige = computed(
+  () =>
+    tiers.value.find((t) => t.level === pinned.value)?.level ??
+    defaultTargetPrestige(tiers.value, profile.value.prestige),
+)
+const includeKappa = ref(true)
+const prestigePlan = computed(() =>
+  preset.value === 'prestige'
+    ? planPrestige(
+        catalog.value!,
+        progress.value,
+        states.value,
+        evals.value,
+        targetPrestige.value,
+        includeKappa.value,
+      )
+    : undefined,
+)
+const badges = computed(() =>
+  Object.fromEntries(
+    tiers.value.flatMap((t) =>
+      t.conditions
+        .filter((c) => c.taskId)
+        .map((c) => [c.taskId!, formatPrestigeBadge(taskPrestigeTargets(tiers.value, c.taskId!))]),
+    ),
+  ),
+)
+watch(
+  () => catalog.value?.mode,
+  () => {
+    pinned.value = undefined
+    includeKappa.value = true
+  },
+)
 const hideDone = ref(false)
 const showPicks = ref(true)
 const toggled = ref<Record<string, boolean>>({})
 function matchesPreset(t: Task) {
+  if (preset.value === 'prestige') return prestigePlan.value?.plannedTaskIds.has(t.id) ?? false
   if (preset.value === 'all') return true
   if (t.faction && t.faction !== 'Any' && t.faction !== profile.value.faction) return false
   if (t.stage === 'track-fence-repair') return preset.value === 'tracks'
@@ -108,12 +154,27 @@ const filtered = computed(() =>
   ),
 )
 const count = computed(() => all.value.filter((t) => progress.value.tasks[t.id] === 2).length)
-const { page, size, visible } = usePaging(filtered, 40, [query, trader, map, status, preset])
+const { page, size, visible } = usePaging(filtered, 40, [
+  query,
+  trader,
+  map,
+  status,
+  preset,
+  targetPrestige,
+  includeKappa,
+])
 const recommendations = computed(() =>
-  recommendNext(filtered.value, evals.value, states.value, profile.value),
+  recommendNext(
+    filtered.value,
+    evals.value,
+    states.value,
+    profile.value,
+    prestigePlan.value?.directTaskIds,
+    prestigePlan.value?.prereqTaskIds,
+  ),
 )
 const activeStage = computed(() => currentMainStage(profile.value.level))
-watch([activeStage, query, trader, map, status, preset], () => {
+watch([activeStage, query, trader, map, status, preset, targetPrestige, includeKappa], () => {
   toggled.value = {}
 })
 const groups = computed(() => {
@@ -176,6 +237,16 @@ function viewTree(task: Task) {
       {{ title }}
     </UiButton>
   </div>
+  <PrestigePlanner
+    v-if="prestigePlan"
+    :mode="catalog!.mode"
+    :current="profile.prestige"
+    :tiers="tiers"
+    :plan="prestigePlan"
+    v-model:include-kappa="includeKappa"
+    @target="pinned = $event"
+    @open-task="detail = $event"
+  />
   <div class="filters">
     <SearchBox v-model="query" class="filter-search" placeholder="搜索任务、目标或商人" />
     <SelectBox
@@ -214,7 +285,16 @@ function viewTree(task: Task) {
       label="自动补全前置任务"
     />
   </div>
-  <EmptyState v-if="!filtered.length" />
+  <EmptyState v-if="preset === 'prestige' && !prestigePlan" text="当前模式暂无转生数据，请稍后刷新目录" />
+  <EmptyState
+    v-else-if="prestigePlan && !prestigePlan.hasTaskRequirements"
+    :text="
+      prestigePlan.checks.some((c) => c.kind === 'taskStatus')
+        ? '缺少所需任务数据，请刷新目录'
+        : '当前模式转生 ' + targetPrestige + ' 无前置任务要求，请按上方门槛准备等级、技能、藏身处与资金'
+    "
+  />
+  <EmptyState v-else-if="!filtered.length" />
   <template v-else-if="view === 'route'">
     <section v-if="recommendations.picks.length" class="surface mb-14px">
       <UiButton
@@ -238,7 +318,10 @@ function viewTree(task: Task) {
             class="align-row flex-wrap flex-1 text-left hover:text-amber [overflow-wrap:anywhere]"
             @click="detail = task.id"
           >
-            <strong>{{ task.name }}</strong><span class="muted">{{ task.trader.name }}</span
+            <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><strong>{{
+              task.name
+            }}</strong
+            ><span class="muted">{{ task.trader.name }}</span
             ><span v-for="r in reasons" :key="r" class="badge">{{ r }}</span>
           </UiButton>
           <TaskStatus :task="task" :targets="evals[task.id].mutexTargets" />
@@ -314,7 +397,11 @@ function viewTree(task: Task) {
                 class="badge max-w-full"
                 >{{ evals[task.id].blockers[0] || evals[task.id].triggers[0] }}</span
               >
-              <span v-if="task.kappa" class="badge !text-amber">Kappa</span>
+              <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><span
+                v-if="task.kappa"
+                class="badge !text-amber"
+                >Kappa</span
+              >
               <span
                 v-for="(r, i) in task.standingRewards"
                 :key="i"
@@ -394,7 +481,10 @@ function viewTree(task: Task) {
         >
           <span class="row-title lt-lg:col-span-full text-ink">
             <strong class="row-name group-hover:text-amber">{{ task.name }}</strong>
-            <small class="row-detail">{{ task.english }}</small>
+            <span v-if="badges[task.id]" class="badge !text-amber">{{ badges[task.id] }}</span><small
+              class="row-detail"
+              >{{ task.english }}</small
+            >
           </span>
           <span>{{ task.trader.name }}</span>
           <Tooltip :text="task.maps.map((m) => m.name).join('、')"

@@ -9,6 +9,74 @@ import (
 	td "tarkov-toolbox/internal/tarkovdev"
 )
 
+type PrestigeCondition struct {
+	ID           string   `json:"id"`
+	Type         string   `json:"type"`
+	Description  string   `json:"description"`
+	English      string   `json:"english,omitempty"`
+	PlayerLevel  int      `json:"playerLevel,omitempty"`
+	TaskID       string   `json:"taskId,omitempty"`
+	TaskStatus   []string `json:"taskStatus,omitempty"`
+	Skill        string   `json:"skill,omitempty"`
+	SkillLevel   int      `json:"skillLevel,omitempty"`
+	StationID    string   `json:"stationId,omitempty"`
+	StationName  string   `json:"stationName,omitempty"`
+	StationLevel int      `json:"stationLevel,omitempty"`
+	ItemIDs      []string `json:"itemIds,omitempty"`
+	ItemName     string   `json:"itemName,omitempty"`
+	Count        int      `json:"count,omitempty"`
+	FIR          bool     `json:"fir,omitempty"`
+}
+
+type PrestigeTier struct {
+	ID         string              `json:"id"`
+	Level      int                 `json:"level"`
+	Name       string              `json:"name"`
+	Conditions []PrestigeCondition `json:"conditions"`
+	Rewards    []string            `json:"rewards"`
+}
+
+func (c *Catalog) makePrestige(p td.Prestige, d *td.Data, traders map[string]Identity) PrestigeTier {
+	name := d.TaskText.Text(p.Name, "")
+	if name == "" || name == p.Name {
+		name = fmt.Sprintf("转生 %d", p.PrestigeLevel)
+	}
+	tier := PrestigeTier{ID: p.ID, Level: p.PrestigeLevel, Name: name, Conditions: []PrestigeCondition{}, Rewards: []string{}}
+	for _, r := range p.Conditions {
+		x := PrestigeCondition{ID: r.ID, Type: r.Type}
+		x.Description, x.English = d.TaskText.Names(r.Description, r.Description)
+		switch r.Type {
+		case "playerLevel":
+			x.PlayerLevel = r.PlayerLevel
+			if x.PlayerLevel == 0 && r.Count > 0 {
+				x.PlayerLevel = int(r.Count)
+			}
+		case "taskStatus":
+			x.TaskID, x.TaskStatus = string(r.Task), r.Status
+		case "skill":
+			x.Skill, x.SkillLevel = r.Skill, r.Level
+		case "hideoutStation":
+			x.StationID, x.StationLevel = string(r.Station), r.StationLevel
+			x.StationName = c.Stations[x.StationID].Name
+		case "haveItem":
+			for _, id := range r.Items {
+				if id != "" {
+					x.ItemIDs = append(x.ItemIDs, string(id))
+				}
+			}
+			if len(x.ItemIDs) > 0 {
+				x.ItemName = c.Items[x.ItemIDs[0]].Name
+			}
+			x.Count, x.FIR = int(r.Count), r.FoundInRaid
+		}
+		tier.Conditions = append(tier.Conditions, x)
+	}
+	c.formatRewards(p.Rewards, d, traders, func(format string, values ...any) {
+		tier.Rewards = append(tier.Rewards, fmt.Sprintf(format, values...))
+	})
+	return tier
+}
+
 type Dependency struct {
 	ID         string   `json:"id"`
 	Conditions []string `json:"conditions"`
@@ -154,20 +222,11 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 		}
 		t.Objectives = append(t.Objectives, obj)
 	}
-	itemName := func(id td.Ref) string {
-		if v, ok := c.Items[string(id)]; ok {
-			return v.Name
-		}
-		if q, ok := d.QuestItems[string(id)]; ok {
-			return d.TaskText.Text(q.Name, q.NormalizedName)
-		}
-		return string(id)
-	}
 	for _, set := range raw.NeededKeys {
 		addMap(set.Map)
 		names := []string{}
 		for _, k := range set.Keys {
-			names = append(names, itemName(k))
+			names = append(names, c.rewardItem(k, d))
 		}
 		if len(names) > 0 {
 			t.Keys = append(t.Keys, strings.TrimSpace(maps[string(set.Map)].Name+"  "+strings.Join(names, " / ")))
@@ -178,24 +237,43 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 		reward("经验 +%d", raw.Experience)
 	}
 	r := raw.FinishRewards
-	for _, v := range r.Items {
-		reward("%s × %d", itemName(v.Item), v.Count)
-	}
 	for _, v := range r.TraderStanding {
 		t.StandingRewards = append(t.StandingRewards, StandingReward{trader(v.Trader), v.Standing})
+	}
+	for _, v := range r.TraderUnlock {
+		t.UnlocksTraders = append(t.UnlocksTraders, trader(v))
+	}
+	c.formatRewards(r, d, traders, reward)
+	return t
+}
+
+func (c *Catalog) rewardItem(id td.Ref, d *td.Data) string {
+	if v, ok := c.Items[string(id)]; ok {
+		return v.Name
+	}
+	if q, ok := d.QuestItems[string(id)]; ok {
+		return d.TaskText.Text(q.Name, q.NormalizedName)
+	}
+	return string(id)
+}
+
+func (c *Catalog) formatRewards(r td.Rewards, d *td.Data, traders map[string]Identity, reward func(string, ...any)) {
+	for _, v := range r.Items {
+		reward("%s × %d", c.rewardItem(v.Item, d), v.Count)
+	}
+	for _, v := range r.TraderStanding {
 		reward("%s 声望 %+.2f", traders[string(v.Trader)].Name, v.Standing)
 	}
 	for _, v := range r.OfferUnlock {
-		reward("%s %d 级可购买 %s", traders[string(v.Trader)].Name, v.Level, itemName(v.Item))
+		reward("%s %d 级可购买 %s", traders[string(v.Trader)].Name, v.Level, c.rewardItem(v.Item, d))
 	}
 	for _, v := range r.CraftUnlock {
-		reward("%s %d 级可制作 %s", c.Stations[string(v.Station)].Name, v.Level, itemName(v.Item))
+		reward("%s %d 级可制作 %s", c.Stations[string(v.Station)].Name, v.Level, c.rewardItem(v.Item, d))
 	}
 	for _, v := range r.SkillLevelReward {
 		reward("%s +%d 级", v.Skill, v.Level)
 	}
 	for _, v := range r.TraderUnlock {
-		t.UnlocksTraders = append(t.UnlocksTraders, trader(v))
 		reward("解锁商人 %s", traders[string(v)].Name)
 	}
 	for _, v := range r.Customization {
@@ -209,7 +287,6 @@ func (c *Catalog) makeTask(key string, raw td.Task, d *td.Data, traders, maps ma
 		a := d.Achievements[string(v)]
 		reward("成就 · %s", d.TaskText.Text(a.Name, first(a.NormalizedName, string(v))))
 	}
-	return t
 }
 
 // StatusChanges only completes prerequisites that accept completion.

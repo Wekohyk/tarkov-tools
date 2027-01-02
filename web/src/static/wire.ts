@@ -48,6 +48,29 @@ type Rewards = {
   customization: (Named & { customizationTypeName: string })[]
   achievement: Ref[]
 }
+export type RawPrestigeCondition = {
+  id: string
+  description: string
+  type: string
+  optional: boolean
+  playerLevel?: number
+  task?: Ref
+  status?: string[]
+  skill?: string
+  level?: number
+  station?: Ref
+  stationLevel?: number
+  items?: Ref[]
+  count?: number | null
+  foundInRaid?: boolean
+}
+export type RawPrestige = {
+  id: string
+  name: string
+  prestigeLevel: number
+  conditions: RawPrestigeCondition[]
+  rewards: Rewards
+}
 export type RawTask = Named & {
   factionName: string
   kappaRequired: boolean
@@ -91,7 +114,7 @@ export type Data = {
     tasks: Record<string, RawTask>
     questItems: Record<string, Named>
     achievements: Record<string, Named>
-    prestige: { id: string; prestigeLevel: number }[]
+    prestige: RawPrestige[]
   }
   maps: { maps: Record<string, RawMap> }
   traders: Record<string, Named & { levels: TraderLevel[] }>

@@ -23,6 +23,9 @@ import { markerSummary } from '../src/maps/categories.ts'
 import { mapMarkers, searchMap } from '../src/maps/search.ts'
 import { condition, followUps, mapLink, names } from '../src/tasks/tasks.ts'
 import { mockWindow, taskFixture, testVite } from './fixtures.mjs'
+import { prestigeFixture, collector, fourth } from './prestige-fixture.mjs'
+import { planPrestige } from '../src/tasks/prestige.ts'
+import { evaluateTasks } from '../src/tasks/engine.ts'
 
 test('floor buttons keep the surface first and mark only the current floor as pressed', async (t) => {
   const vite = await testVite(t, false, [vue()])
@@ -659,5 +662,66 @@ test('restoring another device’s map or task preserves activity until interact
     assert.equal(writes[0].lastActivity.hash, maps ? hash : '#tasks?task=b')
     assert.notEqual(writes[0].lastActivity.device, lastActivity.device)
     app.unmount()
+  }
+})
+
+test('prestige planner renders mode-specific gates and only custom controls', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { default: Planner } = await vite.ssrLoadModule('/src/tasks/PrestigePlanner.vue')
+  const tasks = {
+    [fourth]: taskFixture(fourth, { name: '新的开始' }),
+    [collector]: taskFixture(collector, {
+      name: '收藏家',
+      traderRequirements: [{ trader: { id: 'f', name: '黑商' }, type: 'reputation', value: 3 }],
+    }),
+  }
+  for (const mode of ['regular', 'pve'])
+    for (const level of [4, 5, 6]) {
+      const tiers = prestigeFixture(mode),
+        catalog = { mode, tasks, prestiges: tiers },
+        progress = { tasks: {}, levels: {} }
+      const plan = planPrestige(catalog, progress, {}, evaluateTasks(catalog, progress, {}), level)
+      const html = await renderToString(h(Planner, { mode, current: 3, tiers, plan, includeKappa: true }))
+      assert.doesNotMatch(html, nativeWidgets)
+      assert.doesNotMatch(html, /\stitle\s*=/i)
+      assert.match(html, /转生任务规划/)
+      assert.match(html, /需游戏内确认/)
+      assert.match(html, /查看藏身处/)
+      if (level === 4) assert.match(html, mode === 'regular' ? /新的开始/ : /PVE 转生 4 暂无前置任务要求/)
+      else {
+        assert.match(html, /包含全部 Kappa 必需任务/)
+        assert.match(html, /商人门槛/)
+        assert.match(html, /黑商 声望 &gt;= 3/)
+        assert.match(html, /20,000,000/)
+      }
+    }
+})
+test('profile select resolves every prestige from zero through six', async (t) => {
+  const vite = await testVite(t, false, [vue()])
+  const { provideSession } = await vite.ssrLoadModule('/src/session.ts')
+  const { default: Bar } = await vite.ssrLoadModule('/src/tasks/PlayerProfileBar.vue')
+  mockWindow(t)
+  globalThis.document = new EventTarget()
+  t.after(() => delete globalThis.document)
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ missing: [], stale: [] }))
+  for (let prestige = 0; prestige <= 6; prestige++) {
+    const html = await renderToString(
+      h({
+        setup() {
+          provideSession({
+            mode: 'regular',
+            config: { maps: [], urls: [] },
+            initial: {
+              memo: '',
+              settings: {},
+              profile: { level: 1, prestige, faction: 'USEC', edition: 'standard', repOverrides: {} },
+            },
+          })
+          return () => h(Bar, { states: {} })
+        },
+      }),
+    )
+    assert.match(html, new RegExp('转生 ' + prestige))
+    assert.doesNotMatch(html, nativeWidgets)
   }
 })

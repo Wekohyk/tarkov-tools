@@ -493,3 +493,53 @@ test('legacy offline Wiki controls are upgraded before rendering', async () => {
   )
   assert.doesNotMatch(body, /<\/?(?:button|details|summary)\b/)
 })
+
+test('prestige wire preserves localized gates, nullable counts and rewards in level order', async () => {
+  const { catalog } = await buildCatalog(
+    'pve',
+    {
+      items: { items: { rub: { name: '卢布' } } },
+      hideout: { s: { name: '情报中心' } },
+      tasks_zh: { goal: '目标', first: '转一' },
+      tasks_en: { goal: 'Goal' },
+      tasks: {
+        prestige: [
+          {
+            id: 'p4',
+            name: '',
+            prestigeLevel: 4,
+            conditions: [
+              { id: 'l', type: 'playerLevel', description: 'goal', count: 40 },
+              { id: 'q', type: 'taskStatus', task: { id: 'task' }, count: null, status: ['complete'] },
+              { id: 'k', type: 'skill', skill: 'Strength', level: 15 },
+              { id: 's', type: 'hideoutStation', station: 's', stationLevel: 1 },
+              { id: 'r', type: 'haveItem', items: ['rub'], count: 15000000, foundInRaid: true },
+            ],
+            rewards: {
+              items: [{ item: 'rub', count: 10 }],
+              skillLevelReward: [{ skill: 'Strength', level: 1 }],
+              achievement: ['win'],
+            },
+          },
+          { id: 'p1', name: 'first', prestigeLevel: 1 },
+        ],
+      },
+    },
+    atlas,
+  )
+  assert.deepEqual(
+    catalog.prestiges.map((p) => p.name),
+    ['转一', '转生 4'],
+  )
+  const { conditions: x, rewards } = catalog.prestiges[1]
+  assert.deepEqual([x[0].description, x[0].english, x[0].playerLevel], ['目标', 'Goal', 40])
+  assert.deepEqual(
+    [x[1].taskId, x[1].taskStatus, x[2].skill, x[2].skillLevel],
+    ['task', ['complete'], 'Strength', 15],
+  )
+  assert.deepEqual(
+    [x[3].stationName, x[3].stationLevel, x[4].itemName, x[4].count, x[4].fir],
+    ['情报中心', 1, '卢布', 15000000, true],
+  )
+  assert.deepEqual(rewards, ['卢布 × 10', 'Strength +1 级', '成就 · win'])
+})

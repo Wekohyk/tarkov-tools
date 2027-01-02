@@ -12,8 +12,14 @@ import { calibration, traderKey, type Traders, type TraderState } from './engine
 
 const props = defineProps<{ states: Traders }>()
 const emit = defineEmits<{ filter: [id: string] }>()
-const { mode, progress, busy, saveProfile } = useSession()
+const { mode, catalog, progress, busy, saveProfile } = useSession()
 const profile = computed(() => playerProfile(progress.value))
+const maxPrestige = computed(() =>
+  Math.min(10, Math.max(6, profile.value.prestige, ...(catalog.value?.prestiges?.map((p) => p.level) ?? []))),
+)
+const prestigeOptions = computed(() =>
+  Array.from({ length: maxPrestige.value + 1 }, (_, n) => ({ value: String(n), label: '转生 ' + n })),
+)
 const editions: Record<Edition, string> = {
   standard: '标准版',
   'left-behind': '幸存者版',
@@ -92,7 +98,7 @@ function percent(s: TraderState) {
         :model-value="String(profile.prestige)"
         :disabled="busy"
         @update:model-value="update({ prestige: Number($event) })"
-        :options="[0, 1, 2, 3].map((n) => ({ value: String(n), label: '转生 ' + n }))"
+        :options="prestigeOptions"
       />
       <UiButton
         variant="raw"

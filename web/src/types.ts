@@ -296,7 +296,35 @@ export type Recipe = {
   inputs: RecipeItem[]
   rewardGroups: { random: boolean; items: RecipeItem[] }[]
 }
+export type PrestigeCondition = {
+  id: string
+  type: 'playerLevel' | 'taskStatus' | 'skill' | 'hideoutStation' | 'haveItem' | string
+  description: string
+  english?: string
+  playerLevel?: number
+  taskId?: string
+  taskStatus?: string[]
+  skill?: string
+  skillLevel?: number
+  stationId?: string
+  stationName?: string
+  stationLevel?: number
+  itemIds?: string[]
+  itemName?: string
+  count?: number
+  fir?: boolean
+}
+
+export type PrestigeTier = {
+  id: string
+  level: number
+  name: string
+  conditions: PrestigeCondition[]
+  rewards: string[]
+}
+
 export type Catalog = {
+  prestiges?: PrestigeTier[]
   traders?: Record<string, Trader>
   mode: Mode
   updatedAt: number
